@@ -225,7 +225,7 @@ export function BrandLockup() {
   }, []);
 
   return (
-    <Link className="brand" href="/" aria-label="fidzhome, home" ref={linkRef}>
+    <Link className="brand" href="/" aria-label="fidzpolio, home" ref={linkRef}>
       <svg
         aria-hidden="true"
         className="brand__mark"
@@ -248,7 +248,7 @@ export function BrandLockup() {
           </g>
         </g>
       </svg>
-      <span className="brand__wordmark">fidzhome<span className="brand__period" aria-hidden="true">.</span></span>
+      <span className="brand__wordmark">fidzpolio<span className="brand__period" aria-hidden="true">.</span></span>
     </Link>
   );
 }
