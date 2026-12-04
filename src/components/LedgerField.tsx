@@ -3,10 +3,37 @@
 import { useEffect, useRef } from 'react';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
-const rippleTravelDuration = 1.45;
-const rippleFadeDuration = 0.45;
-const rippleDuration = rippleTravelDuration + rippleFadeDuration;
-const pointerResponseSeconds = 0.12;
+const smoothStep = (value: number) => {
+  const t = clamp(value, 0, 1);
+  return t * t * (3 - 2 * t);
+};
+const easeOutBack = (value: number) => {
+  const t = clamp(value, 0, 1);
+  const c1 = 1.70158;
+  const c3 = c1 + 1;
+  return 1 + c3 * (t - 1) ** 3 + c1 * (t - 1) ** 2;
+};
+const softCap = (value: number, ceiling: number, softness: number) => {
+  const threshold = ceiling - softness;
+  return value <= threshold ? value : ceiling - softness * Math.exp(-(value - threshold) / softness);
+};
+const hexToRgb = (color: string): [number, number, number] => {
+  const value = color.replace('#', '');
+  const normalized = value.length === 3 ? value.split('').map((digit) => digit + digit).join('') : value;
+  if (!/^[\da-f]{6}$/i.test(normalized)) return [17, 17, 16];
+  return [0, 2, 4].map((index) => Number.parseInt(normalized.slice(index, index + 2), 16)) as [number, number, number];
+};
+const mixColor = (from: [number, number, number], to: [number, number, number], amount: number) =>
+  `rgb(${from.map((channel, index) => Math.round(channel + (to[index] - channel) * amount)).join(' ')})`;
+const rippleSpeed = 480;
+const rippleTravelDuration = 2.55;
+const rippleMaxRadius = rippleSpeed * rippleTravelDuration;
+const rippleDuration = rippleTravelDuration;
+const clickSqueezeDuration = 0.065;
+const clickGrowDuration = 0.34;
+const clickReleaseDuration = 0.2;
+const clickPulseDuration = clickSqueezeDuration + clickGrowDuration + clickReleaseDuration;
+const pointerResponseSeconds = 0.22;
 const idleResponseSeconds = 0.65;
 const idleMotionDelayMs = 1_250;
 
@@ -39,7 +66,8 @@ export function LedgerField() {
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const ink = getComputedStyle(host).getPropertyValue('--c-fg').trim() || '#111110';
     const accent = getComputedStyle(host).getPropertyValue('--c-accent').trim() || '#b52f1d';
-    const frameInterval = 1000 / 60;
+    const inkRgb = hexToRgb(ink);
+    const accentRgb = hexToRgb(accent);
     let width = 0;
     let height = 0;
     let scale = 1;
@@ -54,7 +82,6 @@ export function LedgerField() {
     let lastPointerActivityAt = performance.now();
     let idleMotionStartedAt = lastPointerActivityAt;
     const stamps: { x: number; y: number; at: number; maxRadius: number }[] = [];
-    let reducedMotionPulse: HTMLSpanElement | null = null;
     let rows: FieldPoint[][] = [];
     let columns = 0;
     let step = 34;
@@ -102,39 +129,6 @@ export function LedgerField() {
       return { x: left, y: top, width: right - left, height: bottom - top };
     };
 
-    const maxDistanceToCorner = (x: number, y: number) => Math.max(
-      Math.hypot(x, y),
-      Math.hypot(width - x, y),
-      Math.hypot(x, height - y),
-      Math.hypot(width - x, height - y),
-    );
-
-    const pulseClick = (x: number, y: number, maxRadius: number) => {
-      if (reducedMotion.matches && reducedMotionPulse) {
-        reducedMotionPulse.remove();
-        reducedMotionPulse = null;
-      }
-      const ring = document.createElement('span');
-      ring.className = 'ledger-field__click-pulse';
-      const position = `translate3d(${x}px, ${y}px, 0) translate(-50%, -50%)`;
-      ring.style.width = `${Math.ceil((reducedMotion.matches ? 20 : maxRadius) * 2)}px`;
-      ring.style.transform = `${position} scale(${reducedMotion.matches ? 1 : 0})`;
-      ring.style.opacity = reducedMotion.matches ? '0.85' : '0.78';
-      host.append(ring);
-      if (reducedMotion.matches || typeof ring.animate !== 'function') {
-        reducedMotionPulse = ring;
-        return;
-      }
-      const animation = ring.animate(
-        [
-          { transform: `${position} scale(0)`, opacity: 0.78 },
-          { transform: `${position} scale(1)`, opacity: 0 },
-        ],
-        { duration: rippleDuration * 1000, easing: 'cubic-bezier(0.4, 0, 0.2, 1)' },
-      );
-      animation.onfinish = () => ring.remove();
-    };
-
     const collectPoints = (bounds: DrawBounds | null) => {
       if (!bounds || !columns || !rows.length) return;
       const firstRow = clamp(Math.ceil((bounds.y - gridTop) / step), 0, rows.length - 1);
@@ -160,17 +154,19 @@ export function LedgerField() {
       const mobile = width < 700;
       const deltaSeconds = lastDrawAt
         ? clamp((time - lastDrawAt) / 1000, 0, 0.05)
-        : frameInterval / 1000;
+        : 1 / 60;
       const activeStamps = reduced
         ? []
         : stamps.filter((entry) => time - entry.at < rippleDuration * 1000);
+      const latestStamp = activeStamps[activeStamps.length - 1];
+      const clickFollow = latestStamp && time - latestStamp.at < 260;
       const idleDrift = !pointerInside || (time - lastPointerActivityAt > idleMotionDelayMs && activeStamps.length === 0);
       const idleTime = Math.max(0, time - idleMotionStartedAt);
       const idleX = width * (0.5 + 0.36 * Math.sin(idleTime / 5600) + 0.08 * Math.sin(idleTime / 3300));
       const idleY = height * (0.5 + 0.24 * Math.sin(idleTime / 9200) + 0.05 * Math.sin(idleTime / 4100));
       const focusTargetX = idleDrift ? idleX : targetPointerX;
       const focusTargetY = idleDrift ? idleY : targetPointerY;
-      const responseSeconds = idleDrift ? idleResponseSeconds : pointerResponseSeconds;
+      const responseSeconds = idleDrift ? idleResponseSeconds : clickFollow ? 0.085 : pointerResponseSeconds;
       const follow = 1 - Math.exp(-deltaSeconds / responseSeconds);
       if (!reduced) {
         pointerX += (focusTargetX - pointerX) * follow;
@@ -182,7 +178,9 @@ export function LedgerField() {
       const focusCoreRadius = mobile ? 160 : 350;
       const focusLimitSq = focusRadius * focusRadius;
       const focusCoreLimitSq = focusCoreRadius * focusCoreRadius;
-      const stampBand = mobile ? 118 : 168;
+      const stampBand = mobile ? 38 : 50;
+      const rippleWobble = mobile ? 6 : 9;
+      const clickTrail = rippleSpeed * clickPulseDuration;
       const pointerBounds = fieldActive ? boundsAround(pointerX, pointerY, focusRadius) : null;
 
       if (previousPointerBounds) {
@@ -198,9 +196,8 @@ export function LedgerField() {
       }
       const stampBounds = activeStamps.map((entry) => {
         const age = Math.max(0, (time - entry.at) / 1000);
-        const progress = clamp(age / rippleTravelDuration, 0, 1);
-        const smooth = progress * progress * (3 - 2 * progress);
-        return boundsAround(entry.x, entry.y, smooth * entry.maxRadius + stampBand);
+        const radius = Math.min(age * rippleSpeed, entry.maxRadius);
+        return boundsAround(entry.x, entry.y, radius + stampBand + rippleWobble + clickTrail);
       });
       previousPointerBounds = pointerBounds;
       previousStampBounds = stampBounds;
@@ -232,50 +229,87 @@ export function LedgerField() {
           : 0;
         const focusCore = coreFalloff * coreFalloff;
         let ripple = 0;
+        let rippleEnergy = 0;
+        let clickScale = 1;
+        let clickPulse = 0;
+        let activePulseAt = -Infinity;
         for (const entry of activeStamps) {
           const age = Math.max(0, (time - entry.at) / 1000);
           const progress = clamp(age / rippleTravelDuration, 0, 1);
-          const smooth = progress * progress * (3 - 2 * progress);
-          const fade = clamp((age - rippleTravelDuration) / rippleFadeDuration, 0, 1);
-          const strength = 1 - fade * fade * (3 - 2 * fade);
-          const radius = smooth * entry.maxRadius;
-          const innerSq = Math.max(0, radius - stampBand) ** 2;
-          const outerSq = (radius + stampBand) ** 2;
           const stampDx = point.x - entry.x;
           const stampDy = point.y - entry.y;
           const stampDistanceSq = stampDx * stampDx + stampDy * stampDy;
+          const stampDistance = Math.sqrt(stampDistanceSq);
+          const angle = Math.atan2(stampDy, stampDx);
+          const waveDistortion = (
+            0.55 * Math.sin(angle * 3 + age * 1.8)
+            + 0.3 * Math.sin(angle * 5 - age * 1.25)
+            + 0.15 * Math.sin(angle * 2 + age * 2.4)
+          ) * rippleWobble * Math.sin(Math.PI * progress);
+          const radius = clamp(age * rippleSpeed + waveDistortion, 0, entry.maxRadius);
+          const innerSq = Math.max(0, radius - stampBand) ** 2;
+          const outerSq = (radius + stampBand) ** 2;
+          const strength = 1 - progress;
           if (stampDistanceSq >= innerSq && stampDistanceSq <= outerSq) {
             const ringDistance = Math.sqrt(stampDistanceSq) - radius;
-            const rippleSpread = mobile ? 5000 : 8000;
-            ripple = Math.max(ripple, Math.exp(-(ringDistance * ringDistance) / rippleSpread) * strength);
+            const rippleSpread = mobile ? 1300 : 1800;
+            const wave = Math.exp(-(ringDistance * ringDistance) / rippleSpread) * strength;
+            ripple = Math.max(ripple, wave);
+            rippleEnergy += wave;
+          }
+
+          const waveArrival = Math.max(0, (stampDistance - stampBand * 1.4) / rippleSpeed);
+          const pulseAge = age - waveArrival;
+          if (pulseAge >= 0 && pulseAge < clickPulseDuration) {
+            const pulseAt = entry.at + waveArrival * 1000;
+            if (pulseAt > activePulseAt) {
+              activePulseAt = pulseAt;
+              if (pulseAge < clickSqueezeDuration) {
+                const squeeze = smoothStep(pulseAge / clickSqueezeDuration);
+                clickScale = 1 - 0.38 * squeeze;
+                clickPulse = 0;
+              } else if (pulseAge < clickSqueezeDuration + clickGrowDuration) {
+                const growProgress = (pulseAge - clickSqueezeDuration) / clickGrowDuration;
+                const bounce = easeOutBack(growProgress);
+                const overshoot = 0.08 * Math.sin(Math.PI * growProgress) ** 2;
+                clickScale = 0.62 + 0.38 * bounce + overshoot;
+                clickPulse = Math.max(0, bounce + overshoot);
+              } else {
+                const release = smoothStep((pulseAge - clickSqueezeDuration - clickGrowDuration) / clickReleaseDuration);
+                clickScale = 1;
+                clickPulse = 1 - release;
+              }
+            }
           }
         }
-        if (focus < 0.025 && ripple < 0.025) continue;
+        const burst = clamp(rippleEnergy - ripple, 0, 1);
+        const rippleImpact = clamp(ripple + burst * 0.24, 0, 1);
+        const pulseImpact = smoothStep((clickPulse - 0.04) / 0.82);
+        if (focus < 0.025 && rippleImpact < 0.025 && pulseImpact < 0.025) continue;
 
-        const alpha = Math.min(1, 0.76 * focus + 0.72 * ripple);
-        const isDot = focusCore > 0.6 || ripple > 0.45;
-        const size = Math.min(
-          point.size + (mobile ? 12 : 15) * focus + (mobile ? 6 : 7) * ripple,
-          mobile ? (isDot ? 22 : 17) : (isDot ? 26 : 22),
+        const alpha = Math.min(1, 0.76 * focus + 0.72 * ripple + 0.18 * burst + 0.42 * pulseImpact);
+        const focusDot = smoothStep((focusCore - 0.14) / 0.72);
+        const rippleDot = smoothStep((rippleImpact - 0.14) / 0.72);
+        const dotBlend = Math.max(focusDot, rippleDot, pulseImpact);
+        const focusSize = point.size + (mobile ? 9 : 11) * focus;
+        const clickGrowth = step * (mobile ? 0.55 : 0.47);
+        const clickExpansion = clickGrowth * clickPulse;
+        const waveExpansion = clickGrowth * rippleImpact + step * 0.07 * burst;
+        const rawSize = focusSize + (clickExpansion + waveExpansion) * clickScale;
+        const size = softCap(
+          rawSize,
+          step * 1.52,
+          step * 0.18,
         );
         effectContext.globalAlpha = alpha;
-        if (focusCore > 0.6 || ripple > 0.45) {
-          effectContext.fillStyle = accent;
-          effectContext.beginPath();
-          effectContext.arc(point.x, point.y, size / 2, 0, Math.PI * 2);
-          effectContext.fill();
-        } else {
-          effectContext.fillStyle = ink;
-          if (focus > 0.08 || ripple > 0.08) {
-            effectContext.save();
-            effectContext.translate(point.x, point.y);
-            effectContext.rotate(focus * Math.PI / 4 + ripple * Math.PI / 2);
-            effectContext.fillRect(-size / 2, -size / 2, size, size);
-            effectContext.restore();
-          } else {
-            effectContext.fillRect(point.x - size / 2, point.y - size / 2, size, size);
-          }
-        }
+        effectContext.fillStyle = mixColor(inkRgb, accentRgb, dotBlend);
+        effectContext.save();
+        effectContext.translate(point.x, point.y);
+        effectContext.rotate(focus * Math.PI / 4 + Math.max(rippleImpact, pulseImpact) * Math.PI / 2);
+        effectContext.beginPath();
+        effectContext.roundRect(-size / 2, -size / 2, size, size, (size / 2) * dotBlend);
+        effectContext.fill();
+        effectContext.restore();
       }
 
       effectContext.globalAlpha = 1;
@@ -284,11 +318,6 @@ export function LedgerField() {
     const render = (time: number) => {
       frame = 0;
       if (!visible || document.hidden) return;
-      if (lastDrawAt && time - lastDrawAt < frameInterval) {
-        frame = requestAnimationFrame(render);
-        return;
-      }
-
       draw(time);
       lastDrawAt = time;
       while (stamps.length && time - stamps[0].at >= rippleDuration * 1000) stamps.shift();
@@ -350,13 +379,9 @@ export function LedgerField() {
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select')) return;
       const point = localPoint(event);
       lastPointerActivityAt = performance.now();
-      const maxRadius = maxDistanceToCorner(point.x, point.y);
-      pulseClick(point.x, point.y, maxRadius);
+      const maxRadius = rippleMaxRadius;
       if (reducedMotion.matches) return;
-      if (!pointerInside) {
-        pointerX = point.x;
-        pointerY = point.y;
-      }
+      // The stamp starts at the click immediately; let the hover field ease to it.
       targetPointerX = point.x;
       targetPointerY = point.y;
       pointerInside = true;
@@ -378,8 +403,6 @@ export function LedgerField() {
       frame = 0;
       pointerInside = false;
       if (reducedMotion.matches) stamps.length = 0;
-      reducedMotionPulse?.remove();
-      reducedMotionPulse = null;
       schedule();
     };
 
@@ -408,7 +431,6 @@ export function LedgerField() {
       host.removeEventListener('pointerleave', leavePointer);
       document.removeEventListener('visibilitychange', visibilityChange);
       reducedMotion.removeEventListener('change', motionChange);
-      reducedMotionPulse?.remove();
     };
   }, []);
 
