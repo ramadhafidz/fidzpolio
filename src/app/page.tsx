@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { GameBay } from '@/components/GameBay';
 import { LedgerField } from '@/components/LedgerField';
+import { ToolTicker } from '@/components/ToolTicker';
 import { site } from '@/data/site';
 
 export const metadata: Metadata = {
@@ -30,22 +31,33 @@ export default function HomePage() {
         <div className="hero__inner wrap">
           <div className="hero__main">
             <h1 id="hero-title" className="hero__title" data-hero-title>
-              <span>WHERE</span>
-              <span><em className="hero__idea">ideas</em> MEET</span>
-              <span>TECHNOLOGY.</span>
+              <span className="hero__title-line">
+                <span className="hero__word-mask"><span className="hero__word" data-intro-word>WHERE</span></span>
+              </span>{' '}
+              <span className="hero__title-line">
+                <span className="hero__word-mask"><em className="hero__idea hero__word" data-intro-word>ideas</em></span>{' '}
+                <span className="hero__word-mask"><span className="hero__word" data-intro-word>MEET</span></span>
+              </span>{' '}
+              <span className="hero__title-line">
+                <span className="hero__word-mask"><span className="hero__word" data-intro-word>TECHNOLOGY.</span></span>
+              </span>
             </h1>
             <div className="hero__aside">
-              <p>Curious by nature, driven by ideas. I turn concepts into digital experiences, build tools, and experiment with technology.</p>
-              <a className="button" href="#fokus">
-                Explore my work
-                <svg className="button__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                  <path d="M8 2.5v10m0 0 4-4m-4 4-4-4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                </svg>
-              </a>
+              <p data-intro-copy>Curious by nature, driven by ideas. I turn concepts into digital experiences, build tools, and experiment with technology.</p>
+              <div className="hero__cta" data-intro-cta>
+                <a className="button" href="#fokus">
+                  Explore my work
+                  <svg className="button__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
+                    <path d="M8 2.5v10m0 0 4-4m-4 4-4-4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
+                  </svg>
+                </a>
+              </div>
             </div>
           </div>
         </div>
       </section>
+
+      <ToolTicker />
 
       <section id="fokus" className="section wrap" aria-labelledby="focus-title">
         <div className="section-heading" data-reveal>
