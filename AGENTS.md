@@ -16,9 +16,9 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 
 <!-- END:nextjs-agent-upgrade -->
 
-## Visual Quality Assurance
-- Run the visual QA process whenever web references inform the work or a substantial visual change is made.
+## Visual QA
+- Run visual QA whenever web references inform the work or a substantial visual change is made.
 
 ## Git
-- Use a separate branch for each unit of work.
+- Use one branch per unit of work.
 - Write clear, concise commit messages that describe the changes.
