@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260">
+  <g>
+    <g transform="translate(20 20)">
+      <path fill="#111110" d="M0 100 A100 100 0 0 1 100 0 V100 Z" />
+    </g>
+    <g transform="translate(140 20)">
+      <path fill="#b52f1d" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
+    </g>
+    <g transform="translate(20 140)">
+      <path fill="#b52f1d" d="M0 0 H100 V100 H0 Z" />
+    </g>
+    <g transform="translate(140 140)">
+      <path fill="#111110" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
+    </g>
+  </g>
+</svg>

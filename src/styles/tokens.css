@@ -1,0 +1,21 @@
+:root {
+  --c-bg: #f3f2ee;
+  --c-paper: #e4e2db;
+  --c-surface: #ffffff;
+  --c-fg: #111110;
+  --c-muted: #565750;
+  --c-line: #d0cec5;
+  --c-line-strong: #96958c;
+  --c-accent: #b52f1d;
+  --c-accent-ink: #fffaf4;
+
+  --f-display: var(--font-archivo), Arial, sans-serif;
+  --f-body: var(--font-general-sans), Arial, sans-serif;
+  --f-mono: var(--font-azeret-mono), monospace;
+
+  --gutter: clamp(1.25rem, 5vw, 5rem);
+  --max-width: 1160px;
+  --nav-height: 72px;
+  --section-space: clamp(5rem, 10vw, 9rem);
+}
+
