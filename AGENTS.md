@@ -23,3 +23,12 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 ## Git
 - Use one branch per unit of work.
 - Write clear, concise commit messages that describe the changes.
+- Never push directly to `main`. Always go through a branch and a pull request, because `main` is production (see Deployment).
+
+## Deployment
+- `main` is production. Merging or pushing to `main` automatically deploys https://ramadhafidz.cv through Cloudflare Pages CI/CD. Treat every merge to `main` as a production release.
+- This site is a static export. Keep `output: 'export'`, `trailingSlash: true`, and `images.unoptimized: true` in `next.config.ts`. Do not add API routes, server actions, SSR, or anything that stops `npm run build` from producing the static `out/` folder.
+- Cloudflare Pages settings: build command `npm run build`, build output directory `out`, production branch `main`, environment variables `NODE_VERSION=22` and `NEXT_PUBLIC_SITE_URL=https://ramadhafidz.cv`. Do not change these settings, the custom domain, or DNS without the owner's explicit approval.
+- Before opening a pull request, run `npm run lint`, `npm run typecheck`, and `npm run build` locally. A build that fails locally will fail on Cloudflare too, and a broken merge to `main` takes the live site down with it.
+- Never commit secrets. Anything prefixed with `NEXT_PUBLIC_` is public and visible in the browser, so API keys and tokens must never use that prefix or live in this repository.
+- Any future backend lives separately at `api.ramadhafidz.cv` on the owner's home server. The frontend in this repository stays static and must keep working when that backend is down.
