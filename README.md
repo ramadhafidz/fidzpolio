@@ -1,14 +1,16 @@
 # fidzpolio
 
-Portofolio pribadi **Hafidz Ramadhan** yang berisi studi kasus aplikasi web, alat pengembang, dan sistem Linux. Situs ini memadukan tipografi editorial Swiss dengan ilustrasi piksel dan maskot interaktif.
+**Hafidz Ramadhan’s personal portfolio** features case studies in web development, developer tooling, and Linux systems. A Swiss editorial layout pairs large type and numbered project lists with pixel art and interactive mascots.
 
-**[Kunjungi ramadhafidz.cv](https://ramadhafidz.cv)** · [Proyek pilihan](https://ramadhafidz.cv/#work) · [Panduan desain](DESIGN.md)
+**[Visit ramadhafidz.cv](https://ramadhafidz.cv)** · [Selected work](https://ramadhafidz.cv/#work) · [Design system](DESIGN.md)
 
-[![Sampul fidzpolio dengan judul “Weird ideas that work” dan pola piksel violet](public/og.png)](https://ramadhafidz.cv)
+[![The fidzpolio homepage with the headline “Weird ideas that work” beneath a field of violet pixels](public/og.png)](https://ramadhafidz.cv)
 
-## Menjalankan situs secara lokal
+The site uses **Next.js 16** (App Router), **React 19**, and **TypeScript**. GSAP and ScrollTrigger coordinate section transitions with native scrolling. Cloudflare Pages serves the static export.
 
-Gunakan **Node.js 22** dan **npm** agar sesuai dengan lingkungan produksi.
+## Run locally
+
+Use **Node.js 22** and **npm** to match production.
 
 ```sh
 git clone https://github.com/ramadhafidz/fidzpolio.git
@@ -17,34 +19,32 @@ npm ci
 npm run dev
 ```
 
-Buka [localhost:3000](http://localhost:3000). Situs bisa langsung dijalankan tanpa berkas `.env`. Secara lokal, URL dasar untuk metadata, sitemap, dan `robots.txt` adalah `http://localhost:3000`.
+Open [localhost:3000](http://localhost:3000). Local development requires no `.env` file. Metadata, the sitemap, and `robots.txt` use `http://localhost:3000` as the default origin.
 
-**Pengguna Nix** bisa menjalankan `nix-shell` setelah `cd fidzpolio` dan sebelum `npm ci`. Konfigurasi [shell.nix](shell.nix) menyediakan Node.js 24 dan browser untuk Playwright.
+**Using Nix?** Run `nix-shell` from the project directory before `npm ci`. The included [shell.nix](shell.nix) provides Node.js 24 and Playwright browsers.
 
-## Memperbarui portofolio
+## Update the portfolio
 
-Situs ini menggunakan **Next.js 16** dengan App Router, **React 19**, dan **TypeScript**. GSAP dan ScrollTrigger mengatur perpindahan antarbagian mengikuti ukuran layar dan preferensi pengurangan gerakan pengguna.
-
-| Yang ingin diubah | Lokasi |
+| What to change | Where to edit |
 | --- | --- |
-| Perkenalan, pengalaman, dan Playground | [Beranda](src/app/page.tsx) |
-| Studi kasus, kontak, dan tautan CV | [Data portofolio](src/data/portfolio.ts) |
-| Judul, deskripsi, dan URL situs | [Konfigurasi situs](src/data/site.ts) |
-| Warna, tipografi, dan tata letak | [Token desain](src/styles/tokens.css) dan [CSS utama](src/app/portfolio.css) |
-| Animasi halaman dan interaksi maskot | [Motion](src/components/Motion.tsx) dan [ScrollMascot](src/components/ScrollMascot.tsx) |
-| Berkas CV, gambar profil, dan sampul | [Aset publik](public/) |
+| Introduction, experience, experiments, and bio | [Homepage](src/app/page.tsx) |
+| Case studies, contact details, and CV link | [Portfolio data](src/data/portfolio.ts) |
+| Site title, description, and base URL | [Site configuration](src/data/site.ts) |
+| Colors, typography, and layout | [Design tokens](src/styles/tokens.css) and [page styles](src/app/portfolio.css) |
+| Scroll transitions and mascot interactions | [Motion](src/components/Motion.tsx) and [ScrollMascot](src/components/ScrollMascot.tsx) |
+| CV, profile animation, and social preview | [Public assets](public/) |
 
-### Menambahkan studi kasus
+### Add a case study
 
-1. Tambahkan entri dengan `slug` unik ke daftar `studies` di [data portofolio](src/data/portfolio.ts). Tiga entri pertama tampil di **Selected Work**.
-2. Tambahkan ilustrasi di [ProjectArt](src/components/ProjectArt.tsx) dengan `slug` yang sama. Jika diperlukan, sertakan contoh interaktif di [StudyDetail](src/components/StudyDetail.tsx).
-3. Buka `/work/<slug>/` untuk memeriksa hasilnya. Jika proyek berada di luar tiga entri pertama, tambahkan tautan di bagian beranda yang sesuai.
+1. Add an entry with a unique `slug` to `studies` in [portfolio.ts](src/data/portfolio.ts). The first three entries appear in **Selected Work**.
+2. Use the same slug to add an illustration in [ProjectArt](src/components/ProjectArt.tsx) and, if useful, an interactive walkthrough in [StudyDetail](src/components/StudyDetail.tsx).
+3. Open `/work/<slug>/` locally. For projects outside the first three, add a link from the relevant homepage section.
 
-Saat proses build, Next.js memakai daftar `studies` untuk membuat setiap halaman proyek dan memperbarui [sitemap](src/app/sitemap.ts).
+At build time, Next.js uses `studies` to generate the [case study pages](src/app/work/%5Bslug%5D/page.tsx) and the [sitemap](src/app/sitemap.ts).
 
-## Pemeriksaan sebelum rilis
+## Verify changes
 
-Jalankan ketiga perintah ini sebelum membuka pull request.
+Run these checks before opening a pull request.
 
 ```sh
 npm run lint
@@ -52,12 +52,12 @@ npm run typecheck
 npm run build
 ```
 
-Untuk meninjau hasil ekspor statis, jalankan `npx serve out` lalu buka alamat yang muncul di terminal. Jika tampilan atau interaksi berubah, periksa juga versi desktop, seluler, dan mode *reduced motion* sesuai [panduan desain](DESIGN.md).
+To preview the static export, run `npx serve out` and open the URL shown in the terminal. For layout or interaction changes, follow the [visual QA checklist](DESIGN.md#visual-qa).
 
 ## Deployment
 
-**Setiap perubahan yang masuk ke `main` otomatis terbit di [ramadhafidz.cv](https://ramadhafidz.cv).** Kerjakan perubahan di branch terpisah dan ajukan melalui pull request.
+**Every merge to `main` publishes to [ramadhafidz.cv](https://ramadhafidz.cv).** Work on a separate branch and submit changes through a pull request.
 
-Cloudflare Pages menjalankan `npm run build` dengan `NODE_VERSION=22` dan `NEXT_PUBLIC_SITE_URL=https://ramadhafidz.cv`, lalu menerbitkan isi direktori `out/`.
+Cloudflare Pages runs `npm run build` with `NODE_VERSION=22` and `NEXT_PUBLIC_SITE_URL=https://ramadhafidz.cv`, then publishes `out/`.
 
-Pertahankan konfigurasi ekspor statis di [next.config.ts](next.config.ts). Seluruh halaman harus bisa disajikan tanpa server Next.js. Jangan menyimpan rahasia di variabel `NEXT_PUBLIC_*` karena nilainya dapat dibaca di browser.
+Keep the [static export configuration](next.config.ts) intact. Every route must work without a Next.js server. Values prefixed with `NEXT_PUBLIC_` are visible in the browser, so keep secrets out of these variables.
