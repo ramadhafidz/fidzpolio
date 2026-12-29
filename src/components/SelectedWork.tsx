@@ -2,8 +2,8 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { selected } from '@/data/portfolio';
-import { ProjectArt } from './ProjectArt';
+import { mediaLabel, selected } from '@/data/portfolio';
+import { ProjectMedia } from './ProjectMedia';
 import { useWorkSelection } from './WorkSelection';
 
 export function SelectedWork() {
@@ -82,9 +82,9 @@ export function SelectedWork() {
             key={project.slug} href={'/work/' + project.slug + '/'} onNavigate={() => rememberProject(project.slug)}
             aria-label={'Read case study for ' + project.title}>
             <h3><span className="mono">0{i + 1}</span>{project.title}</h3>
-            <span className="project-image"><ProjectArt slug={project.slug} /></span>
+            <span className="project-image"><ProjectMedia slug={project.slug} media={project.media} /></span>
             <div className="preview-copy">
-              <div className="mono preview-meta"><span>Concept art</span><span>{project.stack}</span></div>
+              <div className="mono preview-meta"><span>{mediaLabel(project.media)}</span><span>{project.stack}</span></div>
               <p>{project.summary}</p>
               <span className="button">Read case study <span aria-hidden="true">↗</span></span>
             </div>

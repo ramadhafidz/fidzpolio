@@ -1,11 +1,10 @@
 import { BackToWork } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
-import { StudyDetail } from '@/components/StudyDetail';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ProjectArt } from '@/components/ProjectArt';
-import { studies } from '@/data/portfolio';
+import { ProjectMedia } from '@/components/ProjectMedia';
+import { mediaLabel, studies } from '@/data/portfolio';
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -45,14 +44,18 @@ export default async function WorkDetailPage({ params }: Props) {
           <h1>{study.title}</h1>
           <p>{study.summary}</p>
           <div className="mono">{study.stack}</div>
-          {study.repo && <a href={study.repo} className="text-link">View on GitHub ↗</a>}
+          {(study.demoUrl || study.repo) && (
+            <div className="case-actions">
+              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo ↗</a>}
+              {study.repo && <a href={study.repo} className="text-link">View on GitHub ↗</a>}
+            </div>
+          )}
         </div>
         <figure>
-          <ProjectArt slug={study.slug} />
-          <figcaption className="mono">Concept illustration / {study.visual}</figcaption>
+          <ProjectMedia slug={study.slug} media={study.media} detail />
+          <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>
-      <StudyDetail slug={study.slug} />
       {study.notes.map(([title, body], i) => (
         <section key={title} data-reveal>
           <span className="mono">0{i + 1}</span>

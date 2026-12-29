@@ -15,7 +15,7 @@ function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
   }, at);
 }
 
-// A stepped edge uncovers the illustration in the same direction as the field.
+// A stepped edge uncovers the preview in the same direction as the field.
 function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number) {
   const edge = (offset: number) => [0, 6, 12, 6, 18, 12, 6, 0, 6, 12].map((x, i) =>
     `${offset + x}% ${i * 10}%, ${offset + x}% ${(i + 1) * 10}%`,

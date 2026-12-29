@@ -1,6 +1,6 @@
 # fidzpolio design system
 
-**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, numbered lists, and fine rules guide readers through the work. Pixel illustrations explain each project, and the mascot responds to visitors as they move between sections.
+**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, numbered lists, and fine rules guide readers through the work. Screenshots and short videos introduce each project, and the mascot responds to visitors as they move between sections.
 
 [Identity](#identity) · [Color](#color) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Motion](#motion) · [Visual QA](#visual-qa)
 
@@ -23,7 +23,7 @@ The wordmark links to `/#main` and sits directly over the page without a navigat
 - Write public copy in English, in Hafidz’s first-person voice. Use sentence case in source text and let CSS handle uppercase display type.
 - Name the action in each link. Use “Explore my work,” “Download CV,” and “Back to top.”
 - Distinguish deployed features from prototypes and proposed changes. For example, ApproveIt is live. Hafidz has prepared a PDF streaming patch but has yet to deploy it.
-- Label concept illustrations and publish only verified results. Keep client documents, private hosts, network layouts, and access details out of examples. See the [portfolio scope](scope-portfolio.md).
+- Label placeholder media and publish only verified results. Keep client documents, private hosts, network layouts, and access details out of examples. See the [portfolio scope](scope-portfolio.md).
 
 ### Illustration
 
@@ -78,7 +78,7 @@ Center the page with `.wrap`. Align the wordmark, headings, and rules to the sam
 | Vertical section padding | `--section-space` | `clamp(5rem, 10vw, 9rem)` |
 | Space for the wordmark | `--brand-height` | `72px`, reduced to `66px` at 480px and below |
 
-Use `.feature-grid` for two equal columns by default. Selected Work gives the preview 55% of the available space. The case study illustration expands to 60% on wide screens. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
+Use `.feature-grid` for two equal columns by default. Selected Work gives the preview 55% of the available space. The case study media expands to 60% on wide screens. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
 
 ### Responsive behavior
 
@@ -99,7 +99,7 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | Section | Content and behavior |
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
-| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and illustration labeled “Concept art.” |
+| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and a screenshot or video poster. Label mockups as placeholders. |
 | Experience | Pair the heading with three records covering client work, open-source contributions, and personal infrastructure. Link to public evidence where available. |
 | Playground | Pair experiments with the [CRT preview](src/components/CRT.tsx). Load the GIF on request and keep the stop control available during playback. |
 | About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
@@ -120,9 +120,9 @@ The first three entries in [portfolio data](src/data/portfolio.ts) determine the
 
 ### Case studies
 
-Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled illustration. On phones place the illustration directly below the project title. Let the artwork extend past its dotted background while keeping the entire silhouette visible.
+Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled screenshot or video. On phones place the media directly below the project title. Use the same 1200 × 760 frame as Selected Work and preserve the entire image.
 
-Use an optional [interactive walkthrough](src/components/StudyDetail.tsx) to explain a workflow with sample data. Follow it with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
+Let visitors expand screenshots, zoom and pan, then close with Escape. Keep the image link usable without JavaScript. Use native video controls with a poster and wait for the visitor to start playback. Show “Live demo” only for a public demo URL. Keep repository links separate. Follow the preview with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
 
 ### Controls
 
@@ -160,8 +160,8 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
 | Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
 | Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Position the [pixel mascot](src/components/HeroMascot.tsx) in the space above the heading. Activating “ideas” launches the mascot and sends a ripple from its position. |
-| Project preview | Reveal the new illustration over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
-| Project navigation | Share the [illustration](src/components/ProjectArt.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next illustration from the right. Browser history restores the selection without a morph. |
+| Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
+| Project navigation | Share the [project media](src/components/ProjectMedia.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next preview from the right. Browser history restores the selection without a morph. |
 | Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
@@ -169,7 +169,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 
 Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `125vh` of native scroll distance through `--chapter-step` and use `scrub: 0.36`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
 
-Fade the hero mascot as the project index arrives. Reveal the first illustration with a stepped edge. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Fade the hero mascot as the project index arrives. Reveal the first preview with a stepped edge. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 
@@ -196,6 +196,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
 - [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
+- [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Activate each interactive mascot, play and stop the CRT preview, download the CV, and test the email controls.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 

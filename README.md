@@ -39,8 +39,9 @@ See the [mascot chat setup guide](backend/README.md) for the optional fidzhome s
 ### Add a case study
 
 1. Add an entry with a unique `slug` to `studies` in [portfolio.ts](src/data/portfolio.ts). The first three entries appear in **Selected Work**.
-2. Use the same slug to add an illustration in [ProjectArt](src/components/ProjectArt.tsx) and, if useful, an interactive walkthrough in [StudyDetail](src/components/StudyDetail.tsx).
-3. Open `/work/<slug>/` locally. For projects outside the first three, add a link from the relevant homepage section.
+2. Put a safe screenshot or poster in [public/projects](public/projects/). Set `media.image` to its path, such as `/projects/approveit.png`, and update `media.alt` and `media.caption`. Keep `placeholder: true` for mockups. Remove that flag when replacing them with approved captures.
+3. For a video, set `media.video` to the local clip and provide `media.captions` for speech. The image remains the poster. Only set `demoUrl` for a public HTTPS demo. Keep source links in `repo`.
+4. Open `/work/<slug>/` locally. For projects outside the first three, add a link from the relevant homepage section.
 
 At build time, Next.js uses `studies` to generate the [case study pages](src/app/work/%5Bslug%5D/page.tsx) and the [sitemap](src/app/sitemap.ts).
 
@@ -53,6 +54,8 @@ npm run lint
 npm run typecheck
 npm run build
 ```
+
+Run `node scripts/study-qa.mjs` after the build to check project media, links and keyboard navigation with Playwright.
 
 To preview the static export, run `npx serve out` and open the URL shown in the terminal. For layout or interaction changes, follow the [visual QA checklist](DESIGN.md#visual-qa).
 
