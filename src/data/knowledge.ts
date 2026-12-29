@@ -39,8 +39,16 @@ const profile: Record<string, Fact> = {
     actions: [{ type: 'email' }, { type: 'linkedin' }, { type: 'contact' }],
   },
   github: { en: 'Here’s my GitHub profile.', id: 'Ini profil GitHub saya.', actions: [{ type: 'github' }] },
-  // TODO(owner): Add "skills" with an explicit CV skills list in en and id.
-  // TODO(owner): Add "availability" with confirmed availability in en and id. Until then it is unknown.
+  skills: {
+    en: 'My skills include Laravel and PHP, TypeScript with Next.js and React, Go, Python and Node.js, plus NixOS, Docker on Debian, Tailscale, QML with Quickshell, and MCP tooling for AI agents.',
+    id: 'Keahlian saya meliputi Laravel dan PHP, TypeScript dengan Next.js dan React, Go, Python dan Node.js, serta NixOS, Docker di Debian, Tailscale, QML dengan Quickshell, dan perkakas MCP untuk agen AI.',
+    actions: [{ type: 'cv' }],
+  },
+  availability: {
+    en: 'I am currently open to freelance work and internships. You can reach me by email or on LinkedIn.',
+    id: 'Saat ini saya terbuka untuk pekerjaan freelance dan magang. Silakan hubungi saya melalui email atau LinkedIn.',
+    actions: [{ type: 'email' }, { type: 'linkedin' }, { type: 'contact' }],
+  },
 };
 
 // Summaries, stacks, deployment status and selected technical notes come from portfolio.ts.

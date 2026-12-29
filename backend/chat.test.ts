@@ -57,11 +57,15 @@ test('unknowns and hallucinated or placeholder IDs get direct contact in the req
   }
 });
 
-test('availability stays unknown without blocking questions about source availability', async () => {
-  const mock = async () => ({ ...selection, facts: ['approveit.status'] });
+test('availability answers from the confirmed fact without blocking source questions', async () => {
+  const mock = async () => ({ ...selection, facts: ['availability'] });
   const ask = (question: string) => respond({ question, history: [] }, mock);
-  assert.equal((await ask('Are you available for freelance work?')).outcome, 'unknown');
-  assert.equal((await ask('Is the ApproveIt source available?')).outcome, 'answered');
+  const result = await ask('Are you available for freelance work?');
+  assert.equal(result.outcome, 'answered');
+  assert.match(result.reply.answer, /freelance work and internships/);
+  const source = await respond({ question: 'Is the ApproveIt source available?', history: [] },
+    async () => ({ ...selection, facts: ['approveit.status'] }));
+  assert.equal(source.outcome, 'answered');
 });
 
 test('reject off-topic and injection attempts without echoing model content', async () => {
