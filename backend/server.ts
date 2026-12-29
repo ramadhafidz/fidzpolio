@@ -10,7 +10,15 @@ function required(name: string) {
 }
 
 const base = required('MODEL_BASE_URL');
-if (new URL(base).protocol !== 'https:') throw new Error('Use an HTTPS model endpoint');
+// HTTPS everywhere, except a model router on the same host or private network
+// (for example 9router-go on fidzhome via host.docker.internal), where the
+// traffic never leaves the machine. Public HTTP endpoints stay rejected.
+const baseUrl = new URL(base);
+const privateHost = /^(localhost|host\.docker\.internal|127(?:\.\d{1,3}){3}|10(?:\.\d{1,3}){3}|192\.168(?:\.\d{1,3}){2}|172\.(?:1[6-9]|2\d|3[01])(?:\.\d{1,3}){2}|\[::1\])$/
+  .test(baseUrl.hostname);
+if (baseUrl.protocol !== 'https:' && !(baseUrl.protocol === 'http:' && privateHost)) {
+  throw new Error('Use an HTTPS model endpoint, or HTTP only on a private host');
+}
 const model = createModel(base, required('MODEL_NAME'), required('MODEL_API_KEY'));
 const secret = required('TURNSTILE_SECRET_KEY');
 const store = openStore(process.env.DB_PATH ?? 'chat.sqlite', Number(process.env.GLOBAL_DAILY_CAP ?? 300));

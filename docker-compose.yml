@@ -7,6 +7,10 @@ services:
     env_file: backend/.env
     ports:
       - "127.0.0.1:8787:8787"
+    # Lets the container reach a model router on the host (9router-go on
+    # fidzhome, port 20128) without publishing anything new.
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
     volumes:
       - chat-data:/data
     mem_limit: 160m

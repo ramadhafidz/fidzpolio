@@ -6,7 +6,7 @@ Cloudflare Pages serves the static site. The chat opens on demand and calls a se
 
 1. Review [the bilingual facts](../src/data/knowledge.ts), especially the semester. Add verified education details, a skills list and an `availability` entry at the owner TODOs. Leave unconfirmed facts out. The chat already works without these additions.
 2. Create a [Managed Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) for **ramadhafidz.cv**. Keep its secret on fidzhome. Only the site key goes to Pages. The [widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/) uses action `chat`. The service [checks the token, action and hostname](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) before accepting a question.
-3. Choose an HTTPS OpenAI-compatible provider with Chat Completions, JSON object mode and `max_tokens` support. Obtain a model ID and API key. Review the provider's retention policy and configure a spending limit there too. Questions and up to four prior questions go to that provider. Cloudflare processes the challenge.
+3. Choose an OpenAI-compatible provider with Chat Completions, JSON object mode and `max_tokens` support. Public providers must be HTTPS; plain HTTP is accepted only for a private host, which is how the local 9router-go combo on fidzhome is reached (`http://host.docker.internal:20128/v1`, model `fidzfolio-cv`, with a dedicated 9router API key). Obtain a model ID and API key. Review the provider's retention policy and configure a spending limit there too. Questions and up to four prior questions go to that provider. Cloudflare processes the challenge.
 4. Keep secrets in a password manager and enter them directly in the server's editor. Never put credentials in chat, Git, shell arguments, the public build, or a screenshot.
 
 ## Install one container on fidzhome
@@ -32,8 +32,8 @@ nano backend/.env
 
 | Server variable | Value |
 | --- | --- |
-| `MODEL_BASE_URL` | Provider's HTTPS API base, including its version path if required. The service appends `/chat/completions`. |
-| `MODEL_NAME` | Exact provider model ID |
+| `MODEL_BASE_URL` | Provider's API base, including its version path if required. HTTPS for public providers; HTTP only on a private host such as `http://host.docker.internal:20128/v1` for 9router-go on the same machine. The service appends `/chat/completions`. |
+| `MODEL_NAME` | Exact provider model ID, or the 9router-go combo name `fidzfolio-cv` |
 | `MODEL_API_KEY` | Private model credential |
 | `TURNSTILE_SECRET_KEY` | Private secret for the widget |
 | `GLOBAL_DAILY_CAP` | Positive integer, default 300 |
