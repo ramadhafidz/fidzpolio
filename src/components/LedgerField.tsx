@@ -92,6 +92,7 @@ export function LedgerField() {
     let frame = 0;
     let lastDrawAt = 0;
     let visible = true;
+    let covered = !!document.querySelector('dialog:modal');
     let pointerX = 0;
     let pointerY = 0;
     let targetPointerX = 0;
@@ -361,7 +362,7 @@ export function LedgerField() {
 
     const render = (time: number) => {
       frame = 0;
-      if (!visible || document.hidden) return;
+      if (!visible || covered || document.hidden) return;
       draw(time);
       lastDrawAt = time;
       while (stamps.length && time - stamps[0].at >= rippleDuration * 1000) stamps.shift();
@@ -369,7 +370,7 @@ export function LedgerField() {
     };
 
     const schedule = () => {
-      if (!visible || document.hidden || frame) return;
+      if (!visible || covered || document.hidden || frame) return;
       frame = requestAnimationFrame(render);
     };
 
@@ -436,9 +437,19 @@ export function LedgerField() {
       schedule();
     };
     const visibilityChange = () => {
-      if (document.hidden && frame) cancelAnimationFrame(frame);
+      if (frame) cancelAnimationFrame(frame);
       frame = 0;
       schedule();
+    };
+    // Freeze the canvas under a modal, including during its exit animation.
+    const dialogChange = (event: Event) => {
+      if (!(event.target instanceof HTMLDialogElement)) return;
+      const update = () => {
+        covered = !!document.querySelector('dialog:modal');
+        visibilityChange();
+      };
+      if (event.target.open) update();
+      else void Promise.allSettled(event.target.getAnimations().map(animation => animation.finished)).then(update);
     };
     const motionChange = () => {
       if (frame) cancelAnimationFrame(frame);
@@ -461,10 +472,12 @@ export function LedgerField() {
     host.addEventListener('click', markClick);
     host.addEventListener('pointerleave', leavePointer, { passive: true });
     document.addEventListener('visibilitychange', visibilityChange);
+    document.addEventListener('toggle', dialogChange, true);
     reducedMotion.addEventListener('change', motionChange);
     resize();
 
     return () => {
+      visible = false;
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
@@ -472,6 +485,7 @@ export function LedgerField() {
       host.removeEventListener('click', markClick);
       host.removeEventListener('pointerleave', leavePointer);
       document.removeEventListener('visibilitychange', visibilityChange);
+      document.removeEventListener('toggle', dialogChange, true);
       reducedMotion.removeEventListener('change', motionChange);
     };
   }, []);

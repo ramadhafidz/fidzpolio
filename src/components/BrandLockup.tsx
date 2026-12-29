@@ -2,6 +2,7 @@
 
 import { gsap } from 'gsap';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
+import { Mascot, pixelateMascot } from './Mascot';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
@@ -50,31 +51,6 @@ const letters = [
   },
 ];
 
-const mascot = {
-  rounded: 'M400 51A30 29 0 1 1 340 51A30 29 0 1 1 400 51Z',
-  byte: 'M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z',
-};
-
-const pixelStem = 'M380 32V16H388V8H400V16H392V24H388V32Z';
-
-export function Mascot({ pixel = false }: { pixel?: boolean }) {
-  return (
-    <g data-mascot="">
-      <g data-antenna="">
-        <path data-stem="" d={pixel ? pixelStem : 'M380 29L394 10L398 14L386 32Z'} />
-        <rect data-tip="" x="387" y="3" width="18" height="18" rx={pixel ? 0 : 9} fill="var(--c-accent)" />
-      </g>
-      <path data-head="" d={pixel ? mascot.byte : mascot.rounded} />
-      <g data-eyes="" fill="var(--c-bg)">
-        <g data-gaze="">
-          <rect x="355" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
-          <rect data-lid="" x="375" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
-        </g>
-      </g>
-    </g>
-  );
-}
-
 function createShift(svg: SVGSVGElement) {
   gsap.registerPlugin(MorphSVGPlugin);
   const select = gsap.utils.selector(svg);
@@ -86,11 +62,7 @@ function createShift(svg: SVGSVGElement) {
     wave.to(path, { morphSVG: letters[i].byte, duration: 0.42, ease: 'power2.inOut' }, start);
     wave.to(path, { y: -4, duration: 0.2, ease: 'sine.inOut', repeat: 1, yoyo: true }, start);
   });
-  const pixelate = { duration: 0.42, ease: 'power2.inOut' };
-  wave.to(select('[data-head]'), { ...pixelate, morphSVG: mascot.byte }, 0);
-  wave.to(select('[data-stem]'), { ...pixelate, morphSVG: pixelStem }, 0);
-  wave.to(select('[data-tip]'), { ...pixelate, attr: { rx: 0 } }, 0);
-  wave.to(select('[data-eyes] rect'), { ...pixelate, attr: { rx: 0, width: 12, height: 16, y: 43 } }, 0);
+  wave.add(pixelateMascot(svg, 0.42, 0), 0);
   wave.to(select('[data-mascot]'), { y: -6, duration: 0.2, ease: 'sine.inOut', repeat: 1, yoyo: true }, 0);
   wave.to(select('[data-antenna]'), { rotation: -18, svgOrigin: '383 30', duration: 0.24, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 0.06);
   wave.to(select('[data-eyes]'), { x: -6, duration: 0.26, ease: 'power2.out' }, 0.12);

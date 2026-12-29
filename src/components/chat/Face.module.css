@@ -1,11 +1,14 @@
-.face { width: 3.625rem; flex: none; overflow: visible; }
-.face :is([data-eyes], [data-mascot], [data-letter]) { transform-origin: center; transform-box: fill-box; }
+.face { width: 100%; color: var(--c-lime); --c-bg: var(--ink); --c-accent: var(--cream); overflow: visible; }
+.face :is([data-eyes], [data-mascot], [data-letter], [data-antenna]) { transform-origin: center; transform-box: fill-box; }
+.face[data-mood=sleepy] [data-antenna] { transform-origin: left bottom; transform: rotate(52deg); }
 .face[data-mood=sleepy] [data-eyes] { transform: translateY(4px) scaleY(0.2); }
-.face[data-mood=listening] [data-eyes] { transform: translate(3px, 5px); }
+.face[data-mood=listening] [data-eyes] { transform: translate(-3px, 6px); }
 .face[data-mood=thinking] [data-eyes] { transform: translate(-4px, -5px); }
 .face[data-mood=confused] [data-mascot] { transform: rotate(-12deg); }
 .face[data-mood=wave] [data-letter] { stroke: var(--ink); }
 @media (prefers-reduced-motion: no-preference) {
+  .face [data-eyes], .face [data-antenna] { transition: transform 250ms var(--ease-out); }
+  .face[data-mood=idle] [data-eyes] { animation: blink 4s steps(1) infinite; }
   .face[data-mood=idle] [data-mascot] { animation: bob 3s ease-in-out infinite; }
   .face[data-mood=listening] [data-mascot] { animation: tilt 1.4s ease-in-out infinite; }
   .face[data-mood=thinking] > g:last-child rect { animation: bob 800ms ease-in-out infinite; }
@@ -17,6 +20,31 @@
   .face[data-mood=sleepy] [data-mascot] { animation: tilt 4s ease-in-out infinite; }
   .face [data-letter] { animation: tilt 600ms ease-in-out 3; }
 }
+@keyframes blink { 94% { transform: scaleY(0.15); } 97% { transform: none; } }
 @keyframes bob { 50% { transform: translateY(-6px); } }
 @keyframes tilt { 50% { transform: rotate(12deg); } }
 @keyframes jump { 40% { transform: translateY(-13px) rotate(8deg); } }
+
+[data-flying] .face :is([data-mascot], [data-antenna], [data-eyes]) { animation: none; transform: none; }
+[data-flying] .face [data-mascot] ~ * { visibility: hidden; }
+[data-flying] .face [data-head], [data-flying] .face [data-tip] {
+  stroke: var(--ink);
+  stroke-width: 3;
+  paint-order: stroke;
+}
+/* Switch palette while crossing the lime edge, before touching the button. */
+[data-flying=back] .face {
+  color: var(--ink);
+  --c-bg: var(--c-lime);
+  --c-accent: var(--violet);
+  transition: color 160ms ease 255ms;
+}
+[data-flying=back] .face :is([data-eyes], [data-tip]) {
+  transition: fill 160ms ease 255ms;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-flying=out] .face { animation: launch 220ms var(--ease-out); }
+  [data-flying=out] .face [data-eyes] { animation: launchEyes 220ms var(--ease-out); }
+}
+@keyframes launch { from { color: var(--ink); } }
+@keyframes launchEyes { from { fill: var(--c-lime); } }

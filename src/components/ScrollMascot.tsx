@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { pixelateMascot } from './Mascot';
 
 // Keep the scroll timeline reversible. Only the nested artwork moves in real time.
 export function enableMascotInteraction(panel: HTMLElement) {
@@ -116,7 +117,8 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
         .to(face, { rotation: -20, x: -6, duration: 0.12, repeat: 1, yoyo: true }, 0.25);
       break;
     case 'stamp':
-      motion.from(face, { rotation: 24, scale: 0.45, duration: 0.21 }, 0)
+      motion.add(pixelateMascot(actor, 0.18), 0.19)
+        .from(face, { rotation: 24, scale: 0.45, duration: 0.21 }, 0)
         .to(actor, { y: lift, duration: 0.16, ease: 'power2.out' }, 0)
         .to(actor, { y: lane, duration: 0.13, ease: 'power2.in' }, 0.16)
         .to(face, { scaleX: 1.16, scaleY: 0.74, y: 6, duration: 0.05 }, 0.25)
@@ -142,7 +144,8 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
         .to(select('[data-heart]'), { y: -12, opacity: 0, duration: 0.14, stagger: 0.04 }, 0.38);
       break;
     case 'mail':
-      motion.from(face, { rotation: -20, scale: 0.42, duration: 0.22 }, 0)
+      motion.add(pixelateMascot(actor, 0.2), 0.14)
+        .from(face, { rotation: -20, scale: 0.42, duration: 0.22 }, 0)
         .to(actor, { y: lift, duration: 0.22, repeat: 1, yoyo: true }, 0)
         .from(select('[data-letter]'), { x: 34, rotation: 18, opacity: 0, duration: 0.2 }, 0.04)
         .to(face, { x: 6, rotation: 12, duration: 0.09, repeat: 1, yoyo: true }, 0.31)

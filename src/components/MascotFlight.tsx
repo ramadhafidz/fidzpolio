@@ -2,7 +2,7 @@
 
 import { gsap } from 'gsap';
 import styles from './MascotFlight.module.css';
-import { Mascot } from './BrandLockup';
+import { Mascot } from './Mascot';
 
 export function MascotFlight() {
   return (
