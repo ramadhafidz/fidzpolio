@@ -1,0 +1,19 @@
+services:
+  chat:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    env_file: backend/.env
+    ports:
+      - "127.0.0.1:8787:8787"
+    volumes:
+      - chat-data:/data
+    mem_limit: 160m
+    cpus: 0.5
+    read_only: true
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true
+volumes:
+  chat-data:

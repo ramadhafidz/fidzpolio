@@ -1,0 +1,12 @@
+**
+!backend/
+!backend/*.ts
+backend/*.test.ts
+!backend/package*.json
+!backend/Dockerfile
+!src/
+!src/data/
+!src/data/chat.ts
+!src/data/knowledge.ts
+!src/data/portfolio.ts
+!src/data/site.ts
