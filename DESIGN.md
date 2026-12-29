@@ -1,124 +1,182 @@
-# fidzpolio · Sistem desain
+# fidzpolio design system
 
-## Arah visual — Swiss Editorial × Pixel Art
+**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, numbered lists, and fine rules guide readers through the work. Pixel illustrations explain each project, and the mascot responds to visitors as they move between sections.
 
-Portofolio Hafidz Ramadhan memadukan tata letak editorial bergaya Swiss dengan pixel art. Grid, judul besar, nomor indeks, dan garis mendatar memandu pembaca. Karakter dan objek piksel mengundang mereka untuk berinteraksi.
+[Identity](#identity) · [Color](#color) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Motion](#motion) · [Visual QA](#visual-qa)
 
-Logo memperlihatkan hubungan keduanya dalam satu objek. Dalam keadaan diam, huruf dan wajah memakai **bentuk vektor geometris** dengan kurva halus. Saat berinteraksi, bentuk yang sama berubah menjadi **pixel art** dengan tepi bertangga. Mata, antena, dan titik violet tetap berada di tempat yang mudah dikenali sepanjang transisi.
+![The Arcade palette, type specimens, button states, project index, and pixel illustrations for ApproveIt and nixos-pulse](docs/fidzpolio.png)
 
-### Cara memadukan keduanya
+Use the [shared tokens](src/styles/tokens.css) for global values and the [portfolio stylesheet](src/app/portfolio.css) for responsive rules. When a shared pattern changes, update this guide and the affected examples alongside the implementation.
 
-- **Hero** mempertemukan kedua gaya sejak halaman dibuka. Biarkan piksel bergerak di ruang kosong di atas judul. Jaga bentuk huruf, kontras, dan posisi teks saat bidang piksel merespons penunjuk.
-- **Selected Work, Experience, dan About** mengutamakan keterbacaan. Pertahankan tipografi editorial untuk judul, isi, dan navigasi. Jika memakai aksen piksel, pilih detail kecil seperti ikon yang menandai interaksi.
-- **Saat mengubah bentuk**, pertahankan siluet utama, warna aksen, dan fungsi objek. Gunakan satu ukuran piksel dasar per ilustrasi. Susun kurva sebagai undakan yang jelas dan periksa hasilnya pada ukuran tampil sebenarnya.
+## Identity
 
-![Contoh tipografi, palet, tombol, baris indeks, dan ilustrasi proyek](docs/fidzpolio.png)
+### Wordmark
 
-## Cara memakai panduan ini
+Write **fidzpolio** in lowercase, with no trailing dot. Use **Hafidz Ramadhan** for the owner’s name.
 
-Mulai dari pola yang paling dekat dengan isi baru. Gunakan **Selected Work** untuk tiga karya utama, **Experience** untuk kontribusi, **Playground** untuk eksplorasi, **About** untuk pendidikan dan profil, serta **Contact** untuk email dan tautan profesional. Pertahankan tepi kiri, urutan judul, dan gaya interaksi saat isi berubah.
+Keep the complete [BrandLockup](src/components/BrandLockup.tsx) fixed at the top left, aligned with the content edge. The final “o” is a face with a dotted antenna. Preserve its silhouette, eye positions, and overall width as the smooth vector shapes turn into stepped pixels.
 
-- [Token CSS](src/styles/tokens.css) menentukan warna, keluarga huruf, lebar, dan jarak global. Pakai nama variabel dalam CSS. Nilai di bawah membantu saat membuat desain.
-- [Stylesheet utama](src/app/portfolio.css) dan [beranda](src/app/page.tsx) memuat pola yang bisa dipakai ulang. Jika keputusan visual global berubah, perbarui panduan dan contoh terkait bersama implementasinya.
-- [MiMic Ledger](https://mimic.snurm.dev/?d=ledg) menjadi referensi awal untuk ritme tipografi dan struktur koran. Gunakan identitas, isi, dan ilustrasi milik fidzpolio.
+The wordmark links to `/#main` and sits directly over the page without a navigation bar. Its `difference` blend mode keeps the letters visible across moving panel edges. The antenna tip appears violet on cream and lime on ink.
 
-## Identitas dan bahasa
+### Voice and content
 
-Gunakan [BrandLockup](src/components/BrandLockup.tsx) utuh di kiri atas. Gunakan nama **fidzpolio** dalam huruf kecil. Huruf “o” terakhir selalu berupa wajah dengan antena bertitik violet. Di dalam kalimat, tulis `fidzpolio` tanpa titik tambahan. Nama pemilik ditulis **Hafidz Ramadhan**.
+- Write public copy in English, in Hafidz’s first-person voice. Use sentence case in source text and let CSS handle uppercase display type.
+- Name the action in each link. Use “Explore my work,” “Download CV,” and “Back to top.”
+- Distinguish deployed features from prototypes and proposed changes. For example, ApproveIt is live. Hafidz has prepared a PDF streaming patch but has yet to deploy it.
+- Label concept illustrations and publish only verified results. Keep client documents, private hosts, network layouts, and access details out of examples. See the [portfolio scope](scope-portfolio.md).
 
-Tulis isi situs dalam bahasa Inggris dengan sudut pandang orang pertama. Gunakan kalimat pendek dan kata kerja yang menjelaskan tindakan, misalnya “Explore my work” atau “Back to top”. Tulis judul dalam kapitalisasi kalimat dan biarkan CSS mengatur huruf kapital.
+### Illustration
 
-Tandai prototipe dan konsep dengan jelas. Tampilkan nama proyek, hasil, detail server, gambar, dan kontak hanya jika datanya sudah tersedia. Ikuti [ruang lingkup portofolio](scope-portfolio.md).
+Choose one pixel size per illustration. Build curves from deliberate steps and check the silhouette at its final display size. Keep the accent color and recognizable features consistent across poses. Reserve the largest pixel effects for the hero and project artwork so readers can scan headings and body copy.
 
-## Warna Arcade
+## Color
 
-Palet tetap memakai krem dan tinta near-black tanpa pengaturan tema. Playground dan Contact memakai latar gelap sebagai bagian dari komposisi halaman.
+The **Arcade** palette uses warm cream and near-black ink. Playground and Contact reverse the foreground and background as part of the page sequence. The palette stays fixed across system themes.
 
-| Peran | Token | Nilai | Pemakaian |
+| Color | CSS token | Value | Use |
 | --- | --- | --- | --- |
-| Warm cream | `--c-bg` | `#F4EFE6` | Latar halaman, teks tombol gelap |
-| Near-black | `--c-fg` | `#101014` | Tinta utama, tombol |
-| Lime green | `--c-lime` | `#A3E635` | Interaksi tombol hero |
-| Lime gelap | `--lime-deep` | `#65A30D` | Aksen dekoratif pada krem. Hindari sebagai teks kecil. |
-| Violet | `--c-accent` | `#7C3AED` | Aksen pada krem, termasuk logo, Ledger, judul hero, tautan dan fokus |
-| Soft violet | `--c-accent-on-dark` | `#8B5CF6` | Aksen grafis pada bidang gelap |
+| Warm cream | `--c-bg` | `#F4EFE6` | Page background, text on ink |
+| Ink | `--c-fg` | `#101014` | Body text, headings, primary buttons |
+| Violet | `--c-accent` | `#7C3AED` | Hero lettering, pixel field, links, focus on cream |
+| Lime | `--c-lime` | `#A3E635` | Active hero button, links and focus on ink |
+| Deep lime | `--lime-deep` | `#65A30D` | Decorative details on cream |
+| Soft violet | `--c-accent-on-dark` | `#8B5CF6` | Graphic accents and borders on ink |
 
-Gunakan **violet pada krem** dan **soft violet pada near-black**. Untuk teks kecil di bidang gelap, gunakan krem atau lime. Kontras soft violet terhadap near-black sebesar 4,48∶1, sedikit di bawah target 4,5∶1 untuk teks biasa. Pasangkan tombol lime dengan teks near-black.
+Use ink text on lime buttons and cream or lime for small text on ink. Soft violet on ink measures **4.48∶1**, just below the **4.5∶1** target for regular text. Reserve deep lime on cream for decoration.
 
-Turunkan warna netral dengan mencampur tinta ke dalam krem di ruang sRGB. Gunakan 4% tinta untuk bidang Experience (`--c-paper`), 16% untuk garis halus (`--c-line`), 45% untuk penghubung (`--c-line-strong`) dan 70% untuk teks sekunder (`--c-muted`). Teks seleksi memakai krem (`--c-accent-ink`) di atas violet.
+On light surfaces, derive neutrals by mixing ink into cream in sRGB. Use `--c-paper` (4%) for Experience, `--c-line` (16%) for fine rules, `--c-line-strong` (45%) for separators, and `--c-muted` (70%) for secondary text. Text selection pairs `--c-accent-ink` with `--c-accent`.
 
-## Tipografi
+## Typography
 
-Gunakan [font lokal](src/app/fonts.ts). Ukuran mengikuti lebar layar melalui `clamp()`. Jaga jarak huruf rapat pada judul dan longgar pada label.
+Load the [local fonts](src/app/fonts.ts) through `--f-display`, `--f-body`, and `--f-mono`. Tight tracking keeps display type compact. Wider spacing helps distinguish small labels and index numbers.
 
-| Elemen | Huruf dan bobot | Ukuran | Tinggi baris / jarak huruf |
-| --- | --- | --- | --- |
-| Hero | Archivo 900 | `clamp(3.4rem, 8.6vw, 8.125rem)` | 0.78 / −0.065em |
-| Hero sampai 760 px | Archivo 900 | `clamp(2.75rem, 16vw, 6rem)` | 0.88 / −0.065em |
-| Judul bagian | Archivo 900 | `min(7vw, 10vh, 6.5rem)` pada panel horizontal | 0.87 / −0.055em |
-| Pilihan proyek | Archivo 850 | `clamp(1.85rem, 3.3vw, 3.25rem)` | 1 / −0.045em |
-| Isi | General Sans 400 | `1rem` | 1.55 / normal |
-| Label bagian dan nomor indeks | Azeret Mono 500 | `0.68rem` | Mengikuti isi / +0.04em |
-| Nama pada logo | SVG khusus | 9rem, lalu 7.25rem pada ponsel | Proporsional |
+| Role | Family and weight | Font size | Line height | Tracking |
+| --- | --- | --- | --- | --- |
+| Hero | Archivo 900 | `clamp(3.4rem, 8.6vw, 8.125rem)` | 0.78 | −0.065em |
+| Hero at 760px and below | Archivo 900 | `clamp(2.75rem, 16vw, 6rem)` | 0.88 | −0.065em |
+| Section heading | Archivo 900 | `clamp(3.4rem, 7vw, 6.5rem)` | 0.87 | −0.055em |
+| Project option | Archivo 850 | `clamp(1.85rem, 3.3vw, 3.25rem)` | 1 | −0.045em |
+| Body | General Sans 400 | `1rem` | 1.55 | Normal |
+| Label or index | Azeret Mono 500 | `0.68rem` | Inherited | +0.04em |
 
-Batasi judul bagian hingga 16ch dan paragraf pendamping hingga 25rem pada desktop. Pada tagline “Weird ideas that work.”, gunakan huruf kecil pixel art violet untuk “ideas”. Bentuk huruf digambar dalam SVG dengan grid 34 × 10, dengan teks yang tetap tersedia bagi pembaca layar. Perbesar “ideas” hingga 134% dan miringkan 14,5° ke atas ke arah kanan hingga menumpuk di depan tiga kata lainnya. Gunakan garis tepi krem tipis agar setiap huruf tetap terbaca. Sisakan ruang kosong di atas judul untuk bidang piksel interaktif.
+Aim for section headings up to `16ch` and supporting copy around `25rem` on desktop. In horizontal panels, Selected Work and Playground use `min(7vw, 10vh, 6.5rem)` for headings. Keep case study paragraphs within `58ch`.
 
-## Tata letak
+### Hero lettering
 
-- Gunakan `.wrap` dengan lebar maksimum **1160 px** dan margin otomatis. Jarak minimum dari tepi layar mengikuti `--gutter` sebesar `clamp(1.25rem, 5vw, 5rem)`.
-- Gunakan `.chapter-inner` dengan jarak vertikal `--section-space` sebesar `clamp(5rem, 10vw, 9rem)`. Di dalam bagian, gunakan jarak 8 px untuk elemen berpasangan, 16 px antarkolom dan 24 px untuk bantalan vertikal baris indeks.
-- Buka setiap bagian beranda langsung dengan judul, tanpa garis pembuka, kotak warna, atau label bernomor. Pisahkan baris dengan garis 1 px. Tutup halaman dengan garis ganda 3 px. Utamakan bidang datar dan sudut siku.
-- Gunakan `.feature-grid` untuk dua kolom setara. Garis grid vertikal yang terlihat hanya muncul pada hero desktop.
+In “Weird ideas that work.”, draw **ideas** in lowercase violet pixels on a 34 × 10 SVG grid. Keep the word in the accessible heading and hide the duplicate artwork from screen readers.
 
-| Lebar layar | Penyesuaian |
+Scale the artwork to 134%, rotate it −14.5°, and skew it −18° along the x-axis. Layer it over the surrounding words with a thin cream stroke. Soften the pixel field directly behind the text to keep every letter legible as the pointer moves.
+
+## Layout
+
+Center the page with `.wrap`. Align the wordmark, headings, and rules to the same left edge. Start each homepage section with its heading. Use flat surfaces, square corners, 1px row dividers, and a 3px double rule above the footer links.
+
+| Constraint | CSS token | Value |
+| --- | --- | --- |
+| Content width | `--max-width` | `1160px` |
+| Minimum side margin | `--gutter` | `clamp(1.25rem, 5vw, 5rem)` |
+| Vertical section padding | `--section-space` | `clamp(5rem, 10vw, 9rem)` |
+| Space for the wordmark | `--brand-height` | `72px`, reduced to `66px` at 480px and below |
+
+Use `.feature-grid` for two equal columns. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
+
+### Responsive behavior
+
+| Condition | Layout |
 | --- | --- |
-| Di atas 760 px | Hero dua kolom dengan judul di kiri bawah serta ringkasan dan aksi di kanan bawah. Logo menempati area setinggi 72 px. |
-| Sampai 760 px | Susun judul dan ringkasan secara vertikal. Sembunyikan garis grid hero. Tampilkan tiga proyek berurutan dengan tautan ke masing-masing studi kasus. |
-| Sampai 480 px | Logo menempati area setinggi 66 px. Susun tautan footer dalam beberapa baris. |
+| At least 960px wide and 680px tall, with motion enabled | Native scrolling moves the five homepage panels horizontally. Contact follows vertically. |
+| Either dimension below that threshold, or reduced motion enabled | Keep the homepage sections in vertical document order. |
+| Above 760px wide | Place the hero heading at bottom left and the introduction and actions at bottom right. Keep vertical grid lines in the hero only. |
+| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and separate project previews with `--section-space`. |
+| 480px wide or less | Reduce the wordmark width from `9rem` to `7.25rem` and allow footer links to wrap. |
 
-### Ruang kosong dan ritme
+Treat scrolling direction and column count independently. At 768px wide, for example, sections scroll vertically while the project index and preview remain side by side.
 
-[Champions for Good Club](https://www.champions4good.club/) menjadi acuan untuk ruang kosong dan gerak tipografi. Pertahankan palet Arcade, font lokal, dan ilustrasi fidzpolio. Pada panel horizontal yang memiliki maskot, sejajarkan kedua kolom di bawah. Sisakan ruang di atas konten untuk gerakan maskot. Experience memasangkan judul besar di kiri dengan tiga kontribusi di kanan. Pada susunan vertikal, beri jarak antarkarya sebesar `--section-space`. Beri pembuka studi kasus ruang sedikitnya 80svh sebelum panduan dan catatan teknis.
+## Components
 
-## Pola komponen
+### Homepage
 
-**Logo dan navigasi.** Tampilkan hanya logo di kiri atas, tanpa bilah latar atau menu. Logo tetap di pojok kiri atas saat halaman bergulir dan menaut ke awal beranda. Gunakan mode campuran `difference` agar huruf tampak gelap di atas krem dan terang di atas tinta. Titik antena berubah dari violet ke lime saat latar berganti dari terang ke gelap. Pertahankan tautan langsung ke tiap bagian lewat URL. Sediakan akses langsung ke CV dari hero, About dan footer.
-
-**Selected Work.** Pasangkan indeks interaktif di kiri dengan pratinjau di kanan. Sejajarkan bagian atas kedua kolom tepat di bawah ruang logo. Tampilkan teknologi pada pratinjau masing-masing proyek. Urutkan ApproveIt, nixos-pulse, lalu luma-dots. Beri label “Concept art” pada ilustrasi orisinal. Gunakan [data proyek](src/data/portfolio.ts) untuk menjaga konsistensi kartu dan halaman detail.
-
-**Studi kasus.** Semua halaman `/work/[slug]/` bergulir vertikal. Tampilkan konteks, teknologi, status akses, ilustrasi, keputusan teknis dan hasil yang bisa dibuktikan. Panduan interaktif hanya menjelaskan alur. Lindungi dokumen klien, host dan jaringan privat.
-
-**Experience dan Playground.** Bedakan kerja klien, kontribusi open source dan server pribadi. Gunakan karya eksperimen sebagai contoh visual. Muat GIF CRT hanya saat diminta dan sediakan kontrol untuk menghentikannya.
-
-**About dan Contact.** Cantumkan pendidikan, profil singkat, CV, email, LinkedIn dan GitHub. Perbarui semester, sumber CV di `docs/cv.html`, dan berkas PDF bersama-sama.
-
-## Interaksi dan gerak
-
-| Elemen | Perilaku |
+| Section | Content and behavior |
 | --- | --- |
-| Logo | Saat hover, fokus keyboard, atau sentuhan, karakter melirik ke kiri dan memulai gelombang perubahan huruf ke bentuk piksel. Kepala, mata, antena, dan titik violet ikut berubah. Karakter mengedipkan satu mata sebelum gelombang berbalik. Saat gerak dikurangi, pertahankan wajah vektor. |
-| Bidang hero | Sisakan ruang di atas judul untuk sel Ledger. Gerakan penunjuk memperkuat warnanya dan klik memicu gelombang. Maskot transisi pertama muncul saat masuk ke Experience. |
-| Maskot Experience, Playground, dan About | Setelah mendarat, maskot mengambang pelan, berkedip, dan mengikuti kursor dengan matanya. Klik, ketuk, Enter, atau spasi membuatnya melompat dan mengedipkan satu mata. Di Experience centangnya memantul diiringi percikan piksel. Di Playground maskot melesat dengan jejak warna dan di About mengirim hati. Hentikan animasi saat maskot keluar layar. Saat gerak dikurangi, tampilkan ilustrasi statis. |
-| Indeks proyek | Pertahankan tinggi pratinjau saat pilihan berubah. Geser ilustrasi beserta ringkasan 10 px sesuai arah pilihan sambil memudarkan pratinjau sebelumnya. Di ponsel, munculkan tiap proyek saat mendekati layar. |
-| Hero ke Selected Work | Geser panel langsung ke judul dan pratinjau proyek. Animasi mengejar piksel violet disimpan di [MascotFlight](src/components/MascotFlight.tsx) untuk digunakan kembali. Versi vertikal tersedia sebagai aksi `chase` di [ChapterMascot](src/components/ChapterMascot.tsx). |
-| Aksi utama `.button` | Satu aksi utama per kelompok. Tinggi minimum 48 px, latar tinta dan ikon 16 px. Saat hover, naikkan tombol 2 px dalam 180 ms. Di hero, ubah latar tombol menjadi lime dengan teks dan panah near-black saat hover, fokus keyboard, atau ditekan. Di luar hero, ubah latar menjadi violet saat hover. |
-| Tautan `.text-link` | Tinggi minimum 44 px dan garis bawah violet 1 px. Saat hover, teks berubah violet dalam 180 ms. |
-| Fokus keyboard | Tampilkan garis luar 2 px seketika dengan jarak 4 px. |
-| Pembuka hero | Kata muncul dari bawah selama 1 detik dengan jeda antarkata 79 ms. Ringkasan dan tombol menyusul, masing-masing selama 700 ms. |
-| Bagian baru | Pakai `data-reveal` sekali pada kelompok isi. Pada susunan vertikal, naik 24 px sambil muncul selama 700 ms dengan `power3.out`. |
-| Progres | Garis atas 2 px mengikuti posisi baca. |
+| [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
+| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and illustration labeled “Concept art.” |
+| Experience | Pair the heading with three records covering client work, open-source contributions, and personal infrastructure. Link to public evidence where available. |
+| Playground | Pair experiments with the [CRT preview](src/components/CRT.tsx). Load the GIF on request and keep the stop control available during playback. |
+| About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
+| [Contact](src/components/Footer.tsx) | Show the email address, copy action, GitHub, LinkedIn, CV, and return link. If copying fails, keep the address available for manual selection. |
 
-Pada layar minimal 960 × 680 px, gulir vertikal menggeser Hero, Selected Work, Experience, Playground dan About ke kiri. Setiap bagian menempati satu layar. Gunakan jarak gulir dua kali tinggi layar per transisi horizontal (`--chapter-step`) dengan `scrub: 0.72` agar gerak terasa lebih lambat. Beri jeda di posisi baca, munculkan judul dari bawah huruf demi huruf, lalu susulkan baris dan ilustrasi. Di Experience, maskot memantul, mendapat tanda centang hijau, lalu tetap terlihat bersama centangnya di atas judul. Maskot berputar dengan jejak warna di Playground, mengedip dengan dua hati piksel di About, lalu mengirim amplop di Contact. Sesuaikan tinggi lompatan dengan ruang di atas judul. Pada bagian vertikal yang memiliki maskot, sisakan ruang sebesar lebar maskot ditambah tinggi area logo di atas judul. Mulai animasi saat judul memasuki layar dan akhiri saat bagian mencapai 15% dari tepi atas layar atau batas gulir halaman. Ikat gerakan ke posisi gulir agar pengunjung dapat membaliknya kapan saja. Contact mengikuti gulir vertikal dengan ruang di atas judul sebesar lebar maskot ditambah 1,5rem. Maskot mengirim amplop lalu menghilang saat bagian mencapai tepi atas layar. Sembunyikan maskot Contact saat gerak dikurangi. Pada layar lebih kecil dan saat pengurangan gerak aktif, susun semua bagian secara vertikal.
+### Project selection
 
-Gunakan [Motion](src/components/Motion.tsx) dan gulir bawaan browser. Hindari penguncian layar, parallax, dan pengambilalihan gulir. Batasi efek yang mengikuti posisi penunjuk pada hero. Pastikan tombol tetap bisa digunakan tanpa hover.
+The first three entries in [portfolio data](src/data/portfolio.ts) determine the order of Selected Work. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
-Saat `prefers-reduced-motion: reduce` aktif, tampilkan isi langsung, hentikan gerakan dekoratif, dan sembunyikan progres.
+- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview.
+- **At 760px and below, or with JavaScript disabled**, show all three previews as separate links.
 
-## Pemeriksaan sebelum menggabungkan perubahan
+### Case studies
 
-- [ ] Periksa logo saat diam, di tengah transisi, dan dalam bentuk piksel. Pastikan wajah tetap dikenali dan lebar logo tetap sama.
-- [ ] Bandingkan posisi logo, tepi judul, garis, dan jarak antarbagian pada lebar 320, 390, 768, 1024, dan 1440 px.
-- [ ] Sejajarkan tepi kiri logo dengan `.wrap`.
-- [ ] Coba judul panjang dan pembesaran teks. Pastikan kata, ikon, serta garis fokus tidak terpotong.
-- [ ] Uji tautan “Skip to content”, urutan Tab dan tombol sentuh. Pastikan garis fokus terlihat utuh.
-- [ ] Periksa kontras teks di atas bidang piksel saat diam dan bergerak. Ulangi pemeriksaan dengan pengurangan gerak aktif.
+Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled illustration.
+
+Use an optional [interactive walkthrough](src/components/StudyDetail.tsx) to explain a workflow with sample data. Follow it with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
+
+### Controls
+
+| Control | Default | Interaction |
+| --- | --- | --- |
+| Primary action | One per group, 48px minimum height, ink fill, 16px icon | Lift 2px over 180ms on hover. Use violet outside the hero. |
+| Hero action | Cream text and arrow on ink | Switch to lime with ink text and arrow on hover, keyboard focus, or press. |
+| Text link | 44px minimum height, 1px violet underline | Turn the text violet over 180ms on hover. |
+| Keyboard focus | 2px outline with a 4px offset | Show immediately. Use violet on cream and lime in the footer. |
+
+Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
+
+## Motion
+
+Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep fragment links, focus navigation, and reverse scrolling in sync. Avoid scroll locking, forced snapping, and parallax.
+
+### Timing and transitions
+
+| Element | Behavior |
+| --- | --- |
+| Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
+| Hero entrance | Raise each word over 1s with a 79ms stagger. Fade in the summary and actions over 700ms each, starting at 700ms and 900ms respectively. |
+| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. |
+| Project preview | Move the artwork and summary 10px in the direction of selection over 250ms and fade over 200ms. Reveal stacked previews individually as they enter view. |
+| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 24px over 700ms with `power3.out`. |
+| Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
+
+### Panel sequence
+
+Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `200vh` of native scroll distance through `--chapter-step` and use `scrub: 0.72`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
+
+Go straight from the hero to the project index. The first mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+
+### Mascot behavior
+
+| Section | Scroll entrance | On activation |
+| --- | --- | --- |
+| Experience | Bounce into place with a green checkmark. | Spring the checkmark upward with pixel sparks. |
+| Playground | Roll into view with a colored trail. | Dash sideways and replay the trail. |
+| About | Wink and release two pixel hearts. | Send another pair of hearts upward. |
+| Contact | Send an envelope and disappear at the top of the viewport. | Decorative only. |
+
+After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
+
+In vertical sections, reserve the mascot width plus `--brand-height` above the heading. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
+
+### Reduced motion
+
+With `prefers-reduced-motion: reduce`, show content immediately in vertical order. Keep the vector wordmark and static chapter illustrations. Disable decorative motion and smooth scrolling, and hide the progress line and Contact mascot. Preserve project selection, links, and user-controlled media.
+
+## Visual QA
+
+- [ ] Check widths of 320, 390, 768, 1024, and 1440px. Compare the wordmark, heading edges, rules, and spacing. Test both sides of the 960 × 680px transition.
+- [ ] Inspect the wordmark at rest, midway through the transition, and fully pixelated. Check its width and the face on both light and dark surfaces.
+- [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
+- [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
+- [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
+- [ ] Activate each interactive mascot, play and stop the CRT preview, download the CV, and test the email controls.
+- [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
+
+## Design references
+
+[MiMic Ledger](https://mimic.snurm.dev/?d=ledg) informed the typographic rhythm and newspaper grid. [Champions for Good Club](https://www.champions4good.club/) informed the use of whitespace and moving type. Keep the Arcade palette, local fonts, artwork, and copy specific to fidzpolio.
