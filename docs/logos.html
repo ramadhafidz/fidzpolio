@@ -119,11 +119,67 @@
     .choice { padding-inline: .5rem }
   }
 
-  /* Each study has a single, self-returning gesture. The wordmark stays still. */
+  /* Each wordmark replaces the full header logo. */
+  .brand .word { width: 128px; height: auto }
+  .brand .word + span { display: none }
+  .words { border-block: 3px solid }
+  .words .choice {
+    width: 100%; min-height: 150px; height: clamp(154px, 20vh, 210px);
+    grid-template-columns: 17% 1fr 26%; grid-template-rows: auto;
+    align-items: center; gap: 3%; padding-block: 1rem; scroll-margin-top: var(--nav-height);
+  }
+  .words .choice + .choice { border-top: 1px solid var(--rule) }
+  .words .caption { justify-content: flex-start }
+  .words .caption::after { order: -1; margin: 0 .4rem 0 0 }
+  .words .note { min-height: 0 }
+  .words .word { width: min(86%, 412px); max-width: none }
+  @media (max-width: 760px) {
+    .brand .word { width: 108px }
+    .words .choice {
+      grid-template-columns: 1fr; grid-template-rows: auto auto; gap: 1.1rem;
+      min-height: 0; height: auto; padding: 1rem .8rem 1.5rem;
+    }
+    .words .word { width: min(91%, 332px) }
+    .words .caption::after { order: 0; margin: 0 0 0 auto }
+    .words .note { justify-self: center; max-width: 42ch; text-align: center }
+  }
   @media (prefers-reduced-motion: no-preference) {
     .playing [data-move] {
       transform-origin: center;
       animation: var(--move) 1.24s cubic-bezier(.77,0,.175,1);
+    }
+    .playing.orbital .planet { --move: drift }
+    @keyframes drift { 35%, 65% { transform: translateX(13px) } }
+    .playing.orbital .satellite { --move: orbit; transform-origin: 370px 51px }
+    .playing.orbital .window { --move: hide }
+    .playing.orbital .prompt { --move: show }
+    .playing.arcade .first { --move: tick }
+    .playing.arcade .second { --move: tick; animation-delay: 160ms }
+    .playing.arcade .bot { --move: jump; animation-delay: 260ms }
+    .playing.arcade .look { --move: glance; animation-delay: 260ms }
+    .playing.arcade .blink { --move: wink; transform-origin: 375px 53px; animation-delay: 260ms }
+    .playing.arcade .bit { --move: pickup; animation-delay: 260ms; transform-origin: 409px 70px }
+    .playing.relay .input { --move: tick }
+    .playing.relay .bolt { --move: flash }
+    .playing.relay .output { --move: tick; animation-delay: 560ms }
+    .playing.relay .cursor { --move: type; transform-origin: 403px 78px }
+    @keyframes tick {
+      15% { transform: translateY(-12px) }
+      30% { transform: translateY(0) }
+    }
+    @keyframes glance { 32%, 72% { transform: translateX(5px) } }
+    @keyframes pickup {
+      22% { transform: translateY(0) }
+      49% { transform: translateY(-32px) rotate(90deg) }
+      75%, 100% { transform: rotate(180deg) }
+    }
+    @keyframes flash {
+      18%, 56% { transform: translateY(0) }
+      36% { transform: translateY(-8px) }
+    }
+    @keyframes type {
+      58% { transform: scale(1) }
+      72%, 85% { transform: scale(1.7, .4) }
     }
     .playing.fidz .packet { --move: request }
     .playing.fidz .eyes { --move: follow }
@@ -229,11 +285,92 @@
 </header>
 <main class="wrap">
   <div class="intro row">
-    <h1>Logo fidzpolio<span>.</span></h1>
-    <p>Arahkan kursor untuk melihat gerakannya. Pilih logo untuk mencobanya di samping nama fidzpolio.</p>
+    <h1>Wordmark<span>.</span></h1>
+    <p>Pilih salah satu versi untuk melihat tulisan fidzpolio di header.</p>
   </div>
-  <div class="grid new" role="group" aria-label="Eksplorasi baru">
+  <div class="words" role="group" aria-label="Logo berbentuk tulisan fidzpolio">
     <button class="choice" aria-pressed="true">
+      <span class="caption row"><span class="index">13</span>Orbit</span>
+      <svg class="mark orbital word" viewBox="0 0 420 102" aria-hidden="true">
+        <g fill-rule="evenodd">
+          <!-- Shared f and i crossbar -->
+          <path d="M9 78V38H0V24H9Q9 2 33 2H38V16H33Q25 16 25 24H58V78H42V38H25V78Z"/>
+          <circle cx="50" cy="10" r="8.8"/>
+          <path d="M103 2H119V78H103V72C99 77 93 80 86 80C71 80 61 67 61 51S71 22 86 22C93 22 99 25 103 30ZM104 51C104 32 77 32 77 51S104 70 104 51Z"/>
+          <path d="M124 24H170V36L144 64H171V78H123V66L149 38H124Z"/>
+          <path d="M175 24H191V30C195 25 201 22 208 22C223 22 233 35 233 51S223 80 208 80C201 80 195 77 191 72V99H175ZM190 51C190 70 217 70 217 51S190 32 190 51Z"/>
+          <path d="M293 51A29 29 0 1 1 235 51A29 29 0 1 1 293 51M277 51C277 32 251 32 251 51S277 70 277 51Z"/>
+          <path d="M297 2H313V78H297Z"/>
+        </g>
+        <g class="planet" data-move>
+          <circle cx="370" cy="51" r="29"/>
+          <circle cx="370" cy="51" r="14.5" class="cut window" data-move/>
+          <path d="M360 43L368 51L360 59M371 59H382" fill="none" stroke="var(--paper)" stroke-width="4.8" opacity="0" class="prompt" data-move/>
+          <g class="satellite" data-move>
+            <path d="M347 67C330 98 401 63 401 38" fill="none" stroke="var(--paper)" stroke-width="10"/>
+            <path d="M347 67C330 98 401 63 401 38" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+            <circle class="spot" cx="401" cy="35" r="8.5" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+          </g>
+        </g>
+        <path d="M320 24H336V78H320Z"/>
+        <circle cx="328" cy="10" r="8.8"/>
+      </svg>
+      <span class="note">Titik merah mengitari huruf o terakhir. Di tengahnya muncul simbol terminal.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">14</span>Byte</span>
+      <svg class="mark arcade word" viewBox="0 0 424 102" aria-hidden="true">
+        <g fill-rule="evenodd">
+          <path d="M8 78V39H0V24H8V13H15V6H39V20H24V24H39V39H24V78Z M44 24H60V78H44Z"/>
+          <path class="first" data-move d="M44 3H60V18H44Z"/>
+          <path d="M65 32H73V24H102V5H118V78H73V70H65ZM81 39V63H102V39Z"/>
+          <path d="M124 24H171V39H163V47H155V55H147V63H171V78H124V63H132V55H140V47H148V39H124Z"/>
+          <path d="M177 24H222V32H230V70H222V78H193V98H177ZM193 39V63H214V39Z"/>
+          <path d="M235 32H243V24H280V32H288V70H280V78H243V70H235ZM251 39V63H272V39Z"/>
+          <path d="M293 5H309V78H293Z M315 24H331V78H315Z"/>
+          <path class="second" data-move d="M315 3H331V18H315Z"/>
+        </g>
+        <g class="bot" data-move>
+          <path d="M336 38H343V31H350V24H381V31H388V38H395V70H388V78H343V70H336Z"/>
+          <path class="cut" d="M345 42H386V64H345Z"/>
+          <g class="look" data-move>
+            <path d="M352 46H360V60H352Z"/>
+            <path d="M371 46H379V60H371Z" class="blink" data-move/>
+          </g>
+        </g>
+        <path class="spot bit" data-move d="M401 62H417V78H401Z"/>
+      </svg>
+      <span class="note">Byte bersembunyi di huruf o. Dua titik i melompat bergantian, lalu Byte melirik piksel merah.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">15</span>Relay</span>
+      <svg class="mark relay word" viewBox="0 0 446 102" aria-hidden="true">
+        <g transform="translate(16 0) skewX(-12)" fill-rule="evenodd">
+          <path d="M10 78V38H0L5 25H10C10 10 20 3 37 3H41L36 17Q29 17 29 25H63V78H44V38H29V78Z"/>
+          <path d="M47 3H66L61 19H42Z" class="input" data-move/>
+          <path d="M103 3H122V78H103V72Q98 79 87 79Q66 79 66 52Q66 24 88 24Q98 24 103 31ZM103 46Q103 38 94 38Q85 38 85 49V54Q85 65 94 65Q103 65 103 57Z"/>
+          <path class="spot bolt" data-move d="M130 25H174V36L150 63H175L170 78H125V67L149 40H125Z"/>
+          <path d="M178 25H197V31Q202 24 213 24Q234 24 234 51Q234 79 212 79Q202 79 197 72V97H178ZM197 57Q197 65 206 65Q215 65 215 54V49Q215 38 206 38Q197 38 197 46Z"/>
+          <path d="M237 51Q237 24 265 24T293 51Q293 79 265 79T237 51ZM256 48V55Q256 65 265 65T274 55V48Q274 38 265 38T256 48Z"/>
+          <path d="M297 3H316V78H297Z M322 25H341V78H322Z"/>
+          <path d="M325 3H344L339 19H320Z" class="output" data-move/>
+          <path d="M344 51Q344 24 372 24T400 51Q400 79 372 79T344 51ZM363 48V55Q363 65 372 65T381 55V48Q381 38 372 38T363 48Z"/>
+          <path class="spot cursor" data-move d="M407 62H426L421 78H402Z"/>
+        </g>
+      </svg>
+      <span class="note">Gerak dari titik i merambat lewat z merah hingga titik terakhir berubah menjadi kursor.</span>
+    </button>
+  </div>
+  <div class="tools row">
+    <span id="selected" class="label" aria-live="polite"></span>
+    <button id="play">Putar semua
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <details>
+    <summary class="label">Simbol dan maskot dari seri sebelumnya</summary>
+  <div class="grid new" role="group" aria-label="Simbol dan maskot">
+    <button class="choice" aria-pressed="false">
       <span class="caption row"><span class="index">10</span>Fidz</span>
       <svg class="mark fidz" viewBox="0 0 100 100" aria-hidden="true">
         <path d="M11 94V17H20V8H78V17H87V48H78V56H36V62H64V79H36V94Z"/>
@@ -282,12 +419,6 @@
       <span class="note">Kursor web jadi karakter platformer. Setiap kali ia mendarat di rak server, lampu merah bergerak.</span>
     </button>
   </div>
-  <div class="tools row">
-    <span id="selected" class="label" aria-live="polite"></span>
-    <button id="play">Putar semua
-      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
-    </button>
-  </div>
   <h2 class="label">Pembanding dari seri pertama</h2>
   <div class="grid pair" role="group" aria-label="Dua pilihan awal">
     <button class="choice" aria-pressed="false">
@@ -314,6 +445,7 @@
       </svg>
     </button>
   </div>
+  </details>
   <details>
     <summary class="label">Eksplorasi huruf F, fi, dan fp</summary>
     <div class="grid new" role="group" aria-label="Eksplorasi huruf">
