@@ -31,7 +31,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function WorkDetailPage({ params }: Props) {
   const study = await getStudy(params);
   const next = studies[(studies.indexOf(study) + 1) % studies.length];
-  const section = study.slug === 'fidzhome' ? 'experience' : study.slug === 'cellavault' ? 'playground' : 'work';
+  const section = study.slug === 'fidzhome' ? 'experience' : 'work';
   return (
     <article className="case wrap">
       <Motion key={study.slug} />

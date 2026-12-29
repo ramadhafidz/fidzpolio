@@ -7,7 +7,7 @@ Fidzpolio memperkenalkan Hafidz Ramadhan kepada recruiter dan calon klien freela
 - Perkenalkan nama, pengembangan web, developer tooling dan Linux di hero. Tampilkan akses ke karya dan CV tanpa perlu melewati animasi pembuka panjang.
 - Utamakan ApproveIt, nixos-pulse dan luma-dots. Pisahkan status aplikasi yang dipakai klien dari patch streaming PDF yang baru disiapkan.
 - Kelompokkan Aveiblox dan ApproveIt sebagai kerja klien, Recompia sebagai kontribusi open source, serta fidzhome sebagai infrastruktur pribadi. Tautkan ke bukti publik bila tersedia.
-- Tampilkan eksperimen di Playground. Tandai Raku sebagai tugas kelompok. Jaga privasi CellaVault, niri-dots dan luma-dots.
+- Tampilkan eksperimen di Playground. Tandai Raku sebagai tugas kelompok. Jaga privasi niri-dots dan luma-dots.
 - Gunakan informasi pendidikan dan kontak yang diberikan Hafidz. Sinkronkan PDF dengan isi profil.
 
 ## Batas publikasi

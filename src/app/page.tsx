@@ -116,9 +116,6 @@ export default function HomePage() {
                 <div className="experiment" data-entry>
                   <strong>niri-dots</strong> A Quickshell bar and launcher for niri. Private dotfiles.
                 </div>
-                <Link className="experiment" href="/work/cellavault/" data-entry>
-                  <strong>CellaVault ↗</strong> A private encrypted gallery with a five-minute auto-lock.
-                </Link>
                 <div className="experiment" data-entry>
                   <strong>Raku</strong> A team of five, one mascot. A university AR project using Unity and Vuforia.
                 </div>

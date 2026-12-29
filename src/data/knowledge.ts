@@ -78,12 +78,6 @@ const translations: Record<Slug, { summary: string; status: string; detail: stri
     detail: 'Saya memantau ruang penyimpanan dan kesehatan SSD, mengelola cadangan serta jaringan privat dengan Tailscale.',
     note: 1,
   },
-  cellavault: {
-    summary: 'Galeri foto privat dengan penguncian otomatis setelah lima menit dan satu sesi aktif.',
-    status: 'Kode sumber privat.',
-    detail: 'Galeri terkunci otomatis setelah lima menit. Saya membatasi akses ke satu sesi aktif untuk galeri pribadi ini.',
-    note: 1,
-  },
 };
 
 export const knowledge: Record<string, Fact> = { ...profile };

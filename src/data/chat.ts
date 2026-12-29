@@ -1,4 +1,4 @@
-export const slugs = ['approveit', 'nixos-pulse', 'luma-dots', 'fidzhome', 'cellavault'] as const;
+export const slugs = ['approveit', 'nixos-pulse', 'luma-dots', 'fidzhome'] as const;
 export const moods = ['idle', 'listening', 'thinking', 'talking', 'proud', 'confused', 'sleepy', 'wave'] as const;
 const links = ['cv', 'email', 'github', 'linkedin', 'contact'] as const;
 export type Slug = typeof slugs[number];

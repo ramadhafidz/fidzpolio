@@ -91,21 +91,6 @@ export const studies: Study[] = [
       ['What stays private', 'The dashboard preview uses sample data. I keep hostnames, live telemetry, access details and the actual network layout private.'],
     ],
   },
-  {
-    slug: 'cellavault', title: 'CellaVault', category: 'Personal software', status: 'Private source',
-    stack: 'Encrypted gallery / Session management / Tailscale',
-    summary: 'A private photo gallery with a five-minute auto-lock and one active session at a time.',
-    media: {
-      image: '/projects/cellavault.png', placeholder: true,
-      caption: 'Gallery lock',
-      alt: 'An empty passcode field in front of a blurred gallery of pixel landscapes.',
-    },
-    notes: [
-      ['A personal boundary', 'I built CellaVault for my own encrypted gallery. HTTPS access is limited to my private Tailscale network.'],
-      ['Leaving the gallery', 'The gallery locks automatically after five minutes. I also limited the application to one active session, a deliberate choice for a single-user gallery.'],
-      ['Recovery trade-offs', 'The web interface has no forgot-passcode flow. I chose command-line recovery, accepting a less convenient recovery process for a smaller web interface.'],
-    ],
-  },
 ];
 
 export const selected = studies.slice(0, 3);
