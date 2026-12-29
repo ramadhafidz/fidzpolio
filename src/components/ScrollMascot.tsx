@@ -2,10 +2,11 @@ import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
 // Keep the scroll timeline reversible. Only the nested artwork moves in real time.
-export function enableExperienceMascot(panel: HTMLElement) {
+export function enableMascotInteraction(panel: HTMLElement) {
   const button = panel.querySelector<HTMLButtonElement>('.mascot-play');
   if (!button) return;
   const select = gsap.utils.selector(button.parentElement);
+  const action = button.parentElement?.dataset.action;
   const head = select('[data-bounce]');
   const gaze = select('[data-gaze]')[0];
   const badge = select('[data-sticker]');
@@ -23,11 +24,25 @@ export function enableExperienceMascot(panel: HTMLElement) {
     .to(head, { y: -9, scaleX: 0.96, scaleY: 1.06, duration: 0.2 })
     .to(head, { y: 2, scaleX: 1.06, scaleY: 0.94, duration: 0.2, ease: 'sine.inOut' })
     .to(head, { y: 0, scale: 1, duration: 0.16 })
-    .to(select('[data-lid]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.1, repeat: 1, yoyo: true }, 0.1)
-    .to(badge, { scale: 1.18, rotation: 14, duration: 0.16, repeat: 1, yoyo: true }, 0.18)
-    .to(sparks, { opacity: 1, duration: 0.1, stagger: 0.04 }, 0.1)
-    .to(sparks, { x: i => i === 1 ? 10 : -10, y: i => i === 2 ? 6 : -12, rotation: 90, duration: 0.42, stagger: 0.04 }, 0.1)
-    .to(sparks, { opacity: 0, duration: 0.2, stagger: 0.04 }, 0.32);
+    .to(select('[data-lid]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.1, repeat: 1, yoyo: true }, 0.1);
+
+  // The entrance and the button share the same artwork. Start each replay
+  // from its own pose only after the scroll animation has finished.
+  if (action === 'launch') {
+    jump.to(head, { x: -12, duration: 0.2, repeat: 1, yoyo: true }, 0.1)
+      .fromTo(select('[data-trail]'), { scaleX: 0.2, opacity: 0 },
+        { scaleX: 1, opacity: 1, duration: 0.16, stagger: 0.04, immediateRender: false }, 0.1)
+      .to(select('[data-trail]'), { opacity: 0, scaleX: 0.2, duration: 0.2 }, 0.34);
+  } else if (action === 'wink') {
+    jump.fromTo(select('[data-heart]'), { y: 12, scale: 0.4, opacity: 0 },
+      { y: 0, scale: 1, opacity: 1, duration: 0.2, stagger: 0.08, immediateRender: false }, 0.1)
+      .to(select('[data-heart]'), { y: -16, opacity: 0, duration: 0.32, stagger: 0.08 }, 0.38);
+  } else {
+    jump.to(badge, { scale: 1.18, rotation: 14, duration: 0.16, repeat: 1, yoyo: true }, 0.18)
+      .to(sparks, { opacity: 1, duration: 0.1, stagger: 0.04 }, 0.1)
+      .to(sparks, { x: i => i === 1 ? 10 : -10, y: i => i === 2 ? 6 : -12, rotation: 90, duration: 0.42, stagger: 0.04 }, 0.1)
+      .to(sparks, { opacity: 0, duration: 0.2, stagger: 0.04 }, 0.32);
+  }
 
   const hover = matchMedia('(hover: hover) and (pointer: fine)');
   const lookX = gsap.quickTo(gaze, 'x', { duration: 0.26, ease: 'power3.out' });
@@ -78,7 +93,7 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   const action = actor.dataset.action;
   const motion = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
   const size = () => actor.offsetWidth;
-  const launch = action === 'launch';
+
   const middle = () => sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
   const lane = () => sequence ? size() * 0.53 : -26 - size() * 0.49;
   const lift = () => lane() - size() * (sequence ? 0.13 : 0.06);
@@ -109,12 +124,12 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
         .from(select('[data-badge]'), {
           transformOrigin: 'center', scale: 1.7, rotation: -36, opacity: 0, duration: 0.1,
         }, 0.21)
-        .to(face, { scale: 1, y: 0, duration: 0.12 }, 0.39)
-        .set(select('.mascot-play'), { display: 'block' }, 0.39);
+        .to(face, { scale: 1, y: 0, duration: 0.12 }, 0.39);
       break;
     case 'launch':
       motion.from(face, { rotation: 360, scale: 0.4, duration: 0.3 }, 0)
         .to(face, { rotation: -12, scaleX: 1.1, scaleY: 0.93, duration: 0.11 }, 0.3)
+        .to(face, { rotation: 0, scale: 1, duration: 0.16 }, 0.41)
         .fromTo(select('[data-trail]'), { scaleX: 0.1, opacity: 0, transformOrigin: 'left center' },
           { scaleX: 1, opacity: 1, stagger: 0.035, duration: 0.1 }, 0.22)
         .to(select('[data-trail]'), { scaleX: 0.2, opacity: 0, duration: 0.12 }, 0.41);
@@ -143,19 +158,21 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
       rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
     }, 0.32);
 
-  // The stamped mascot stays above the Experience heading as the panel settles.
-  if (action !== 'stamp') {
-    motion.to(actor, { x: 0, duration: launch ? 0.21 : 0.3, ease: launch ? 'power2.inOut' : 'sine.inOut' }, 0.33)
-      .to(actor, { scale: 0.12, duration: launch ? 0.2 : 0.25 }, launch ? 0.34 : 0.44)
-      .to(actor, { y: sequence ? 0 : -20, duration: 0.17, ease: launch ? 'sine.inOut' : 'power2.in' }, launch ? 0.42 : 0.53)
-      .to(actor, { autoAlpha: 0, duration: 0.06 }, launch ? 0.53 : 0.65);
+  const play = actor.querySelector('.mascot-play');
+  if (!play) {
+    motion.to(actor, { x: 0, duration: 0.3 }, 0.33)
+      .to(actor, { scale: 0.12, duration: 0.25 }, 0.44)
+      .to(actor, { y: sequence ? 0 : -20, duration: 0.17, ease: 'power2.in' }, 0.53)
+      .to(actor, { autoAlpha: 0, duration: 0.06 }, 0.65);
+  } else {
+    motion.set(play, { display: 'block' });
   }
 
   if (sequence) {
     sequence.add(motion, start + 0.08);
   } else {
     ScrollTrigger.create({
-      trigger: origin, start: 'top bottom', endTrigger: panel, end: 'clamp(top top)',
+      trigger: origin, start: 'top bottom', endTrigger: panel, end: play ? 'clamp(top 15%)' : 'clamp(top top)',
       animation: motion, scrub: 0.6, invalidateOnRefresh: true,
     });
   }

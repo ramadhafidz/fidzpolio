@@ -5,7 +5,7 @@ import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { animateChapterMascot, enableExperienceMascot } from './ScrollMascot';
+import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
   const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span' });
@@ -127,10 +127,6 @@ export function Motion() {
 
     const chapters = document.querySelector<HTMLElement>('.chapters');
     if (chapters) {
-      const experience = chapters.querySelector<HTMLElement>('.experience');
-      if (experience) {
-        media.add('(prefers-reduced-motion: no-preference)', () => enableExperienceMascot(experience));
-      }
       media.add({
         motion: '(prefers-reduced-motion: no-preference)',
         stacked: '(max-width: 760px)',
@@ -150,6 +146,10 @@ export function Motion() {
     }
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      const interactions = Array.from(
+        document.querySelectorAll<HTMLElement>('.chapter:has(.mascot-play)'),
+        enableMascotInteraction,
+      );
       const heroIntroEase = CustomEase.create('heroIntro', 'M0,0 C0.5,0 0.1,1 1,1');
       const context = gsap.context(() => {
         const main = document.getElementById('main');
@@ -209,7 +209,10 @@ export function Motion() {
         }
       }, document.body);
 
-      return () => context.revert();
+      return () => {
+        interactions.forEach(dispose => dispose?.());
+        context.revert();
+      };
     });
 
     return () => media.revert();

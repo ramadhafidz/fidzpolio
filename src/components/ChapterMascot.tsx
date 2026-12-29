@@ -2,9 +2,16 @@ import { Mascot } from './BrandLockup';
 
 type Action = 'chase' | 'stamp' | 'launch' | 'wink' | 'mail';
 
+const labels = {
+  stamp: 'Make the mascot jump',
+  launch: 'Launch the pixel mascot',
+  wink: 'Make the mascot send hearts',
+};
+
 export function ChapterMascot({ action }: { action: Action }) {
+  const interactive = action !== 'chase' && action !== 'mail';
   return (
-    <div className="mascot-origin" aria-hidden={action !== 'stamp'}>
+    <div className="mascot-origin" aria-hidden={!interactive}>
       <span className="chapter-mascot" data-action={action}>
         <svg viewBox="320 1 100 100" fill="currentColor" focusable="false" aria-hidden="true">
           {action === 'chase' && (
@@ -17,9 +24,9 @@ export function ChapterMascot({ action }: { action: Action }) {
               <path data-trail="" d="M397 61h31v4h-31z" />
             </g>
           )}
-          {action === 'stamp' ? (
+          <g data-bounce=""><Mascot pixel={action === 'launch' || action === 'mail'} /></g>
+          {action === 'stamp' && (
             <>
-              <g data-bounce=""><Mascot /></g>
               <g data-sticker="" transform="translate(3 3)">
                 <g data-badge="">
                   <circle cx="395" cy="70" r="17" fill="var(--c-lime)" stroke="currentColor" strokeWidth="2" />
@@ -32,8 +39,6 @@ export function ChapterMascot({ action }: { action: Action }) {
                 <rect opacity="0" x="332" y="62" width="6" height="6" />
               </g>
             </>
-          ) : (
-            <Mascot pixel={action === 'launch' || action === 'mail'} />
           )}
           {action === 'wink' && (
             <g fill="var(--c-accent)">
@@ -48,8 +53,8 @@ export function ChapterMascot({ action }: { action: Action }) {
             </g>
           )}
         </svg>
-        {action === 'stamp' && (
-          <button type="button" className="mascot-play" aria-label="Make the mascot jump" />
+        {interactive && (
+          <button type="button" className="mascot-play" aria-label={labels[action]} />
         )}
       </span>
     </div>
