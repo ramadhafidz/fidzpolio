@@ -23,6 +23,8 @@ Open [localhost:3000](http://localhost:3000). Local development requires no `.en
 
 **Using Nix?** Run `nix-shell` from the project directory before `npm ci`. The included [shell.nix](shell.nix) provides Node.js 24 and Playwright browsers.
 
+See the [mascot chat setup guide](backend/README.md) for the optional fidzhome service, Turnstile, knowledge updates and local chat tests. Without configuration, the mascot offers direct contact.
+
 ## Update the portfolio
 
 | What to change | Where to edit |

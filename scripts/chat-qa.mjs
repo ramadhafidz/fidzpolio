@@ -1,0 +1,160 @@
+// Run from the repo root on Node 24 after a QA build (see backend/README.md).
+import { chromium } from 'playwright';
+import assert from 'node:assert/strict';
+import { existsSync, mkdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { createApp } from '../backend/app.ts';
+import { openStore } from '../backend/store.ts';
+
+const output = '.shots/chat';
+mkdirSync(output, { recursive: true });
+const site = 'http://localhost:3000';
+const api = 'http://localhost:8787';
+async function staticFile(route, root) {
+  const url = new URL(route.request().url());
+  if (url.origin !== site) return route.abort();
+  const path = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+  if (!path.startsWith(resolve(root) + '/') || !existsSync(path)) return route.abort();
+  return route.fulfill({ path });
+}
+
+async function layout(page) {
+  await page.evaluate(() => document.fonts.ready);
+  return page.locator('.brand, .hero__title, .hero__aside, .chapter, .site-footer').evaluateAll(nodes =>
+    nodes.map(node => {
+      const { x, y, width, height } = node.getBoundingClientRect();
+      return [node.className, x, y, width, height];
+    }));
+}
+
+async function check(browser, width, height, motion = 'no-preference') {
+  const options = { viewport: { width, height }, reducedMotion: motion, hasTouch: width < 500 };
+  const page = await browser.newPage(options);
+  page.setDefaultTimeout(6000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(error.message));
+  let time = Date.now();
+  const store = openStore(':memory:', 300, () => time);
+  let down = false;
+  const gate = Promise.withResolvers();
+  let calls = 0;
+  const app = createApp(store, async ({ question }) => {
+    await gate.promise;
+    return question.includes('available')
+      ? { language: 'en', outcome: 'unknown', facts: [] }
+      : { language: 'en', outcome: 'answered', facts: [question === 'Contact' ? 'contact' : 'approveit'] };
+  }, async token => token === 'qa', true);
+
+  await page.route('**/*', async route => {
+    const req = route.request();
+    const url = new URL(req.url());
+    if (url.origin === api) {
+      calls++;
+      if (down) return route.abort();
+      time += 4000;
+      const response = await app.request(url.pathname, {
+        method: req.method(), headers: req.headers(), body: req.postData() ?? undefined,
+      });
+      return route.fulfill({ status: response.status, headers: Object.fromEntries(response.headers), body: await response.text() });
+    }
+    if (url.hostname === 'challenges.cloudflare.com') {
+      calls++;
+      return route.fulfill({ contentType: 'text/javascript', body: `
+        window.turnstile = { render(el, options) { options.callback("qa"); return "widget" }, remove() {} };
+      ` });
+    }
+    return staticFile(route, 'out');
+  });
+
+  await page.goto(site);
+  await page.waitForTimeout(motion === 'reduce' ? 200 : 2000);
+  assert.equal(calls, 0);
+  const initial = await layout(page);
+  if (existsSync(output + '/baseline/index.html')) {
+    const before = await browser.newPage(options);
+    await before.route('**/*', route => staticFile(route, output + '/baseline'));
+    await before.goto(site);
+    await before.waitForTimeout(motion === 'reduce' ? 200 : 2000);
+    assert.deepEqual(initial, await layout(before));
+    await before.close();
+  }
+
+  const launcher = page.getByRole('button', { name: 'Ask my AI about Hafidz' });
+  const panel = page.getByRole('dialog');
+  const input = panel.getByRole('textbox');
+  const mood = name => panel.locator(`[data-mood="${name}"]`).waitFor();
+  async function shot(name) {
+    await page.waitForTimeout(250);
+    const box = await (name === 'closed' ? launcher : panel).boundingBox();
+    assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height);
+    const small = await page.locator('dialog[open] :is(button, a, textarea)').evaluateAll(nodes =>
+      nodes.filter(node => node.offsetHeight < 44 || node.offsetWidth < 44).map(n => n.outerHTML));
+    assert.deepEqual(small, []);
+    if (name !== 'closed') assert.equal(await panel.evaluate(node => node.scrollWidth > node.clientWidth), false);
+    if (width === 1440 || width === 390) await page.screenshot({ path: `${output}/${width}-${name}.png` });
+  }
+  await shot('closed');
+  await launcher.focus();
+  await page.keyboard.press('Enter');
+  await panel.getByText('15 questions left today').waitFor();
+  assert.ok(await panel.evaluate(el => el.contains(document.activeElement)));
+  await shot('open');
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+  const violations = await page.evaluate(async () => (await window.axe.run('dialog')).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
+  assert.deepEqual(violations, []);
+  if (motion === 'reduce') assert.equal(await panel.evaluate(el => el.getAnimations({ subtree: true }).length), 0);
+  await input.fill('a'.repeat(501));
+  await mood('listening');
+  assert.ok(await panel.getByRole('button', { name: 'Send question' }).isDisabled());
+  await input.fill('Have you built a document approval app?');
+  await input.press('Enter');
+  await mood('thinking');
+  await shot('thinking');
+  gate.resolve();
+  await mood('talking');
+  await mood('proud');
+  assert.equal(await panel.getByText('View ApproveIt', { exact: false }).getAttribute('href'), '/work/approveit/');
+  await shot('project');
+  await input.fill('Are you available for freelance work?');
+  await input.press('Enter');
+  await mood('confused');
+  await panel.getByText('13 questions left today').waitFor();
+  assert.equal(await panel.getByRole('link', { name: /Email/ }).count(), 1);
+  await shot('unknown');
+  await page.keyboard.press('Escape');
+  await launcher.waitFor();
+  assert.ok(await launcher.evaluate(el => document.activeElement === el));
+  assert.deepEqual(await layout(page), initial);
+  down = true;
+  await page.reload();
+  await page.waitForTimeout(1900);
+  await launcher.click();
+  await mood('sleepy');
+  await panel.getByRole('link', { name: /LinkedIn/ }).waitFor();
+  await shot('sleepy');
+  await panel.getByRole('button', { name: 'Close chat' }).click();
+  down = false;
+  await launcher.click();
+  await panel.getByText('13 questions left today').waitFor();
+  await input.fill('Contact');
+  await input.press('Enter');
+  await mood('wave');
+  await panel.getByRole('link', { name: /Contact/ }).click();
+  await page.waitForURL(site + '/#contact');
+  assert.ok(await launcher.isVisible());
+  assert.deepEqual(errors, []);
+  console.log('Passed', width, height, motion);
+  store.close();
+  await page.close();
+}
+
+const sizes = [[390, 844], [1440, 900], [320, 568, 'reduce'], [768, 1024, 'reduce'], [1024, 679], [1024, 680]];
+for (const size of sizes) {
+  if (process.argv.length > 2 && !process.argv.slice(2).includes(String(size[0]))) continue;
+  const browser = await chromium.launch();
+  try {
+    await check(browser, ...size);
+  } finally {
+    await browser.close();
+  }
+}
