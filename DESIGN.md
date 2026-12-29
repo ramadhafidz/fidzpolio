@@ -129,6 +129,20 @@ Use an optional [interactive walkthrough](src/components/StudyDetail.tsx) to exp
 
 Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
 
+### AI chat
+
+Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On phones, use a compact 72 × 44px button with just the mascot and “AI” inside a stepped bubble. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Keep the quota readable over the skyline, and keep direct contact links available when the AI is offline.
+
+On desktop, reveal the floating panel from the bubble in pixel steps over 690ms. A second layer follows 35ms later, leaving a lime edge. Reverse the steps on close over 425ms.
+
+At widths up to 760px, fill the visible viewport. Include landscape phones with a coarse pointer up to 960px wide and 500px tall. Keep the input above the keyboard and compact the header when less than 540px of height remains. In short, wide layouts, place the introduction beside the suggested questions.
+
+On phones, a wave of pixel columns reveals lime, violet and the conversation in succession, 41ms apart. The skyline rises as the mascot lands. Retract the wave toward the bubble over 530ms. Return focus to the bubble immediately on every device. Skip the transitions and mascot motion when visitors prefer reduced motion.
+
+Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms. Pause the hero canvas under the dialog.
+
+Keep the face round while idle, listening or asleep. Lower the antenna when asleep. While thinking, move between the two silhouettes. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
+
 ## Motion
 
 Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep fragment links, focus navigation, and reverse scrolling in sync. Avoid scroll locking, forced snapping, and parallax.
@@ -154,10 +168,10 @@ Go straight from the hero to the project index. The first mascot appears in Expe
 
 | Section | Scroll entrance | On activation |
 | --- | --- | --- |
-| Experience | Bounce into place with a green checkmark. | Spring the checkmark upward with pixel sparks. |
-| Playground | Roll into view with a colored trail. | Dash sideways and replay the trail. |
-| About | Wink and release two pixel hearts. | Send another pair of hearts upward. |
-| Contact | Send an envelope and disappear at the top of the viewport. | Decorative only. |
+| Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
+| Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
+| About | Keep the round face, wink and release two pixel hearts. | Send another pair of hearts upward. |
+| Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 

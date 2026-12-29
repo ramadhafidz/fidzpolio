@@ -1,4 +1,4 @@
-import { Mascot } from './BrandLockup';
+import { Mascot } from './Mascot';
 
 type Action = 'chase' | 'stamp' | 'launch' | 'wink' | 'mail';
 
@@ -24,7 +24,7 @@ export function ChapterMascot({ action }: { action: Action }) {
               <path data-trail="" d="M397 61h31v4h-31z" />
             </g>
           )}
-          <g data-bounce=""><Mascot pixel={action === 'launch' || action === 'mail'} /></g>
+          <g data-bounce=""><Mascot pixel={action === 'launch'} /></g>
           {action === 'stamp' && (
             <>
               <g data-sticker="" transform="translate(3 3)">

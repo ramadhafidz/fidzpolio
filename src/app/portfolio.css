@@ -318,6 +318,7 @@ a.experiment:hover strong { color: var(--c-lime); }
 .case-next:hover { color: var(--c-accent); }
 .case-next span { display: block; margin-bottom: 1rem; }
 
+.chapters:not(.is-horizontal) .chapter-anchor:has(+ .chapter .chapter-mascot) { scroll-margin-top: var(--brand-height); }
 .chapters:not(.is-horizontal) .work-chapter .chapter-inner { padding-top: calc(var(--brand-height) + 2rem); }
 .chapters.is-horizontal {
   position: relative; display: grid; grid-template: 100% / minmax(0, 1fr);
