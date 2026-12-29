@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilihan logo · fidzpolio</title>
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<style>
+  @font-face { font-family: Archivo; src: url(../src/fonts/archivo-200_900-normal.woff2); font-weight: 200 900 }
+  @font-face { font-family: General; src: url(../src/fonts/general-sans-400-normal.woff2) }
+  @font-face { font-family: Azeret; src: url(../src/fonts/azeret-mono-500-normal.woff2); font-weight: 500 }
+  @font-face { font-family: Jakarta; src: url(../src/fonts/plus-jakarta-sans-700.woff2); font-weight: 700 }
+  :root {
+    --font-archivo: Archivo;
+    --font-general-sans: General;
+    --font-azeret-mono: Azeret;
+    --paper: var(--c-bg);
+    --ink: var(--c-fg);
+    --secondary: var(--c-muted);
+    --rule: var(--c-line);
+    --red: var(--c-accent);
+    --spot: var(--red);
+  }
+  :root[data-mode="dark"] {
+    --paper: #25241f;
+    --ink: #f4f2eb;
+    --secondary: #c3beb3;
+    --rule: #514d43;
+    --red: #f3a27f;
+    --spot: #df7247;
+  }
+  :root[data-mode="mono"] { --spot: var(--ink) }
+  * { box-sizing: border-box }
+  body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.45 var(--f-body) }
+  button { color: inherit; font: inherit; padding: 0; border: none; background: none; cursor: pointer; touch-action: manipulation }
+  button:focus-visible { outline: 2px solid var(--red); outline-offset: 3px; z-index: 1 }
+  .wrap { width: min(var(--max-width), 100% - 2 * var(--gutter)); margin: auto }
+  .row { display: flex; align-items: center; justify-content: space-between; gap: 1rem }
+  .label, .mode, .caption { font: 500 0.72rem/1.4 var(--f-mono); letter-spacing: 0.035em; text-transform: uppercase }
+  header { position: sticky; top: 0; z-index: 2; background: var(--paper) }
+  header > div { height: var(--nav-height); border-bottom: 1px solid var(--ink) }
+  .brand { display: flex; align-items: center; gap: 0.48rem; min-height: 44px; font: 700 1.16rem/1 Jakarta, sans-serif }
+  .brand svg { width: 2.1rem; height: 2.1rem }
+  .brand b { color: var(--spot) }
+  .modes { display: flex; gap: 1.25rem }
+  .mode { min-height: 44px; color: var(--secondary); border-block: 1px solid transparent }
+  .mode[aria-pressed=true] { color: var(--ink); border-bottom-color: var(--red) }
+  .intro { align-items: end; padding-block: clamp(2rem, 5vh, 4rem) 2rem }
+  h1 { margin: 0; font: 850 clamp(3rem, 6.5vw, 5.75rem)/.9 var(--f-display); font-stretch: 76%; letter-spacing: -.045em; text-transform: uppercase }
+  h1 span, .index { color: var(--red) }
+  p { margin: 0; max-width: 23rem; color: var(--secondary) }
+  .grid { display: grid; grid-template-columns: repeat(3, 1fr); border-block: 3px solid }
+  .choice {
+    display: grid; grid-template-rows: auto 1fr; position: relative;
+    height: clamp(210px, 31vh, 332px); padding: 1.25rem 1.5rem 1.75rem;
+  }
+  .choice:not(:nth-child(3n)) { border-right: 1px solid var(--rule) }
+  .choice:nth-child(n+4) { border-top: 1px solid var(--rule) }
+  .choice:focus-visible { outline-offset: -5px }
+  .choice[aria-pressed=true] { background: color-mix(in srgb, var(--ink) 4%, transparent) }
+  .caption { gap: .65rem }
+  .caption::after {
+    content: ''; margin-left: auto; width: .875rem; height: .875rem; border-radius: 50%;
+    box-sizing: border-box; border: 1px solid var(--secondary);
+  }
+  .choice[aria-pressed=true] .caption::after { background: var(--red); border: 3px solid var(--paper); outline: 1px solid var(--red) }
+  .mark { fill: var(--ink); display: block; overflow: visible }
+  .choice .mark { place-self: center; width: clamp(88px, 14vh, 148px); max-width: 60% }
+  .spot { fill: var(--spot) }
+  .cut { fill: var(--paper) }
+  .choice[aria-pressed=true] .cut { fill: color-mix(in srgb, var(--ink) 4%, var(--paper)) }
+  .tools { padding-block: 1.25rem 2.5rem }
+  #selected { color: var(--secondary) }
+  #play { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1rem; gap: 1rem; background: var(--ink); color: var(--paper); font-size: .9rem }
+  @media (hover: hover) and (pointer: fine) {
+    .choice:hover .caption, .mode:hover { color: var(--red) }
+    #play:hover { background: var(--red) }
+  }
+  @media (max-width: 760px) {
+    .intro { display: block; padding-block: 1.75rem 1.5rem }
+    p { margin-top: .875rem; font-size: .95rem }
+    .grid { grid-template-columns: repeat(2, 1fr) }
+    .choice { height: clamp(148px, 43vw, 228px); padding: .875rem .75rem 1.25rem }
+    .choice:nth-child(n) { border-right: none }
+    .choice:nth-child(odd) { border-right: 1px solid var(--rule) }
+    .choice:nth-child(n+3) { border-top: 1px solid var(--rule) }
+    .choice .mark { width: clamp(68px, 20vw, 108px) }
+    .modes { gap: .8rem }
+    .mode, .label, .caption { font-size: .65rem }
+    .caption { gap: .45rem }
+    .tools { flex-wrap: wrap }
+    header > div { height: 66px }
+    .brand { font-size: 1rem; gap: .35rem }
+    .brand svg { width: 1.75rem; height: 1.75rem }
+  }
+  @media (max-width: 359px) {
+    .modes { gap: .5rem }
+    .mode, .caption { font-size: .6rem }
+    .choice { padding-inline: .5rem }
+  }
+
+  /* Each study has a single, self-returning gesture. The wordmark stays still. */
+  @media (prefers-reduced-motion: no-preference) {
+    .playing [data-move] {
+      transform-origin: center;
+      animation: var(--move) 1.24s cubic-bezier(.77,0,.175,1);
+    }
+    .playing.fold .top { --move: lift }
+    .playing.fold .middle { --move: slide }
+    .playing.fold .tail { --move: unfold; transform-origin: 38px 68px }
+    .playing.orbit .ring { --move: turn }
+    .playing.orbit .planet { --move: pulse }
+    .playing.folio .dot { --move: bounce }
+    .playing.folio .script { --move: lean; transform-origin: 50px 90px }
+    .playing.byte .body { --move: jump }
+    .playing.byte .eyes { --move: peek }
+    .playing.byte .spark { --move: twinkle; transform-box: fill-box }
+    .playing.bloom .petals { --move: turn }
+    .playing.bloom .petal { --move: open; transform-origin: 50px 50px }
+    .playing.layers .top { --move: lift }
+    .playing.layers .base { --move: drop }
+    .playing.layers .middle { --move: flip }
+    @keyframes lift { 35%, 55% { transform: translateY(-13%) } }
+    @keyframes drop { 35%, 55% { transform: translateY(13%) } }
+    @keyframes slide { 38%, 54% { transform: translateX(16%) } }
+    @keyframes unfold { 40%, 55% { transform: rotate(-90deg) } }
+    @keyframes turn { to { transform: rotate(360deg) } }
+    @keyframes pulse { 50% { transform: scale(.72) } }
+    @keyframes bounce { 35% { transform: translate(-18%, -16%) } 60% { transform: translate(-12%, 0) } 78% { transform: translate(-6%, -8%) } }
+    @keyframes lean { 40%, 55% { transform: skewX(12deg) } }
+    @keyframes jump { 15% { transform: translateY(4%) } 40%, 54% { transform: translateY(-12%) } 75% { transform: translateY(3%) } }
+    @keyframes peek { 28%, 60% { transform: translateX(8%) } }
+    @keyframes twinkle { 40%, 54% { transform: translateY(-160%) rotate(180deg) } to { transform: rotate(360deg) } }
+    @keyframes open { 50% { transform: translateY(-12%) rotate(22deg) } }
+    @keyframes flip { 32%, 55% { transform: scaleX(.55) } }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #play { display: none }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap row">
+    <button class="brand" aria-label="Putar animasi logo yang dipilih">
+      <span>fidzpolio<b>.</b></span>
+    </button>
+    <div class="modes" role="group" aria-label="Tampilan logo">
+      <button class="mode" data-mode="light" aria-pressed="true">Terang</button>
+      <button class="mode" data-mode="dark" aria-pressed="false">Gelap</button>
+      <button class="mode" data-mode="mono" aria-pressed="false">Mono</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="intro row">
+    <h1>Pilihan logo<span>.</span></h1>
+    <p>Arahkan kursor untuk melihat gerakannya. Pilih logo untuk mencobanya di samping nama fidzpolio.</p>
+  </div>
+  <div class="grid" role="group" aria-label="Enam pilihan logo">
+    <button class="choice" aria-pressed="true">
+      <span class="caption row"><span class="index">01</span>Fold</span>
+      <svg class="mark fold" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="top" data-move d="M25 9H97L82 31H10Z"/>
+        <path class="middle" data-move d="M10 40H78L63 62H10Z"/>
+        <path class="tail spot" data-move d="M10 70H39L24 92H10Z"/>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">02</span>Orbit</span>
+      <svg class="mark orbit" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="planet" data-move cx="50" cy="50" r="32"/>
+        <g class="ring" data-move>
+          <g transform="rotate(-36 50 50)">
+            <path d="M22 42C-5 45 -6 62 50 62S103 46 88 42" fill="none" stroke="var(--paper)" stroke-width="14"/>
+            <path d="M22 42C-5 45 -6 62 50 62S103 46 88 42" fill="none" stroke="var(--ink)" stroke-width="6.5" stroke-linecap="round"/>
+            <circle class="spot" cx="91" cy="42" r="10" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+          </g>
+        </g>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">03</span>Folio</span>
+      <svg class="mark folio" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="script" data-move d="M85 7C59 0 43 14 38 38H21L19 46H36L29 78Q27 89 21 89C15 89 24 75 14 75A9 9 0 0 0 5 84C5 92 13 96 23 96C42 96 49 84 53 67L58 46H78L80 38H60L64 19C66 12 70 9 78 13Z"/>
+        <circle class="spot dot" data-move cx="83" cy="18" r="11"/>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">04</span>Byte</span>
+      <svg class="mark byte" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="body" data-move>
+          <path d="M45 19H55V29H75V39H85V49H95V79H85V89H65V79H35V89H15V79H5V49H15V39H25V29H45Z"/>
+          <path class="eyes cut" data-move d="M25 49H37V67H25Z M63 49H75V67H63Z"/>
+        </g>
+        <path class="spark spot" data-move d="M40 4H60V23H40Z"/>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">05</span>Bloom</span>
+      <svg class="mark bloom" viewBox="0 0 100 100" aria-hidden="true">
+        <defs><path id="blade" d="M48 41C33 35 26 18 35 5C49 7 56 21 48 41Z"/></defs>
+        <g class="petals" data-move>
+          <g><use class="petal spot" data-move href="#blade"/></g>
+          <g transform="rotate(45 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(90 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(135 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(180 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(225 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(270 50 50)"><use class="petal" data-move href="#blade"/></g>
+          <g transform="rotate(315 50 50)"><use class="petal" data-move href="#blade"/></g>
+        </g>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">06</span>Layers</span>
+      <svg class="mark layers" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="base" data-move d="M4 71L19 64L50 78L81 64L96 71L50 93Z"/>
+        <path class="middle" data-move d="M4 50L19 43L50 57L81 43L96 50L50 72Z"/>
+        <path class="top spot" data-move d="M4 29L50 7L96 29L50 51Z"/>
+      </svg>
+    </button>
+  </div>
+  <div class="tools row">
+    <span id="selected" class="label" aria-live="polite"></span>
+    <button id="play">Putar semua
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+</main>
+<script>
+  const choices = document.querySelectorAll('.choice');
+  const modes = document.querySelectorAll('.mode');
+  const brand = document.querySelector('.brand');
+  const selected = document.querySelector('#selected');
+  const hover = matchMedia('(hover:hover) and (pointer:fine)');
+  const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+
+  function play(button) {
+    const mark = button.querySelector('svg');
+    if (reduced.matches || mark.classList.contains('playing')) return;
+    mark.classList.add('playing');
+    Promise.allSettled(mark.getAnimations({subtree:true}).map(a => a.finished))
+      .then(() => mark.classList.remove('playing'));
+  }
+
+  function select(choice) {
+    for (const item of choices) item.setAttribute('aria-pressed', String(item === choice));
+    const mark = choice.querySelector('svg').cloneNode(true);
+    mark.classList.remove('playing');
+    const blade = mark.querySelector('#blade');
+    if (blade) {
+      blade.id = 'preview-blade';
+      mark.querySelectorAll('use').forEach(use => use.setAttribute('href', '#preview-blade'));
+    }
+    brand.querySelector('svg')?.remove();
+    brand.prepend(mark);
+    selected.textContent = 'Di header / ' + choice.querySelector('.caption').innerText.replace(/\s+/g, ' ');
+  }
+
+  for (const button of [brand, ...choices]) {
+    let repeat;
+    button.addEventListener('pointerenter', e => {
+      if (!hover.matches || e.pointerType !== 'mouse' || reduced.matches) return;
+      play(button);
+      repeat = setInterval(() => play(button), 1240 + 750);
+    });
+    button.addEventListener('pointerleave', () => clearInterval(repeat));
+    button.addEventListener('click', () => {
+      if (button !== brand) {
+        select(button);
+        play(button);
+      }
+      play(brand);
+    });
+  }
+  document.querySelector('#play').addEventListener('click', () => {
+    choices.forEach(play);
+    play(brand);
+  });
+  modes.forEach(mode => mode.addEventListener('click', () => {
+    document.documentElement.dataset.mode = mode.dataset.mode;
+    modes.forEach(item => item.setAttribute('aria-pressed', String(item === mode)));
+  }));
+  function updateMotion() {
+    document.querySelector('.intro p').textContent = reduced.matches
+      ? 'Pilih logo untuk mencobanya di samping nama fidzpolio. Animasi mengikuti pengaturan perangkat.'
+      : 'Arahkan kursor atau ketuk logo untuk melihat gerakannya. Pilih untuk mencobanya di header.';
+    brand.disabled = reduced.matches;
+    brand.setAttribute('aria-label', reduced.matches ? 'fidzpolio' : 'Putar animasi logo yang dipilih');
+  }
+  reduced.addEventListener('change', updateMotion);
+  updateMotion();
+  select(choices[0]);
+</script>
+</body>
+</html>
