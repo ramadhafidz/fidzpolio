@@ -243,7 +243,26 @@ button.hero__idea {
   display: inline-flex; align-items: center; gap: 0.6rem; min-height: 44px;
   color: var(--c-fg); border-bottom: 1px solid var(--c-accent); transition: color 180ms ease;
 }
-.text-link:hover { color: var(--c-accent); }
+.text-link:is(:active, :focus-visible) { color: var(--c-accent); }
+@media (hover: hover) and (pointer: fine) {
+  .text-link:hover { color: var(--c-accent); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .text-link { position: relative; }
+  .text-link::after {
+    content: ""; position: absolute; inset: auto 0 0; height: 2px;
+    transform: scaleX(0); transform-origin: left; background: var(--c-accent);
+    transition: transform 180ms var(--ease-out);
+  }
+  .text-link:active::after { transform: scaleX(1); }
+  .button__icon, .bio-actions .button span, .project-preview .button span { transition: translate 180ms var(--ease-out); }
+  @media (hover: hover) and (pointer: fine) {
+    .text-link:hover::after { transform: scaleX(1); }
+    .button:hover .button__icon, .bio-actions .button:hover span { translate: 0 3px; }
+    .is-horizontal .button:hover .button__icon { translate: 3px 0; }
+    .project-preview:hover .button span { translate: 2px -2px; }
+  }
+}
 .not-found { min-height: 65vh; display: flex; flex-direction: column; align-items: flex-start; justify-content: center; gap: 1.25rem; }
 .not-found h1 {
   margin: 0; font-family: var(--f-display); font-size: clamp(3rem, 8vw, 6rem);

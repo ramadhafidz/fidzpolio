@@ -48,6 +48,11 @@
     transition: opacity 100ms var(--ease-out);
   }
   .launcher:active { transform: scale(0.97); }
+  .launcher[aria-expanded=true] .mascot * { animation-play-state: paused; }
+  .launcher:focus-visible:not([data-flying]) .signal { animation: signal 500ms var(--ease-out); }
+  .launcher[aria-expanded=true]:not(:has(~ dialog[open])) .dots rect { animation: ping 600ms var(--ease-out) var(--delay, 0ms) infinite; }
+  .dots rect:nth-child(2) { --delay: 80ms; }
+  .dots rect:last-child { --delay: 160ms; }
   .mascot [data-eyes], .mascot [data-lid] { transform-box: fill-box; transform-origin: center; }
   .mascot [data-mascot] { animation: float 3s ease-in-out infinite; }
   .mascot [data-eyes] { animation: blink 4s steps(1) infinite; }
@@ -58,9 +63,7 @@
     .launcher:hover .signal { animation: signal 500ms var(--ease-out); }
     .launcher:hover .mascot { transform: translateY(-3px) rotate(-12deg); }
     .launcher:hover [data-lid] { transform: scaleY(0.2); }
-    .launcher:hover .dots rect { animation: ping 600ms var(--ease-out) 2; }
-    .launcher:hover .dots rect:nth-child(2) { animation-delay: 80ms; }
-    .launcher:hover .dots rect:last-child { animation-delay: 160ms; }
+    .launcher:hover .dots rect { animation: ping 600ms var(--ease-out) var(--delay, 0ms) 2; }
   }
 }
 @keyframes float { 50% { transform: translateY(-4px); } }

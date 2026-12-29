@@ -1,0 +1,68 @@
+import { usePathname } from 'next/navigation';
+import { useLayoutEffect, useRef, useState } from 'react';
+import { knowledge } from '@/data/knowledge';
+import { studies } from '@/data/portfolio';
+import { Actions } from './Actions';
+import styles from './Panel.module.css';
+
+type Props = {
+  saved: boolean;
+  connecting: boolean;
+  suggestions?: string[];
+  send: (question: string) => void;
+  close: () => void;
+};
+
+export function Questions({ saved, connecting, suggestions, send, close }: Props) {
+  const path = usePathname().replace(/\/$/, '');
+  const study = studies.find(item => path === `/work/${item.slug}`);
+  const starters = [
+    ...(study ? [
+      { text: `What’s the stack for ${study.title}?`, fact: study.slug + '.stack' },
+      { text: `What’s the status of ${study.title}?`, fact: study.slug + '.status' },
+    ] : [
+      { text: 'What did you build in Laravel?', fact: 'clients' },
+      { text: 'What does nixos-pulse do?', fact: 'nixos-pulse' },
+    ]),
+    { text: 'Are you available for hire?', fact: 'availability' },
+  ];
+  const questions = suggestions && !saved ? suggestions : starters.map(item => item.text);
+  const [selected, setSelected] = useState<number>();
+  const expanded = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const row = expanded.current;
+    if (!row) return;
+    const region = row.closest('[role="log"]');
+    row.scrollIntoView({ block: region && row.offsetHeight > region.clientHeight ? 'start' : 'nearest', behavior: 'instant' });
+  }, [selected]);
+
+  if (!questions.length) return null;
+  return (
+    <section className={styles.choices} aria-label={saved ? 'Saved answers' : 'Suggested questions'}>
+      {questions.map((text, index) => {
+        const active = saved && selected === index;
+        const fact = active ? knowledge[starters[index].fact] : undefined;
+        return (
+          <div key={text} ref={active ? expanded : undefined}>
+            <button type="button" disabled={connecting} aria-expanded={saved ? active : undefined}
+              onClick={() => saved ? setSelected(active ? undefined : index) : send(text)}>
+              <span className="mono" aria-hidden="true">0{index + 1}</span>
+              {text}
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+                {saved ? <path d={active ? 'M1 7h14v2H1z' : 'M1 7h6V1h2v6h6v2H9v6H7V9H1z'} />
+                  : <path d="M3 1h12v12h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-2h2v-2h2V9h2V7h2V5h2V3H3Z" />}
+              </svg>
+            </button>
+            {fact && <div className={styles.saved}>
+              <p>{fact.en}</p>
+              {/* Contact links stay in the footer and the current study is already open. */}
+              {!study && fact.actions?.some(action => action.type === 'project') &&
+                <Actions actions={fact.actions} close={close} />}
+            </div>}
+          </div>
+        );
+      })}
+    </section>
+  );
+}

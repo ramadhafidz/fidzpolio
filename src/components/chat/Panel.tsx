@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
-import { dailyLimit, historyLimit, nap, parseAnswer, questionLimit, type Answer, type Mood } from '@/data/chat';
+import { dailyLimit, direct, historyLimit, parseAnswer, questionLimit, type Answer, type Mood } from '@/data/chat';
 import { Actions } from './Actions';
+import { Questions } from './Questions';
 import { Face } from './Face';
 import { Skyline } from './Skyline';
 import { createChatMotion } from './chatMotion';
@@ -9,7 +10,7 @@ import styles from './Panel.module.css';
 
 const api = process.env.NEXT_PUBLIC_CHAT_API_URL?.replace(/\/$/, '');
 const sitekey = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
-const starters = ['What did you build in Laravel?', 'Tell me about nixos-pulse', 'Are you available for hire?'];
+const configured = Boolean(api && sitekey);
 
 type Turn = { question: string; reply: Answer };
 type Props = { launcher: RefObject<HTMLButtonElement | null>; open: boolean; dismiss: () => void };
@@ -28,12 +29,15 @@ export default function Panel({ launcher, open, dismiss }: Props) {
   const input = useRef<HTMLTextAreaElement>(null);
   const widget = useRef<HTMLDivElement>(null);
   const active = useRef<AbortController | null>(null);
+  const reconnectButton = useRef<HTMLButtonElement>(null);
+  const focusReconnect = useRef(false);
   const [turns, setTurns] = useState<Turn[]>([]);
   const [draft, setDraft] = useState('');
   const [pending, setPending] = useState('');
   const [remaining, setRemaining] = useState<number>();
   const [notice, setNotice] = useState('');
-  const [offline, setOffline] = useState<Answer>();
+  const [offline, setOffline] = useState(!configured);
+  const [attempt, setAttempt] = useState(0);
   const [speaking, setSpeaking] = useState(false);
   // Keep the current frame intact through the native dialog's exit transition.
   const [wasOpen, setWasOpen] = useState(open);
@@ -43,11 +47,14 @@ export default function Panel({ launcher, open, dismiss }: Props) {
       setRemaining(undefined);
       setPending('');
       setNotice('');
-      setOffline(undefined);
+      setOffline(!configured);
     }
   }
   const last = turns.at(-1)?.reply;
-  const fallback = offline ?? (remaining === 0 ? nap('en', true) : undefined);
+  const conversation: { question: string; reply?: Answer }[] = pending ? [...turns, { question: pending }] : turns;
+  const fallback = offline || remaining === 0;
+  const connecting = !fallback && remaining === undefined;
+  const intro = !last && !pending;
   const length = [...draft].length;
   const tooLong = length > questionLimit;
   const mood: Mood = fallback ? 'sleepy' : pending ? 'thinking' : draft ? 'listening'
@@ -66,31 +73,34 @@ export default function Panel({ launcher, open, dismiss }: Props) {
   useLayoutEffect(() => { motion.current?.express(mood); }, [mood]);
 
   useLayoutEffect(() => {
-    if (!open) return;
-    dialog.current?.showModal();
+    const panel = dialog.current;
+    if (!open || !panel) return;
+    panel.showModal();
     // Mobile keyboards can resize just the visual viewport.
     const viewport = window.visualViewport;
     function fit() {
-      if (!viewport || !dialog.current) return;
-      dialog.current.style.setProperty('--viewport', viewport.height + 'px');
-      dialog.current.style.setProperty('--offset', viewport.offsetTop + 'px');
+      if (!viewport || !panel) return;
+      panel.style.setProperty('--viewport', viewport.height + 'px');
+      panel.style.setProperty('--offset', viewport.offsetTop + 'px');
+      panel.toggleAttribute('data-compact', viewport.height < 540);
     }
     fit();
     motion.current?.fly(true);
     viewport?.addEventListener('resize', fit);
     viewport?.addEventListener('scroll', fit);
     return () => {
+      focusReconnect.current = false;
+      panel.removeAttribute('data-compact');
       viewport?.removeEventListener('resize', fit);
       viewport?.removeEventListener('scroll', fit);
     };
   }, [open]);
 
   useEffect(() => {
-    if (!open) return;
+    if (!open || !configured) return;
     const controller = new AbortController();
     async function health() {
       try {
-        if (!api || !sitekey) throw new Error('Chat unavailable');
         const res = await fetch(api + '/health', {
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]),
         });
@@ -99,12 +109,12 @@ export default function Panel({ launcher, open, dismiss }: Props) {
         if (data.ok !== true) throw new Error();
         if (!controller.signal.aborted) setRemaining(quota(data.remaining));
       } catch {
-        if (!controller.signal.aborted) setOffline(nap());
+        if (!controller.signal.aborted) setOffline(true);
       }
     }
     void health();
     return () => controller.abort();
-  }, [open]);
+  }, [open, attempt]);
 
   useEffect(() => {
     if (!speaking) return;
@@ -112,14 +122,43 @@ export default function Panel({ launcher, open, dismiss }: Props) {
     return () => clearTimeout(timer);
   }, [speaking]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const region = scroll.current;
     if (!open || !region) return;
     const latest = region.querySelector<HTMLElement>('[data-turn]:last-of-type');
-    region.scrollTop = latest ? region.scrollTop + latest.getBoundingClientRect().top - region.getBoundingClientRect().top - 16 : 0;
+    // Keep the reply visible even when a long question fills the whole panel.
+    const reply = latest?.querySelector<HTMLElement>('[data-reply]');
+    const target = latest && reply && reply.offsetTop - latest.offsetTop > region.clientHeight / 2 ? reply : latest;
+    region.scrollTop = target ? region.scrollTop + target.getBoundingClientRect().top - region.getBoundingClientRect().top - 16 : 0;
   }, [open, turns, pending, offline, remaining]);
 
+  useLayoutEffect(() => {
+    if (!open) return;
+    if (remaining !== undefined) focusReconnect.current = false;
+    else if (offline && focusReconnect.current) {
+      focusReconnect.current = false;
+      reconnectButton.current?.focus({ preventScroll: true });
+    } else if (attempt && !offline) input.current?.focus({ preventScroll: true });
+  }, [open, attempt, offline, remaining]);
+
+  function reconnect() {
+    focusReconnect.current = true;
+    setRemaining(undefined);
+    setOffline(false);
+    setAttempt(previous => previous + 1);
+  }
+
+  function stop() {
+    active.current?.abort();
+    active.current = null;
+    setDraft(pending);
+    setPending('');
+    input.current?.focus({ preventScroll: true });
+  }
+
   function close() {
+    focusReconnect.current = false;
+    if (pending) setDraft(pending);
     active.current?.abort();
     active.current = null;
     motion.current?.fly(false);
@@ -149,7 +188,8 @@ export default function Panel({ launcher, open, dismiss }: Props) {
       const count = response.headers.get('X-Questions-Remaining');
       if (count !== null) setRemaining(quota(Number(count)));
       if (reply.mood === 'sleepy') {
-        setOffline(reply);
+        setDraft(question);
+        setOffline(true);
       } else if (response.status === 429 || response.status === 400 || response.status === 413) {
         setDraft(question);
         setNotice(reply.answer);
@@ -160,7 +200,10 @@ export default function Panel({ launcher, open, dismiss }: Props) {
         throw new Error();
       }
     } catch {
-      if (!controller.signal.aborted) setOffline(nap());
+      if (!controller.signal.aborted) {
+        setDraft(question);
+        setOffline(true);
+      }
     } finally {
       if (!controller.signal.aborted) {
         active.current = null;
@@ -178,8 +221,10 @@ export default function Panel({ launcher, open, dismiss }: Props) {
           <Skyline />
           <div>
             <h2 id="chat-title">Ask my AI</h2>
-            <span className="mono">{offline && remaining !== 0 ? 'Taking a nap' : remaining === undefined
-              ? 'Connecting…' : `${remaining} question${remaining === 1 ? '' : 's'} left today`}</span>
+            <span className="mono" role="status" data-offline={fallback}>
+              {remaining === 0 ? 'Daily limit reached' : offline ? 'AI offline' : connecting
+                ? 'Connecting…' : `${remaining} question${remaining === 1 ? '' : 's'} left today`}
+            </span>
           </div>
           <div className={styles.character} data-dock="" aria-hidden="true" />
           <button type="button" aria-label="Close chat" onClick={close}>
@@ -189,7 +234,7 @@ export default function Panel({ launcher, open, dismiss }: Props) {
           </button>
         </header>
         <div className={styles.scroll} ref={scroll} role="log" aria-label="Conversation" aria-live="polite">
-          {!last && !pending && !fallback && (
+          {intro && (
             <div className={styles.intro}>
               <p>Curious about <span className="sr-only">my work?</span>
                 <svg viewBox="0 0 62 12" fill="currentColor" fillRule="evenodd" aria-hidden="true">
@@ -199,44 +244,36 @@ export default function Panel({ launcher, open, dismiss }: Props) {
                   <path d="M56 0h5v1h1v4h-1v1h-2v1h-2V5h1V4h2V2h-3v1h-2V1h1zM57 8h2v2h-2z" />
                 </svg>
               </p>
-              <span>Ask in English or Indonesian.</span>
+              <span>{fallback ? 'Saved answers from my portfolio.' : 'Ask in English or Indonesian.'}</span>
             </div>
           )}
-          {turns.map(({ question, reply }, index) => (
+          {conversation.map(({ question, reply }, index) => (
             <div key={index} data-turn="" className={styles.turn}>
               <p className={styles.question}>{question}</p>
-              <p>{reply.answer}</p>
-              <Actions actions={reply.actions} close={close} />
+              {reply ? <div data-reply="" className={styles.reply}>
+                <p className={`mono ${styles.byline}`}>Hafidz’s AI</p>
+                <p>{reply.answer}</p>
+                <Actions actions={reply.actions} close={close} />
+              </div> : <p data-reply="" className={`mono ${styles.thinking}`}>Thinking<i /><i /><i /></p>}
             </div>
           ))}
-          {pending && <div data-turn="" className={styles.turn}>
-            <p className={styles.question}>{pending}</p>
-            <p className="mono">Thinking…</p>
-          </div>}
-          {fallback && <div data-turn="" className={styles.turn}>
-            {!last && <p className={styles.invite}>Let’s <em>talk.</em></p>}
-            <p>{fallback.answer}</p>
-            <Actions actions={fallback.actions} close={close} />
-          </div>}
-          {!pending && !fallback && (
-            <section className={styles.choices} aria-label="Suggested questions">
-              {(last?.suggestions ?? starters).map((text, index) => (
-                <button type="button" key={text} disabled={remaining === undefined} onClick={() => send(text)}>
-                  <span className="mono" aria-hidden="true">0{index + 1}</span>
-                  {text}
-                  <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-                    <path d="M3 1h12v12h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-2h2v-2h2V9h2V7h2V5h2V3H3Z" />
-                  </svg>
-                </button>
-              ))}
-            </section>
+          {!pending && (intro || !fallback) && (
+            <Questions key={fallback ? 'saved' : 'live'} saved={fallback} connecting={connecting}
+              suggestions={last?.suggestions} send={send} close={close} />
           )}
         </div>
         <div ref={widget} className={styles.widget} />
+        {fallback && <div className={styles.direct}>
+          {configured && remaining !== 0 && <div className={styles.reconnect}>
+            <span role="status">{draft ? 'Your draft is still here.' : 'Can’t reach the AI.'}</span>
+            <button ref={reconnectButton} type="button" onClick={reconnect}>Reconnect ↻</button>
+          </div>}
+          <Actions actions={direct} close={close} />
+        </div>}
         {!fallback && <form className={styles.form} onSubmit={event => { event.preventDefault(); void send(draft); }}>
           <div className={styles.composer}>
-            <textarea ref={input} aria-label="Ask a question about Hafidz" placeholder="Ask a question…"
-              rows={1} value={draft} readOnly={!!pending} aria-invalid={tooLong}
+            <textarea ref={input} aria-label="Ask a question about Hafidz" placeholder={pending ? 'Stop to edit your question' : 'Ask a question…'}
+              rows={1} value={draft} readOnly={!!pending} aria-invalid={tooLong} aria-describedby="chat-note" enterKeyHint="send"
               onChange={event => { setDraft(event.target.value); setNotice(''); }}
               onKeyDown={event => {
                 if (event.key === 'Enter' && !event.shiftKey && !event.nativeEvent.isComposing) {
@@ -244,14 +281,16 @@ export default function Panel({ launcher, open, dismiss }: Props) {
                   void send(draft);
                 }
               }} />
-            <button type="submit" aria-label="Send question" disabled={!remaining || !!pending || tooLong || !draft.trim()}>
+            {pending ? <button key="stop" type="button" aria-label="Stop waiting and edit question" onClick={stop}>
+              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h14v14H1z" /></svg>
+            </button> : <button key="send" type="submit" aria-label="Send question" disabled={!remaining || tooLong || !draft.trim()}>
               <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
                 <path d="M11 19V3m-7 7 7-7 7 7" stroke="currentColor" strokeWidth="2" />
               </svg>
-            </button>
+            </button>}
           </div>
-          <div className={styles.note} role="status">
-            {tooLong ? 'Please keep your question to 500 characters.' : notice ||
+          <div id="chat-note" className={styles.note} role="status">
+            {tooLong ? `Remove ${length - questionLimit} character${length - questionLimit === 1 ? '' : 's'} to send.` : notice ||
               (length > 400 ? `${length} / ${questionLimit} characters` : 'Questions are saved for 30 days. Leave out personal details.')}
           </div>
         </form>}
