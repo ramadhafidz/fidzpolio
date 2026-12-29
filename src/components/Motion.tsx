@@ -94,9 +94,6 @@ function animateChapters(container: HTMLElement) {
       y: 0, opacity: 1, stagger: playground ? 0.025 : 0.045, duration: playground ? 0.12 : 0.28, ease: 'power2.out',
     }, start + (playground ? 0.6 : 0.38));
   });
-  sequence.to('.hero__sky', {
-    xPercent: 12, opacity: 0, duration: 0.44, ease: 'sine.inOut',
-  }, 0);
   sequence.fromTo(panels[0], { '--edge-fade': 0 },
     { '--edge-fade': 1, duration: 0.16, ease: 'power2.out' }, 0);
   // Move the words independently of their translucent background masks.

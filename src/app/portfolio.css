@@ -127,15 +127,6 @@ img, svg, canvas { display: block; max-width: 100%; }
   font-family: var(--f-mono); font-size: 0.68rem; font-weight: 500; letter-spacing: 0.04em; text-transform: uppercase;
 }
 .eyebrow { color: var(--c-accent); }
-.hero__sky {
-  flex: 1; min-height: 0; container-type: size; pointer-events: none;
-  display: flex; align-items: center; justify-content: flex-end;
-}
-.hero__mascot {
-  width: min(100%, 50vw, 145cqh, 40rem); margin-right: 6%;
-  overflow: visible; transform: rotate(-12deg);
-}
-.hero__mascot [data-eyes] { transform-box: fill-box; transform-origin: center; }
 .hero__word-mask:has(.hero__idea) + .hero__word-mask { margin-left: 0.1em; }
 button.hero__idea {
   padding: 0; border: 0; background: transparent; text-align: inherit; color: var(--c-accent);
@@ -158,15 +149,6 @@ button.hero__idea {
   .hero__main:has(:focus-visible) :is(.hero__word, .hero__aside p, .hero__cta) { animation-duration: 0s; animation-delay: 0s; }
   @keyframes hero-word { from { transform: translateY(110%); } }
   @keyframes hero-copy { from { opacity: 0; transform: translateY(12px); } }
-  .hero__mascot [data-eyes] { animation: hero-blink 5s steps(1) infinite; }
-  .hero__mascot [data-flight] { animation: hero-hover 5s ease-in-out infinite; }
-  .hero__trail { animation: hero-trail 5s ease-in-out infinite; }
-  @keyframes hero-trail { 50% { transform: translateX(-6px); opacity: .6; } }
-  @keyframes hero-blink { 68% { transform: scaleY(.2); } 71% { transform: none; } }
-  @keyframes hero-hover { 50% { transform: translateY(-4px); } }
-}
-@media (max-width: 760px) {
-  .hero__mascot { width: min(100%, 145cqh, 25rem); margin-inline: auto; }
 }
 .hero__main {
   display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(250px, 0.9fr);
@@ -276,7 +258,6 @@ button.hero__idea {
   .hero__main { grid-template-columns: minmax(0, 1fr); gap: clamp(1.1rem, 3vh, 1.5rem); }
   .hero { height: auto; display: flex; min-height: 100svh; }
   .hero__inner { height: auto; }
-  .hero__sky { min-height: 7rem; }
   .hero__title { font-size: clamp(2.75rem, 16vw, 6rem); line-height: 0.88; margin-left: 0.12em; }
   .hero__aside { width: min(100%, 30rem); max-width: 30rem; text-align: right; }
   .hero__aside p { margin-bottom: 1rem; font-size: clamp(0.95rem, 4vw, 1.08rem); line-height: 1.45; }

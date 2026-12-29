@@ -165,7 +165,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 | --- | --- |
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
 | Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
-| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Position the [pixel mascot](src/components/HeroMascot.tsx) in the space above the heading. Activating “ideas” launches the mascot and sends a ripple from its position. |
+| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” bounces the word and sends a double ripple across the field from its center. |
 | Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
 | Project navigation | Share the [project media](src/components/ProjectMedia.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next preview from the right. Browser history restores the selection without a morph. |
 | Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
@@ -175,7 +175,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 
 Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `125vh` of native scroll distance through `--chapter-step` and use `scrub: 0.36`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
 
-Fade the hero mascot as the project index arrives. Reveal the first preview with a stepped edge. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 

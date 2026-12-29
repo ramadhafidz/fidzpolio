@@ -418,31 +418,41 @@ export function LedgerField() {
       schedule();
     };
 
-    const mascot = host.querySelector<SVGSVGElement>('.hero__mascot');
     const idea = host.querySelector<HTMLButtonElement>('.hero__idea');
-    if (idea && mascot) idea.disabled = false;
+    if (idea) idea.disabled = false;
     let launch: Animation | undefined;
+    let echoTimer = 0;
     const markClick = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('.hero__idea') && mascot) {
+      if (event.target instanceof Element && event.target.closest('.hero__idea') && idea) {
         launch?.cancel();
+        window.clearTimeout(echoTimer);
         if (reducedMotion.matches) {
-          launch = mascot.animate([{ opacity: 0.55 }, { opacity: 1 }], 200);
+          launch = idea.animate([{ opacity: 0.55 }, { opacity: 1 }], 200);
           return;
         }
-        launch = mascot.animate([
-          { translate: '0 0' },
-          { translate: '-6% 3%', offset: 0.18 },
-          { translate: '12% -6%', offset: 0.45 },
-          { translate: '0 0' },
-        ], { duration: 730, easing: 'cubic-bezier(.35,0,.22,1)' });
-        const box = mascot.getBoundingClientRect();
+        launch = idea.animate([
+          { scale: '1', translate: '0 0' },
+          { scale: '0.93', translate: '0 0.03em', offset: 0.18 },
+          { scale: '1.03', translate: '0 -0.03em', offset: 0.52 },
+          { scale: '1', translate: '0 0' },
+        ], { duration: 440, easing: 'cubic-bezier(.22, 1, .36, 1)' });
+        const box = idea.getBoundingClientRect();
         const bounds = host.getBoundingClientRect();
-        stamps.push({
-          x: box.left + box.width * 0.6 - bounds.left,
-          y: box.top + box.height * 0.5 - bounds.top,
-          at: performance.now(), maxRadius: rippleMaxRadius,
-        });
+        const origin = {
+          x: clamp(box.left + box.width / 2 - bounds.left, 0, width),
+          y: clamp(box.top + box.height / 2 - bounds.top, 0, height),
+        };
+        targetPointerX = origin.x;
+        targetPointerY = origin.y;
+        lastPointerActivityAt = performance.now();
+        pointerInside = true;
+        stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
         schedule();
+        echoTimer = window.setTimeout(() => {
+          if (!visible || covered || reducedMotion.matches) return;
+          stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
+          schedule();
+        }, 180);
         return;
       }
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select')) return;
@@ -482,6 +492,7 @@ export function LedgerField() {
       frame = 0;
       pointerInside = false;
       launch?.cancel();
+      window.clearTimeout(echoTimer);
       if (reducedMotion.matches) stamps.length = 0;
       schedule();
     };
@@ -507,6 +518,7 @@ export function LedgerField() {
       visible = false;
       if (idea) idea.disabled = true;
       launch?.cancel();
+      window.clearTimeout(echoTimer);
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
