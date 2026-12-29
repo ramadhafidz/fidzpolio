@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pilihan logo · fidzpolio</title>
+<title>Logo fidzpolio · fidzpolio</title>
 <link rel="stylesheet" href="../src/styles/tokens.css">
 <style>
   @font-face { font-family: Archivo; src: url(../src/fonts/archivo-200_900-normal.woff2); font-weight: 200 900 }
@@ -54,8 +54,21 @@
     display: grid; grid-template-rows: auto 1fr; position: relative;
     height: clamp(210px, 31vh, 332px); padding: 1.25rem 1.5rem 1.75rem;
   }
-  .choice:not(:nth-child(3n)) { border-right: 1px solid var(--rule) }
-  .choice:nth-child(n+4) { border-top: 1px solid var(--rule) }
+  .new .choice {
+    grid-template-rows: auto 1fr auto;
+    height: clamp(300px, 40vh, 402px);
+    scroll-margin-top: var(--nav-height);
+  }
+  .new .choice + .choice { border-left: 1px solid var(--rule) }
+  .note { color: var(--secondary); font-size: .93rem; text-align: left; max-width: 35ch; min-height: 4.35em; text-wrap: pretty }
+  .pair { grid-template-columns: repeat(2, 1fr); border-width: 1px }
+  .pair .choice { height: 155px; padding-block: 1rem }
+  .pair .choice .mark { width: 78px }
+  .pair .choice:nth-child(odd) { border-right: 1px solid var(--rule) }
+  .pair .choice:nth-child(n+3) { border-top: 1px solid var(--rule) }
+  details { margin-top: 1rem }
+  details:last-child { margin-bottom: 4rem }
+  summary { cursor: pointer; padding-block: 1rem }
   .choice:focus-visible { outline-offset: -5px }
   .choice[aria-pressed=true] { background: color-mix(in srgb, var(--ink) 4%, transparent) }
   .caption { gap: .65rem }
@@ -68,7 +81,8 @@
   .choice .mark { place-self: center; width: clamp(88px, 14vh, 148px); max-width: 60% }
   .spot { fill: var(--spot) }
   .cut { fill: var(--paper) }
-  .choice[aria-pressed=true] .cut { fill: color-mix(in srgb, var(--ink) 4%, var(--paper)) }
+  .choice[aria-pressed=true] .mark { --paper: color-mix(in srgb, var(--ink) 4%, var(--c-bg)) }
+  :root[data-mode="dark"] .choice[aria-pressed=true] .mark { --paper: color-mix(in srgb, var(--ink) 4%, #25241f) }
   .tools { padding-block: 1.25rem 2.5rem }
   #selected { color: var(--secondary) }
   #play { display: inline-flex; align-items: center; justify-content: center; min-height: 48px; padding: 0 1rem; gap: 1rem; background: var(--ink); color: var(--paper); font-size: .9rem }
@@ -79,11 +93,17 @@
   @media (max-width: 760px) {
     .intro { display: block; padding-block: 1.75rem 1.5rem }
     p { margin-top: .875rem; font-size: .95rem }
-    .grid { grid-template-columns: repeat(2, 1fr) }
+    .new { grid-template-columns: 1fr }
+    .new .choice {
+      grid-template-columns: 34% 1fr;
+      grid-template-rows: auto auto;
+      height: auto; min-height: 150px;
+      align-content: center; gap: .65rem 1rem;
+    }
+    .new .choice + .choice { border-left: none; border-top: 1px solid var(--rule) }
+    .new .choice .mark { grid-row: 1 / 3; width: min(24vw, 96px); max-width: 100% }
+    .note { font-size: .86rem; min-height: auto }
     .choice { height: clamp(148px, 43vw, 228px); padding: .875rem .75rem 1.25rem }
-    .choice:nth-child(n) { border-right: none }
-    .choice:nth-child(odd) { border-right: 1px solid var(--rule) }
-    .choice:nth-child(n+3) { border-top: 1px solid var(--rule) }
     .choice .mark { width: clamp(68px, 20vw, 108px) }
     .modes { gap: .8rem }
     .mode, .label, .caption { font-size: .65rem }
@@ -105,6 +125,22 @@
       transform-origin: center;
       animation: var(--move) 1.24s cubic-bezier(.77,0,.175,1);
     }
+    .playing.fidz .packet { --move: request }
+    .playing.fidz .eyes { --move: follow }
+    .playing.fidz .lid { --move: wink; transform-origin: 66px 39px }
+    .playing.node .ring { --move: orbit; animation-timing-function: linear }
+    .playing.node .terminal { --move: hide }
+    .playing.node .face { --move: show }
+    .playing.ping .pointer { --move: land }
+    .playing.ping .rack { --move: compress }
+    .playing.ping .status { --move: ping }
+    .playing.fi .satellite { --move: turn }
+    .playing.fi .stem { --move: duck; transform-origin: 70px 89px }
+    .playing.pilot .helmet { --move: jump }
+    .playing.pilot .visor { --move: peek }
+    .playing.pilot .pixel { --move: hop }
+    .playing.fp .p { --move: sync }
+    .playing.fp .core { --move: transfer }
     .playing.fold .top { --move: lift }
     .playing.fold .middle { --move: slide }
     .playing.fold .tail { --move: unfold; transform-origin: 38px 68px }
@@ -133,6 +169,45 @@
     @keyframes twinkle { 40%, 54% { transform: translateY(-160%) rotate(180deg) } to { transform: rotate(360deg) } }
     @keyframes open { 50% { transform: translateY(-12%) rotate(22deg) } }
     @keyframes flip { 32%, 55% { transform: scaleX(.55) } }
+    @keyframes duck { 24%, 68% { transform: scaleY(.72) } }
+    @keyframes hop {
+      22% { transform: translate(15%, -15%) }
+      44% { transform: translate(20%, -36%) }
+      70% { transform: translate(10%, -15%) }
+    }
+    @keyframes sync { 30%, 66% { transform: translateY(-14%) } }
+    @keyframes transfer {
+      26% { transform: translateY(-14%) }
+      50% { transform: translate(-13%, -43%) }
+      74% { transform: translateY(-14%) }
+    }
+    @keyframes request {
+      8% { transform: translate(0, 0) }
+      29% { transform: translate(16%, 23%) }
+      48%, 68% { transform: translate(-4%, 51%) }
+      82% { transform: translate(16%, 23%) }
+    }
+    @keyframes follow {
+      20%, 32% { transform: translate(5%, 0) }
+      46%, 68% { transform: translate(1%, 3%) }
+    }
+    @keyframes wink { 46%, 70% { transform: scaleY(1) } 56%, 61% { transform: scaleY(.24) } }
+    @keyframes orbit {
+      0% { transform: rotate(0) }
+      22% { transform: rotate(52deg) }
+      50% { transform: rotate(180deg) }
+      78% { transform: rotate(308deg) }
+      100% { transform: rotate(360deg) }
+    }
+    @keyframes hide { 12%, 86% { opacity: 1 } 24%, 74% { opacity: 0 } }
+    @keyframes show { 12%, 86% { opacity: 0 } 24%, 74% { opacity: 1 } }
+    @keyframes land {
+      22% { transform: translate(-6%, -13%) rotate(-8deg) }
+      45% { transform: translateY(9%) }
+      68% { transform: translate(4%, -7%) rotate(7deg) }
+    }
+    @keyframes compress { 30%, 67% { transform: translateY(0) } 46% { transform: translateY(5%) } }
+    @keyframes ping { 36%, 82% { transform: translateX(0) } 58%, 64% { transform: translateX(-48%) } }
   }
   @media (prefers-reduced-motion: reduce) {
     #play { display: none }
@@ -154,18 +229,67 @@
 </header>
 <main class="wrap">
   <div class="intro row">
-    <h1>Pilihan logo<span>.</span></h1>
+    <h1>Logo fidzpolio<span>.</span></h1>
     <p>Arahkan kursor untuk melihat gerakannya. Pilih logo untuk mencobanya di samping nama fidzpolio.</p>
   </div>
-  <div class="grid" role="group" aria-label="Enam pilihan logo">
+  <div class="grid new" role="group" aria-label="Eksplorasi baru">
     <button class="choice" aria-pressed="true">
-      <span class="caption row"><span class="index">01</span>Fold</span>
-      <svg class="mark fold" viewBox="0 0 100 100" aria-hidden="true">
-        <path class="top" data-move d="M25 9H97L82 31H10Z"/>
-        <path class="middle" data-move d="M10 40H78L63 62H10Z"/>
-        <path class="tail spot" data-move d="M10 70H39L24 92H10Z"/>
+      <span class="caption row"><span class="index">10</span>Fidz</span>
+      <svg class="mark fidz" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M11 94V17H20V8H78V17H87V48H78V56H36V62H64V79H36V94Z"/>
+        <path class="cut" d="M29 27H81V47H29Z"/>
+        <circle class="cut" cx="25" cy="18" r="3.5"/>
+        <circle class="cut" cx="36" cy="18" r="3.5"/>
+        <g class="eyes" data-move>
+          <path d="M42 30H50V43H42Z"/>
+          <path class="lid" data-move d="M62 30H70V43H62Z"/>
+        </g>
+        <rect class="spot packet" data-move x="75" y="11" width="16" height="16" rx="2" stroke="var(--paper)" stroke-width="6" paint-order="stroke"/>
       </svg>
+      <span class="note">Piksel dari jendela browser turun ke lampu server. Maskot berbentuk F pun berkedip.</span>
     </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">11</span>Orbit Shell</span>
+      <svg class="mark node" viewBox="0 0 100 100" aria-hidden="true">
+        <circle cx="50" cy="50" r="34"/>
+        <g data-move class="terminal" stroke="var(--paper)" stroke-width="6" fill="none">
+          <path d="M34 39L46 50L34 61M52 60H68"/>
+        </g>
+        <path data-move class="face cut" opacity="0" d="M33 39H43V56H33Z M57 39H67V56H57Z M44 60H56V65H44Z"/>
+        <g data-move class="ring">
+          <g transform="rotate(-36 50 50)">
+            <path d="M19 34C-24 53 12 79 50 79S118 54 87 37" stroke="var(--paper)" stroke-width="13" fill="none"/>
+            <path d="M19 34C-24 53 12 79 50 79S118 54 87 37" fill="none" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+            <path class="spot" transform="rotate(36 89 39)" d="M79 29H99V49H79Z" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+          </g>
+        </g>
+      </svg>
+      <span class="note">Paket data web mengorbit server. Simbol terminal berubah menjadi wajah piksel.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">12</span>Ping</span>
+      <svg class="mark ping" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="pointer" data-move>
+          <path d="M24 4L90 45L59 48L45 67Z"/>
+          <path class="cut" d="M39 28H46V39H39Z M53 31H60V42H53Z"/>
+        </g>
+        <g class="rack" data-move>
+          <path d="M13 70H87V81H13Z"/>
+          <path class="status spot" data-move d="M70 69H87V82H70Z" stroke="var(--paper)" stroke-width="6" paint-order="stroke"/>
+        </g>
+        <path d="M13 87H87V97H13Z"/>
+      </svg>
+      <span class="note">Kursor web jadi karakter platformer. Setiap kali ia mendarat di rak server, lampu merah bergerak.</span>
+    </button>
+  </div>
+  <div class="tools row">
+    <span id="selected" class="label" aria-live="polite"></span>
+    <button id="play">Putar semua
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <h2 class="label">Pembanding dari seri pertama</h2>
+  <div class="grid pair" role="group" aria-label="Dua pilihan awal">
     <button class="choice" aria-pressed="false">
       <span class="caption row"><span class="index">02</span>Orbit</span>
       <svg class="mark orbit" viewBox="0 0 100 100" aria-hidden="true">
@@ -180,13 +304,6 @@
       </svg>
     </button>
     <button class="choice" aria-pressed="false">
-      <span class="caption row"><span class="index">03</span>Folio</span>
-      <svg class="mark folio" viewBox="0 0 100 100" aria-hidden="true">
-        <path class="script" data-move d="M85 7C59 0 43 14 38 38H21L19 46H36L29 78Q27 89 21 89C15 89 24 75 14 75A9 9 0 0 0 5 84C5 92 13 96 23 96C42 96 49 84 53 67L58 46H78L80 38H60L64 19C66 12 70 9 78 13Z"/>
-        <circle class="spot dot" data-move cx="83" cy="18" r="11"/>
-      </svg>
-    </button>
-    <button class="choice" aria-pressed="false">
       <span class="caption row"><span class="index">04</span>Byte</span>
       <svg class="mark byte" viewBox="0 0 100 100" aria-hidden="true">
         <g class="body" data-move>
@@ -194,6 +311,62 @@
           <path class="eyes cut" data-move d="M25 49H37V67H25Z M63 49H75V67H63Z"/>
         </g>
         <path class="spark spot" data-move d="M40 4H60V23H40Z"/>
+      </svg>
+    </button>
+  </div>
+  <details>
+    <summary class="label">Eksplorasi huruf F, fi, dan fp</summary>
+    <div class="grid new" role="group" aria-label="Eksplorasi huruf">
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">07</span>Fi Orbit</span>
+      <svg class="mark fi" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M18 90V55H6V37H18C18 16 30 6 51 6H60V24H53Q40 24 40 37H54V55H40V90Z"/>
+        <path class="stem" data-move d="M61 37H84V90H61Z"/>
+        <g class="satellite" data-move>
+          <circle class="spot" cx="73" cy="17" r="12" stroke="var(--paper)" stroke-width="6" paint-order="stroke"/>
+        </g>
+      </svg>
+      <span class="note">Titik i di awal fidzpolio mengorbit kedua huruf sebelum kembali.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">08</span>Fidz Pilot</span>
+      <svg class="mark pilot" viewBox="0 0 100 100" aria-hidden="true">
+        <g class="helmet" data-move>
+          <path d="M12 94V22H22V12H74V22H84V46H74V54H38V62H62V78H38V94Z"/>
+          <path class="cut" d="M30 24H78V42H30Z"/>
+          <path class="visor" data-move d="M40 27H48V39H40Z M58 27H66V39H58Z"/>
+        </g>
+        <path class="pixel spot" data-move d="M70 62H86V78H70Z"/>
+      </svg>
+      <span class="note">Huruf F memakai helm ala Silicon Bay. Matanya melirik saat piksel merah ikut melompat.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">09</span>FP Link</span>
+      <svg class="mark fp" viewBox="0 0 100 100" aria-hidden="true">
+        <path d="M13 85V51H4V34H13Q13 6 43 6H56V23H45Q33 23 33 34H40V51H33V85Z"/>
+        <path class="p" data-move fill-rule="evenodd" d="M45 34H70A24 24 0 1 1 70 82H64V96H45Z M58 58A12 12 0 1 0 82 58A12 12 0 1 0 58 58Z"/>
+        <circle class="core spot" data-move cx="70" cy="58" r="8" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+      </svg>
+      <span class="note">Monogram fp. Titik di dalam p berpindah ke ujung f, lalu kembali ke tempatnya.</span>
+    </button>
+    </div>
+  </details>
+  <details>
+    <summary class="label">Empat opsi lainnya dari seri pertama</summary>
+    <div class="grid pair" role="group" aria-label="Arsip">
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">01</span>Fold</span>
+      <svg class="mark fold" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="top" data-move d="M25 9H97L82 31H10Z"/>
+        <path class="middle" data-move d="M10 40H78L63 62H10Z"/>
+        <path class="tail spot" data-move d="M10 70H39L24 92H10Z"/>
+      </svg>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">03</span>Folio</span>
+      <svg class="mark folio" viewBox="0 0 100 100" aria-hidden="true">
+        <path class="script" data-move d="M85 7C59 0 43 14 38 38H21L19 46H36L29 78Q27 89 21 89C15 89 24 75 14 75A9 9 0 0 0 5 84C5 92 13 96 23 96C42 96 49 84 53 67L58 46H78L80 38H60L64 19C66 12 70 9 78 13Z"/>
+        <circle class="spot dot" data-move cx="83" cy="18" r="11"/>
       </svg>
     </button>
     <button class="choice" aria-pressed="false">
@@ -220,13 +393,8 @@
         <path class="top spot" data-move d="M4 29L50 7L96 29L50 51Z"/>
       </svg>
     </button>
-  </div>
-  <div class="tools row">
-    <span id="selected" class="label" aria-live="polite"></span>
-    <button id="play">Putar semua
-      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
-    </button>
-  </div>
+    </div>
+  </details>
 </main>
 <script>
   const choices = document.querySelectorAll('.choice');
@@ -275,7 +443,7 @@
     });
   }
   document.querySelector('#play').addEventListener('click', () => {
-    choices.forEach(play);
+    choices.forEach(choice => { if (!choice.closest('details:not([open])')) play(choice); });
     play(brand);
   });
   modes.forEach(mode => mode.addEventListener('click', () => {
