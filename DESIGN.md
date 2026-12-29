@@ -100,8 +100,8 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and a screenshot or video poster. Label mockups as placeholders. |
-| Experience | Pair the heading with three records covering client work, open-source contributions, and personal infrastructure. Link to public evidence where available. |
-| Playground | Pair experiments with the [CRT preview](src/components/CRT.tsx). Load the GIF on request and keep the stop control available during playback. |
+| Experience | Pair a CV download with three numbered records covering client work, open-source contributions, and personal infrastructure. Give each row one full-width link with an explicit destination. |
+| Playground | Use four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Show the profile banner first and label the other three illustrations as concept art. Keep private work and team credits visible in the selected description. |
 | About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
 | [Contact](src/components/Footer.tsx) | Show the email address, copy action, GitHub, LinkedIn, CV, and return link. If copying fails, keep the address available for manual selection. |
 
@@ -117,6 +117,12 @@ The first three entries in [portfolio data](src/data/portfolio.ts) determine the
 
 - **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
 - **At 760px and below, or with JavaScript disabled**, show all three previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
+
+### Playground channels
+
+Keep the four controls in a two-by-two grid. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
+
+Load the profile GIF only on request. Pressing the screen or its playback label toggles the GIF. Stop playback when the screen leaves the viewport or the visitor switches channels. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Case studies
 
@@ -197,7 +203,8 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
-- [ ] Activate each interactive mascot, play and stop the CRT preview, download the CV, and test the email controls.
+- [ ] Follow all three Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
+- [ ] Activate each interactive mascot and test the email controls.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 
 ## Design references

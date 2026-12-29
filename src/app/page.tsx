@@ -4,7 +4,7 @@ import { HeroMascot } from '@/components/HeroMascot';
 import { ChapterMascot } from '@/components/ChapterMascot';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
-import { cv, github } from '@/data/portfolio';
+import { cv } from '@/data/portfolio';
 import type { Metadata } from 'next';
 import { LedgerField } from '@/components/LedgerField';
 import { Motion } from '@/components/Motion';
@@ -78,26 +78,31 @@ export default function HomePage() {
           <div className="wrap chapter-inner" data-reveal>
             <ChapterMascot action="stamp" />
             <div className="feature-grid">
-              <h2 id="experience-title">Experience.</h2>
-              <div>
-                <div className="record" data-entry>
+              <div className="experience-intro">
+                <h2 id="experience-title">Experience.</h2>
+                <a className="text-link" href={cv} download>Download CV ↓</a>
+              </div>
+              <div className="records">
+                <article className="record" data-entry>
                   <span className="mono">Client work</span>
                   <h3>ApproveIt &amp; Aveiblox</h3>
-                  <p>I built Laravel apps for document approvals and Roblox top-ups with payment integration.</p>
-                  <Link href="/work/approveit/">ApproveIt ↗</Link>
-                </div>
-                <div className="record" data-entry>
+                  <p>I used Laravel to build document approvals for ApproveIt and integrate payments for Roblox top-ups in Aveiblox.</p>
+                  <Link href="/work/approveit/">View ApproveIt <span aria-hidden="true">↗</span></Link>
+                </article>
+                <article className="record" data-entry>
                   <span className="mono">Open source</span>
                   <h3>Recompia</h3>
-                  <p>I contributed NixOS packaging, a development shell, setup docs and an Indonesian translation.</p>
-                  <a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz">Merged PRs ↗</a>
-                </div>
-                <div className="record" data-entry>
+                  <p>I contributed a NixOS package, a development shell, setup instructions and an Indonesian translation.</p>
+                  <a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz">
+                    Merged PRs <span aria-hidden="true">↗</span>
+                  </a>
+                </article>
+                <article className="record" data-entry>
                   <span className="mono">Infrastructure</span>
                   <h3>fidzhome</h3>
-                  <p>I run Docker services, bots and AI tools on Debian, with backups, storage monitoring and Tailscale.</p>
-                  <Link href="/work/fidzhome/">Setup ↗</Link>
-                </div>
+                  <p>I run Docker services on Debian, monitor disk health, manage backups and use Tailscale for private access.</p>
+                  <Link href="/work/fidzhome/">Server setup <span aria-hidden="true">↗</span></Link>
+                </article>
               </div>
             </div>
           </div>
@@ -107,24 +112,7 @@ export default function HomePage() {
         <section className="chapter playground" aria-labelledby="play-title">
           <div className="wrap chapter-inner" data-reveal>
             <ChapterMascot action="launch" />
-            <div className="feature-grid">
-              <div>
-                <h2 id="play-title">Built out of curiosity.</h2>
-                <a className="experiment" href={github + '/ghiffarios'} data-entry>
-                  <strong>ghiffarios ↗</strong> My NixOS workstation, defined with flakes and Home Manager.
-                </a>
-                <div className="experiment" data-entry>
-                  <strong>niri-dots</strong> A Quickshell bar and launcher for niri. Private dotfiles.
-                </div>
-                <div className="experiment" data-entry>
-                  <strong>Raku</strong> A team of five, one mascot. A university AR project using Unity and Vuforia.
-                </div>
-              </div>
-              <div>
-                <CRT />
-                <p>I use GitHub Actions to generate a daily CRT banner for my <a href={github}>GitHub profile ↗</a>.</p>
-              </div>
-            </div>
+            <CRT />
           </div>
         </section>
 
