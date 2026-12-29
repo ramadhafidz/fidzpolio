@@ -56,7 +56,7 @@ To preview the static export, run `npx serve out` and open the URL shown in the 
 
 ## Deployment
 
-**Every merge to `main` publishes to [ramadhafidz.cv](https://ramadhafidz.cv).** Work on a separate branch and submit changes through a pull request.
+**`main` is the production branch for [ramadhafidz.cv](https://ramadhafidz.cv).** Work on a separate branch and submit changes through a pull request. Cloudflare Pages skips builds when all changed files match the [documentation exclusions](AGENTS.md#deployment).
 
 Cloudflare Pages runs `npm run build` with `NODE_VERSION=22` and `NEXT_PUBLIC_SITE_URL=https://ramadhafidz.cv`, then publishes `out/`.
 
