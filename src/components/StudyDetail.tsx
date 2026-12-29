@@ -39,7 +39,7 @@ export function StudyDetail({ slug }: { slug: string }) {
   const guide = examples[slug as keyof typeof examples];
   if (!guide) return null;
   return (
-    <aside className="study-guide">
+    <aside className="study-guide" data-reveal>
       <h2>{guide.title}</h2>
       <div className="mono">{guide.caption}</div>
       <div className="guide-buttons">

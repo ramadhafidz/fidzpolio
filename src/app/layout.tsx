@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
-import { Header } from '@/components/Header';
+import { BrandLockup } from '@/components/BrandLockup';
 import { site } from '@/data/site';
 import { archivo, azeretMono, generalSans } from './fonts';
 import './portfolio.css';
@@ -31,7 +31,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-scroll-behavior="smooth" className={[archivo.variable, generalSans.variable, azeretMono.variable].join(' ')}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
-        <Header />
+        <BrandLockup />
         <main id="main" className="site-main">{children}</main>
         <Footer />
       </body>

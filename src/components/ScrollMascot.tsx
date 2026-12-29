@@ -1,76 +1,162 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { Mascot } from './BrandLockup';
 
-export function ScrollMascot() {
-  return (
-    <div className="scroll-mascot" aria-hidden="true">
-      <div className="scroll-mascot__pixel" />
-      <svg viewBox="320 1 100 100" fill="currentColor" focusable="false">
-        <Mascot />
-      </svg>
-    </div>
-  );
+// Keep the scroll timeline reversible. Only the nested artwork moves in real time.
+export function enableExperienceMascot(panel: HTMLElement) {
+  const button = panel.querySelector<HTMLButtonElement>('.mascot-play');
+  if (!button) return;
+  const select = gsap.utils.selector(button.parentElement);
+  const head = select('[data-bounce]');
+  const gaze = select('[data-gaze]')[0];
+  const badge = select('[data-sticker]');
+  const sparks = select('[data-sparks] > *');
+  gsap.set([gaze, ...head, ...badge, ...sparks], { transformOrigin: 'center' });
+
+  const idle = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' } })
+    .to(select('svg'), { yPercent: -4, duration: 1, repeat: 3, yoyo: true }, 0)
+    .to(head, { rotation: -5, duration: 1, repeat: 1, yoyo: true }, 0)
+    .to(head, { rotation: 4, duration: 1, repeat: 1, yoyo: true }, 2)
+    .to(gaze, { scaleY: 0.1, duration: 0.08, repeat: 1, yoyo: true }, 1.7);
+
+  const jump = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } })
+    .to(head, { y: 4, scaleX: 1.1, scaleY: 0.85, duration: 0.1 })
+    .to(head, { y: -9, scaleX: 0.96, scaleY: 1.06, duration: 0.2 })
+    .to(head, { y: 2, scaleX: 1.06, scaleY: 0.94, duration: 0.2, ease: 'sine.inOut' })
+    .to(head, { y: 0, scale: 1, duration: 0.16 })
+    .to(select('[data-lid]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.1, repeat: 1, yoyo: true }, 0.1)
+    .to(badge, { scale: 1.18, rotation: 14, duration: 0.16, repeat: 1, yoyo: true }, 0.18)
+    .to(sparks, { opacity: 1, duration: 0.1, stagger: 0.04 }, 0.1)
+    .to(sparks, { x: i => i === 1 ? 10 : -10, y: i => i === 2 ? 6 : -12, rotation: 90, duration: 0.42, stagger: 0.04 }, 0.1)
+    .to(sparks, { opacity: 0, duration: 0.2, stagger: 0.04 }, 0.32);
+
+  const hover = matchMedia('(hover: hover) and (pointer: fine)');
+  const lookX = gsap.quickTo(gaze, 'x', { duration: 0.26, ease: 'power3.out' });
+  const lookY = gsap.quickTo(gaze, 'y', { duration: 0.26, ease: 'power3.out' });
+  const follow = (event: PointerEvent) => {
+    if (!hover.matches || event.pointerType === 'touch') return;
+    const { left, top, width, height } = button.getBoundingClientRect();
+    const dx = (event.clientX - left) / width - 0.5;
+    const dy = (event.clientY - top) / height - 0.5;
+    const distance = Math.max(0.5, Math.hypot(dx, dy));
+    // The entrance leaves the eyes five SVG units left of center.
+    lookX(2 + 5 * dx / distance);
+    lookY(-3 + 4 * dy / distance);
+  };
+  const reset = () => { lookX(0); lookY(0); };
+  const play = () => { if (!jump.isActive()) jump.restart(); };
+  const observer = new IntersectionObserver(([entry]) => {
+    if (entry.isIntersecting) {
+      idle.play();
+      panel.addEventListener('pointermove', follow);
+    } else {
+      panel.removeEventListener('pointermove', follow);
+      idle.pause(0);
+      jump.pause(0);
+      reset();
+    }
+  });
+  observer.observe(button);
+  button.addEventListener('click', play);
+  panel.addEventListener('pointerleave', reset);
+  return () => {
+    observer.disconnect();
+    panel.removeEventListener('pointermove', follow);
+    panel.removeEventListener('pointerleave', reset);
+    button.removeEventListener('click', play);
+  };
 }
 
-export function animateMascot(sequence?: gsap.core.Timeline) {
-  const scene = document.querySelector<HTMLElement>('.scroll-mascot');
-  const work = document.querySelector<HTMLElement>('.work-chapter');
-  const label = work?.querySelector<HTMLElement>('.folio-label');
-  if (!scene || !work || !label) return;
-  const select = gsap.utils.selector(scene);
-  const face = select('svg');
-  const pixel = select('.scroll-mascot__pixel');
+// Each beat occupies the same scroll distance. Animate the face within its
+// own SVG so the travel path stays independent of rotations and expressions.
+export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Timeline, start = 0) {
+  const actor = panel.querySelector<HTMLElement>('.chapter-mascot');
+  const origin = actor?.parentElement;
+  if (!actor || !origin) return;
+  const select = gsap.utils.selector(actor);
+  const face = select('[data-mascot]');
   const eyes = select('[data-eyes]');
-  const tip = select('[data-tip]');
-  const flight = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
-  gsap.set([face, pixel], { xPercent: -50, yPercent: -50 });
+  const action = actor.dataset.action;
+  const motion = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
+  const size = () => actor.offsetWidth;
+  const launch = action === 'launch';
+  const middle = () => sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
+  const lane = () => sequence ? size() * 0.53 : -26 - size() * 0.49;
+  const lift = () => lane() - size() * (sequence ? 0.13 : 0.06);
 
-  if (!sequence) {
-    // Stay in the gap above the first rule as the vertical page scrolls.
-    flight.fromTo(face, { x: '82vw', scale: 0, rotation: 22 },
-      { x: '24vw', scale: 1, rotation: -15, duration: 0.52 })
-      .to(face, { x: '12vw', scale: 0, rotation: 0, duration: 0.18 })
-      .fromTo(face, { y: () => innerHeight + 36 },
-        { y: () => innerHeight * 0.3 + 36, ease: 'none', duration: 0.7 }, 0);
-    gsap.set(scene, { visibility: 'visible' });
-    gsap.set(pixel, { display: 'none' });
-    ScrollTrigger.create({
-      trigger: work.querySelector('.tool-ticker'), start: 'bottom bottom', end: 'bottom 30%',
-      animation: flight, scrub: true, invalidateOnRefresh: true,
-    });
-    return;
+  gsap.set(face, { transformOrigin: '46% 64%', smoothOrigin: false });
+  motion.fromTo(actor, {
+    xPercent: -50, yPercent: -50, x: () => sequence ? 0 : origin.clientWidth - size() / 2,
+    y: lane, autoAlpha: 0,
+  }, { autoAlpha: 1, duration: 0.11 }, 0)
+    .to(actor, { x: middle, duration: 0.3 }, 0)
+    .fromTo(eyes, { x: 4 }, { x: -5, duration: 0.22 }, 0.13);
+
+  switch (action) {
+    case 'chase':
+      motion.from(face, { rotation: 32, scale: 0.25, duration: 0.24 }, 0)
+        .to(actor, { y: lift, duration: 0.2, yoyo: true, repeat: 1 }, 0)
+        .fromTo(select('[data-target]'), { x: -24, rotation: -90, transformOrigin: 'center' },
+          { x: 9, rotation: 90, duration: 0.36 }, 0)
+        .to(select('[data-target]'), { scale: 0.1, opacity: 0, duration: 0.09 }, 0.36)
+        .to(face, { rotation: -20, x: -6, duration: 0.12, repeat: 1, yoyo: true }, 0.25);
+      break;
+    case 'stamp':
+      motion.from(face, { rotation: 24, scale: 0.45, duration: 0.21 }, 0)
+        .to(actor, { y: lift, duration: 0.16, ease: 'power2.out' }, 0)
+        .to(actor, { y: lane, duration: 0.13, ease: 'power2.in' }, 0.16)
+        .to(face, { scaleX: 1.16, scaleY: 0.74, y: 6, duration: 0.05 }, 0.25)
+        .to(face, { scaleX: 0.96, scaleY: 1.05, y: -3, duration: 0.09 }, 0.3)
+        .from(select('[data-badge]'), {
+          transformOrigin: 'center', scale: 1.7, rotation: -36, opacity: 0, duration: 0.1,
+        }, 0.21)
+        .to(face, { scale: 1, y: 0, duration: 0.12 }, 0.39)
+        .set(select('.mascot-play'), { display: 'block' }, 0.39);
+      break;
+    case 'launch':
+      motion.from(face, { rotation: 360, scale: 0.4, duration: 0.3 }, 0)
+        .to(face, { rotation: -12, scaleX: 1.1, scaleY: 0.93, duration: 0.11 }, 0.3)
+        .fromTo(select('[data-trail]'), { scaleX: 0.1, opacity: 0, transformOrigin: 'left center' },
+          { scaleX: 1, opacity: 1, stagger: 0.035, duration: 0.1 }, 0.22)
+        .to(select('[data-trail]'), { scaleX: 0.2, opacity: 0, duration: 0.12 }, 0.41);
+      break;
+    case 'wink':
+      motion.from(face, { rotation: -34, scale: 0.32, duration: 0.2 }, 0)
+        .to(face, { rotation: 16, duration: 0.14, yoyo: true, repeat: 1 }, 0.2)
+        .fromTo(select('[data-heart]'), { scale: 0.25, y: 12, opacity: 0, transformOrigin: 'center' },
+          { scale: 1, y: 0, opacity: 1, stagger: 0.08, duration: 0.12, ease: 'power2.out' }, 0.15)
+        .to(select('[data-heart]'), { y: -12, opacity: 0, duration: 0.14, stagger: 0.04 }, 0.38);
+      break;
+    case 'mail':
+      motion.from(face, { rotation: -20, scale: 0.42, duration: 0.22 }, 0)
+        .to(actor, { y: lift, duration: 0.22, repeat: 1, yoyo: true }, 0)
+        .from(select('[data-letter]'), { x: 34, rotation: 18, opacity: 0, duration: 0.2 }, 0.04)
+        .to(face, { x: 6, rotation: 12, duration: 0.09, repeat: 1, yoyo: true }, 0.31)
+        .to(select('[data-letter]'), { x: -96, y: -20, rotation: -14, opacity: 0, duration: 0.21, ease: 'power2.in' }, 0.4);
+      break;
   }
 
-  const colors = getComputedStyle(scene);
-  const logo = document.querySelector('.brand__mark [data-head]');
-  if (!logo) return;
-  // Measure relative to the panel so refresh works even mid-transition.
-  const landingX = () => label.getBoundingClientRect().left - work.getBoundingClientRect().left + 4;
-  const landingY = () => label.getBoundingClientRect().bottom - work.getBoundingClientRect().top - 6;
-  const centerX = () => innerWidth / 2;
-  const centerY = () => innerHeight / 2;
-  const size = () => Math.max(innerWidth, innerHeight);
+  const wink = action === 'wink' || action === 'mail';
+  motion.to(wink ? select('[data-lid]') : eyes, {
+    scaleY: 0.1, transformOrigin: 'center', duration: 0.04, repeat: 1, yoyo: true,
+  }, wink ? 0.28 : 0.21)
+    .to(select('[data-antenna]'), {
+      rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
+    }, 0.32);
 
-  flight.set(scene, { visibility: 'visible' }, 0.01)
-    .fromTo(face, {
-      x: () => logo.getBoundingClientRect().left + 10, y: 42, scale: 0.16, rotation: -20,
-    }, { x: centerX, y: centerY, scale: 0.55, rotation: 14, duration: 0.36 }, 0.01)
-    .fromTo(pixel, { x: () => innerWidth * 0.82, y: () => innerHeight * 0.34, scale: 0, rotation: 45 },
-      { x: centerX, y: centerY, scale: () => 32 / size(), rotation: 0, duration: 0.25 }, 0.12)
-    .to(eyes, { x: 5, y: 2, duration: 0.16, repeat: 1, yoyo: true }, 0.04)
-    .to(face, { scaleX: 0.66, scaleY: 0.4, rotation: 0, duration: 0.035 }, 0.35)
-    .to(pixel, { scale: 1.01, duration: 0.12, ease: 'power2.inOut' }, 0.365)
-    .to(face, { scale: 1.6, rotation: -9, duration: 0.12, ease: 'power2.out' }, 0.385)
-    .to(tip, { fill: colors.getPropertyValue('--c-lime'), attr: { rx: 0 }, duration: 0.04 }, 0.385)
-    .to(eyes, { scaleY: 0.08, transformOrigin: 'center', duration: 0.028, repeat: 1, yoyo: true }, 0.465)
-    .to(pixel, { scale: () => 36 / size(), duration: 0.14, ease: 'power2.inOut' }, 0.5)
-    .to(tip, { fill: colors.getPropertyValue('--c-accent'), attr: { rx: 9 }, duration: 0.04 }, 0.57)
-    .to(face, { scale: 0, rotation: -35, duration: 0.14 }, 0.505)
-    .to([face, pixel], { y: landingY, duration: 0.14 }, 0.53)
-    .to(pixel, { x: landingX, duration: 0.24 }, 0.64)
-    .to(pixel, { scale: () => 9 / size(), duration: 0.24 }, 0.64)
-    .to(pixel, { opacity: 0, duration: 0.06 }, 0.82)
-    .set(scene, { visibility: 'hidden' }, 0.88);
-  sequence.add(flight, 0);
+  // The stamped mascot stays above the Experience heading as the panel settles.
+  if (action !== 'stamp') {
+    motion.to(actor, { x: 0, duration: launch ? 0.21 : 0.3, ease: launch ? 'power2.inOut' : 'sine.inOut' }, 0.33)
+      .to(actor, { scale: 0.12, duration: launch ? 0.2 : 0.25 }, launch ? 0.34 : 0.44)
+      .to(actor, { y: sequence ? 0 : -20, duration: 0.17, ease: launch ? 'sine.inOut' : 'power2.in' }, launch ? 0.42 : 0.53)
+      .to(actor, { autoAlpha: 0, duration: 0.06 }, launch ? 0.53 : 0.65);
+  }
+
+  if (sequence) {
+    sequence.add(motion, start + 0.08);
+  } else {
+    ScrollTrigger.create({
+      trigger: origin, start: 'top bottom', endTrigger: panel, end: 'clamp(top top)',
+      animation: motion, scrub: 0.6, invalidateOnRefresh: true,
+    });
+  }
 }

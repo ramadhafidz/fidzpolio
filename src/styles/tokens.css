@@ -20,8 +20,9 @@
   --f-body: var(--font-general-sans), Arial, sans-serif;
   --f-mono: var(--font-azeret-mono), monospace;
 
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --gutter: clamp(1.25rem, 5vw, 5rem);
   --max-width: 1160px;
-  --nav-height: 72px;
+  --brand-height: 72px;
   --section-space: clamp(5rem, 10vw, 9rem);
 }

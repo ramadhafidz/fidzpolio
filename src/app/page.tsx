@@ -1,11 +1,11 @@
 import Link from 'next/link';
+import { ChapterMascot } from '@/components/ChapterMascot';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
 import { cv, github } from '@/data/portfolio';
 import type { Metadata } from 'next';
 import { LedgerField } from '@/components/LedgerField';
 import { Motion } from '@/components/Motion';
-import { ToolTicker } from '@/components/ToolTicker';
 import { site } from '@/data/site';
 
 export const metadata: Metadata = {
@@ -64,9 +64,7 @@ export default function HomePage() {
 
         <div id="work" className="chapter-anchor" />
         <section className="chapter work-chapter" aria-labelledby="work-title">
-          <ToolTicker />
           <div className="wrap chapter-inner" data-reveal>
-            <div className="folio-label">01 / Portfolio</div>
             <SelectedWork />
           </div>
         </section>
@@ -74,25 +72,29 @@ export default function HomePage() {
         <div id="experience" className="chapter-anchor" />
         <section className="chapter experience" aria-labelledby="experience-title">
           <div className="wrap chapter-inner" data-reveal>
-            <div className="folio-label">02 / Experience</div>
-            <h2 id="experience-title">Experience &amp; contributions.</h2>
-            <div className="record" data-entry>
-              <span className="mono">Client work</span>
-              <h3>ApproveIt &amp; Aveiblox</h3>
-              <p>I built two Laravel applications. ApproveIt handles document approvals and runs on a client’s server. Aveiblox connects a Roblox top-up service to a payment gateway.</p>
-              <Link href="/work/approveit/">ApproveIt ↗</Link>
-            </div>
-            <div className="record" data-entry>
-              <span className="mono">Open source</span>
-              <h3>Recompia</h3>
-              <p>I contributed a NixOS flake package, development shell and setup documentation. The maintainers also merged my Indonesian translation of the launcher and README.</p>
-              <a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz">Merged PRs ↗</a>
-            </div>
-            <div className="record" data-entry>
-              <span className="mono">Infrastructure</span>
-              <h3>fidzhome</h3>
-              <p>I run Docker services, bots and AI tools on my Debian server. I manage deployment, SSD health checks, disk usage, backups and private networking with Tailscale.</p>
-              <Link href="/work/fidzhome/">Setup ↗</Link>
+            <ChapterMascot action="stamp" />
+            <div className="feature-grid">
+              <h2 id="experience-title">Experience.</h2>
+              <div>
+                <div className="record" data-entry>
+                  <span className="mono">Client work</span>
+                  <h3>ApproveIt &amp; Aveiblox</h3>
+                  <p>I built Laravel apps for document approvals and Roblox top-ups with payment integration.</p>
+                  <Link href="/work/approveit/">ApproveIt ↗</Link>
+                </div>
+                <div className="record" data-entry>
+                  <span className="mono">Open source</span>
+                  <h3>Recompia</h3>
+                  <p>I contributed NixOS packaging, a development shell, setup docs and an Indonesian translation.</p>
+                  <a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz">Merged PRs ↗</a>
+                </div>
+                <div className="record" data-entry>
+                  <span className="mono">Infrastructure</span>
+                  <h3>fidzhome</h3>
+                  <p>I run Docker services, bots and AI tools on Debian, with backups, storage monitoring and Tailscale.</p>
+                  <Link href="/work/fidzhome/">Setup ↗</Link>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -100,7 +102,7 @@ export default function HomePage() {
         <div id="playground" className="chapter-anchor" />
         <section className="chapter playground" aria-labelledby="play-title">
           <div className="wrap chapter-inner" data-reveal>
-            <div className="folio-label">03 / Playground</div>
+            <ChapterMascot action="launch" />
             <div className="feature-grid">
               <div>
                 <h2 id="play-title">Built out of curiosity.</h2>
@@ -119,7 +121,7 @@ export default function HomePage() {
               </div>
               <div>
                 <CRT />
-                <p>My <a href={github}>GitHub profile ↗</a> gets a fresh CRT banner every day. GitHub Actions generates the text from GitHub API data. Play a saved edition here.</p>
+                <p>I use GitHub Actions to generate a daily CRT banner for my <a href={github}>GitHub profile ↗</a>.</p>
               </div>
             </div>
           </div>
@@ -128,7 +130,7 @@ export default function HomePage() {
         <div id="about" className="chapter-anchor" />
         <section className="chapter about-chapter" aria-labelledby="about-title">
           <div className="wrap chapter-inner" data-reveal>
-            <div className="folio-label">04 / About me</div>
+            <ChapterMascot action="wink" />
             <div className="feature-grid">
               <h2 id="about-title">Hi, I’m<br /><em>Hafidz.</em></h2>
               <div className="bio">

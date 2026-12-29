@@ -79,6 +79,8 @@ export function LedgerField() {
     const effectContext = effectCanvas?.getContext('2d');
     if (!canvas || !effectCanvas || !host || !context || !effectContext) return;
 
+    let homeX = 0;
+    let homeY = 0;
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
     const style = getComputedStyle(host);
     const ink = style.getPropertyValue('--c-fg').trim();
@@ -95,6 +97,7 @@ export function LedgerField() {
     let targetPointerX = 0;
     let targetPointerY = 0;
     let pointerInside = false;
+    let intensity = 0;
     let lastPointerActivityAt = performance.now();
     let idleMotionStartedAt = lastPointerActivityAt;
     const stamps: { x: number; y: number; at: number; maxRadius: number }[] = [];
@@ -136,7 +139,7 @@ export function LedgerField() {
         for (let x = step / 2; x < width; x += step) {
           const density = mobile ? 0.42 : 0.08 + clamp((x / width - 0.2) * 1.5, 0, 0.92);
           const size = step * (0.24 + 0.18 * density);
-          const baseAlpha = 0.09 * density;
+          const baseAlpha = 0.015 * density;
           row.push({ x, y, baseAlpha, size });
           context.globalAlpha = baseAlpha;
           context.fillStyle = ink;
@@ -194,8 +197,8 @@ export function LedgerField() {
       const clickFollow = latestStamp && time - latestStamp.at < 260;
       const idleDrift = !pointerInside || (time - lastPointerActivityAt > idleMotionDelayMs && activeStamps.length === 0);
       const idleTime = Math.max(0, time - idleMotionStartedAt);
-      const idleX = width * (0.5 + 0.36 * Math.sin(idleTime / 5600) + 0.08 * Math.sin(idleTime / 3300));
-      const idleY = height * (0.5 + 0.24 * Math.sin(idleTime / 9200) + 0.05 * Math.sin(idleTime / 4100));
+      const idleX = homeX + width * 0.08 * Math.sin(idleTime / 3300);
+      const idleY = homeY + height * 0.08 * Math.sin(idleTime / 4100);
       const focusTargetX = idleDrift ? idleX : targetPointerX;
       const focusTargetY = idleDrift ? idleY : targetPointerY;
       const responseSeconds = idleDrift ? idleResponseSeconds : clickFollow ? 0.085 : pointerResponseSeconds;
@@ -205,9 +208,10 @@ export function LedgerField() {
         pointerY += (focusTargetY - pointerY) * follow;
       }
       const fieldActive = !reduced;
-      const focusRadius = mobile ? 220 : 440;
-      // Match the reference's red center and outer field proportions.
-      const focusCoreRadius = mobile ? 160 : 350;
+      // Keep the field quiet at rest and let it bloom around a moving pointer.
+      intensity += ((idleDrift ? 0 : 1) - intensity) * follow;
+      const focusRadius = (mobile ? 130 : 205) + intensity * (mobile ? 55 : 95);
+      const focusCoreRadius = focusRadius * 0.8;
       const focusLimitSq = focusRadius * focusRadius;
       const focusCoreLimitSq = focusCoreRadius * focusCoreRadius;
       const stampBand = mobile ? 38 : 50;
@@ -321,7 +325,7 @@ export function LedgerField() {
         const pulseImpact = smoothStep((clickPulse - 0.04) / 0.82);
         if (focus < 0.025 && rippleImpact < 0.025 && pulseImpact < 0.025) continue;
 
-        const alpha = Math.min(1, 0.76 * focus + 0.72 * ripple + 0.18 * burst + 0.42 * pulseImpact);
+        const alpha = Math.min(1, (0.12 + intensity * 0.64) * focus + 0.72 * ripple + 0.18 * burst + 0.42 * pulseImpact);
         const focusDot = smoothStep((focusCore - 0.14) / 0.72);
         const rippleDot = smoothStep((rippleImpact - 0.14) / 0.72);
         const dotBlend = Math.max(focusDot, rippleDot, pulseImpact);
@@ -373,9 +377,11 @@ export function LedgerField() {
       const bounds = host.getBoundingClientRect();
       width = bounds.width;
       height = bounds.height;
+      homeX = width * 0.58;
+      homeY = height * 0.34;
       if (!pointerInside) {
-        pointerX = targetPointerX = width / 2;
-        pointerY = targetPointerY = height / 2;
+        pointerX = targetPointerX = homeX;
+        pointerY = targetPointerY = homeY;
       }
       idleMotionStartedAt = performance.now();
       scale = Math.min(window.devicePixelRatio || 1, 1.25);
@@ -404,10 +410,6 @@ export function LedgerField() {
     const movePointer = (event: PointerEvent) => {
       if (reducedMotion.matches) return;
       const point = localPoint(event);
-      if (!pointerInside) {
-        pointerX = point.x;
-        pointerY = point.y;
-      }
       targetPointerX = point.x;
       targetPointerY = point.y;
       lastPointerActivityAt = performance.now();

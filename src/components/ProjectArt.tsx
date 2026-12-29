@@ -35,7 +35,7 @@ export function ProjectArt({ slug }: { slug: string }) {
         <rect x="18" y="11" width="80" height="51" stroke={cream}/>
         <path d="M18 19H98M22 15H25M27 15H30M32 15H35" stroke={cream}/>
         <path d="M24 26L28 29L24 32M31 32H38" fill="none" stroke={lime} strokeWidth="1.6"/>
-        <path d="M8 45H39V41H44V46H49V38H53V28H57V51H61V57H65V41H70V37H75V45H113" fill="none" stroke={lime} strokeWidth="2.4"/>
+        <path className="art-pulse" pathLength="1" d="M8 45H39V41H44V46H49V38H53V28H57V51H61V57H65V41H70V37H75V45H113" fill="none" stroke={lime} strokeWidth="2.4"/>
         <rect className="art-float" x="81" y="51" width="10" height="3" fill={cream}/>
       </>}
       {slug === 'luma-dots' && <>
@@ -47,15 +47,15 @@ export function ProjectArt({ slug }: { slug: string }) {
           <path d="M39 18H46V24H39Z" fill={violet}/>
           <path d="M50 19H65M50 23H58M73 19H75M77 19H79" stroke={lime} strokeWidth="1.6"/>
         </g>
-        <path d="M57 32V45L61 42L64 48L67 46L64 40L69 39Z" fill={cream} stroke={black}/>
+        <path className="art-pointer" d="M57 32V45L61 42L64 48L67 46L64 40L69 39Z" fill={cream} stroke={black}/>
       </>}
-      {slug === 'fidzhome' && [0,1,2].map(i => <g key={i} transform={`translate(28 ${11+19*i})`}>
+      {slug === 'fidzhome' && [0,1,2].map(i => <g className="art-server" key={i} transform={`translate(28 ${11+19*i})`}>
         <rect width="64" height="16" fill={cream} stroke={black}/>
         <path d="M5 5H30V11H5Z"/>
         <path d="M50 7H54M56 7H60" stroke={i === 1 ? violet : lime} strokeWidth="4"/>
       </g>)}
       {slug === 'cellavault' && <>
-        <path d="M45 39V18H50V12H70V18H75V39" stroke={cream} strokeWidth="6" fill="none"/>
+        <path className="art-lock" d="M45 39V18H50V12H70V18H75V39" stroke={cream} strokeWidth="6" fill="none"/>
         <path d="M36 28H84V64H36Z" fill={lime} stroke={black} strokeWidth="2"/>
         <path d="M55 37H65V46H62V54H58V46H55Z"/>
       </>}

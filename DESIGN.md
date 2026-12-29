@@ -37,13 +37,13 @@ Palet tetap memakai krem dan tinta near-black tanpa pengaturan tema. Playground 
 | Peran | Token | Nilai | Pemakaian |
 | --- | --- | --- | --- |
 | Warm cream | `--c-bg` | `#F4EFE6` | Latar halaman, teks tombol gelap |
-| Near-black | `--c-fg` | `#101014` | Tinta utama, tombol, pita teknologi |
-| Lime green | `--c-lime` | `#A3E635` | Interaksi tombol hero, pemisah pita teknologi |
+| Near-black | `--c-fg` | `#101014` | Tinta utama, tombol |
+| Lime green | `--c-lime` | `#A3E635` | Interaksi tombol hero |
 | Lime gelap | `--lime-deep` | `#65A30D` | Aksen dekoratif pada krem. Hindari sebagai teks kecil. |
 | Violet | `--c-accent` | `#7C3AED` | Aksen pada krem, termasuk logo, Ledger, judul hero, tautan dan fokus |
 | Soft violet | `--c-accent-on-dark` | `#8B5CF6` | Aksen grafis pada bidang gelap |
 
-Gunakan **violet pada krem** dan **soft violet pada near-black**. Untuk teks kecil di bidang gelap, gunakan krem atau lime. Kontras soft violet terhadap near-black sebesar 4,48∶1, sedikit di bawah target 4,5∶1 untuk teks biasa. Pasangkan tombol lime dengan teks near-black. Pita teknologi memakai nama stack dalam huruf mono dan tanda bintang lime.
+Gunakan **violet pada krem** dan **soft violet pada near-black**. Untuk teks kecil di bidang gelap, gunakan krem atau lime. Kontras soft violet terhadap near-black sebesar 4,48∶1, sedikit di bawah target 4,5∶1 untuk teks biasa. Pasangkan tombol lime dengan teks near-black.
 
 Turunkan warna netral dengan mencampur tinta ke dalam krem di ruang sRGB. Gunakan 4% tinta untuk bidang Experience (`--c-paper`), 16% untuk garis halus (`--c-line`), 45% untuk penghubung (`--c-line-strong`) dan 70% untuk teks sekunder (`--c-muted`). Teks seleksi memakai krem (`--c-accent-ink`) di atas violet.
 
@@ -54,7 +54,7 @@ Gunakan [font lokal](src/app/fonts.ts). Ukuran mengikuti lebar layar melalui `cl
 | Elemen | Huruf dan bobot | Ukuran | Tinggi baris / jarak huruf |
 | --- | --- | --- | --- |
 | Hero | Archivo 900 | `clamp(3.4rem, 8.6vw, 8.125rem)` | 0.78 / −0.065em |
-| Hero sampai 760 px | Archivo 900 | `clamp(2.45rem, 10.8vw, 4rem)` | 0.88 / −0.065em |
+| Hero sampai 760 px | Archivo 900 | `clamp(2.75rem, 16vw, 6rem)` | 0.88 / −0.065em |
 | Judul bagian | Archivo 900 | `min(7vw, 10vh, 6.5rem)` pada panel horizontal | 0.87 / −0.055em |
 | Pilihan proyek | Archivo 850 | `clamp(1.85rem, 3.3vw, 3.25rem)` | 1 / −0.045em |
 | Isi | General Sans 400 | `1rem` | 1.55 / normal |
@@ -67,20 +67,24 @@ Batasi judul bagian hingga 16ch dan paragraf pendamping hingga 25rem pada deskto
 
 - Gunakan `.wrap` dengan lebar maksimum **1160 px** dan margin otomatis. Jarak minimum dari tepi layar mengikuti `--gutter` sebesar `clamp(1.25rem, 5vw, 5rem)`.
 - Gunakan `.chapter-inner` dengan jarak vertikal `--section-space` sebesar `clamp(5rem, 10vw, 9rem)`. Di dalam bagian, gunakan jarak 8 px untuk elemen berpasangan, 16 px antarkolom dan 24 px untuk bantalan vertikal baris indeks.
-- Buka bagian dengan garis tinta 3 px, lalu beri jarak 16 px sebelum label. Pisahkan baris dengan garis 1 px. Tutup halaman dengan garis ganda 3 px. Utamakan bidang datar dan sudut siku.
+- Buka setiap bagian beranda langsung dengan judul, tanpa garis pembuka, kotak warna, atau label bernomor. Pisahkan baris dengan garis 1 px. Tutup halaman dengan garis ganda 3 px. Utamakan bidang datar dan sudut siku.
 - Gunakan `.feature-grid` untuk dua kolom setara. Garis grid vertikal yang terlihat hanya muncul pada hero desktop.
 
 | Lebar layar | Penyesuaian |
 | --- | --- |
-| Di atas 760 px | Hero dua kolom dengan judul di kiri bawah serta ringkasan dan aksi di kanan bawah. Header setinggi 72 px. |
-| Sampai 760 px | Susun judul dan ringkasan secara vertikal. Sembunyikan garis grid hero. Gunakan menu ringkas dan tampilkan tiga proyek berurutan dengan tautan ke masing-masing studi kasus. |
-| Sampai 480 px | Header setinggi 66 px. Susun tautan footer dalam beberapa baris. |
+| Di atas 760 px | Hero dua kolom dengan judul di kiri bawah serta ringkasan dan aksi di kanan bawah. Logo menempati area setinggi 72 px. |
+| Sampai 760 px | Susun judul dan ringkasan secara vertikal. Sembunyikan garis grid hero. Tampilkan tiga proyek berurutan dengan tautan ke masing-masing studi kasus. |
+| Sampai 480 px | Logo menempati area setinggi 66 px. Susun tautan footer dalam beberapa baris. |
+
+### Ruang kosong dan ritme
+
+[Champions for Good Club](https://www.champions4good.club/) menjadi acuan untuk ruang kosong dan gerak tipografi. Pertahankan palet Arcade, font lokal, dan ilustrasi fidzpolio. Pada panel horizontal yang memiliki maskot, sejajarkan kedua kolom di bawah. Sisakan ruang di atas konten untuk gerakan maskot. Experience memasangkan judul besar di kiri dengan tiga kontribusi di kanan. Pada susunan vertikal, beri jarak antarkarya sebesar `--section-space`. Beri pembuka studi kasus ruang sedikitnya 80svh sebelum panduan dan catatan teknis.
 
 ## Pola komponen
 
-**Navigasi.** Pertahankan header di atas saat halaman bergulir. Tautan berurutan menuju `#work`, `#experience`, `#playground`, `#about` dan `#contact`. Tandai panel aktif. Sediakan akses langsung ke CV dari hero, About dan footer.
+**Logo dan navigasi.** Tampilkan hanya logo di kiri atas, tanpa bilah latar atau menu. Logo tetap di pojok kiri atas saat halaman bergulir dan menaut ke awal beranda. Gunakan mode campuran `difference` agar huruf tampak gelap di atas krem dan terang di atas tinta. Titik antena berubah dari violet ke lime saat latar berganti dari terang ke gelap. Pertahankan tautan langsung ke tiap bagian lewat URL. Sediakan akses langsung ke CV dari hero, About dan footer.
 
-**Selected Work.** Pasangkan indeks interaktif di kiri dengan pratinjau di kanan. Urutkan ApproveIt, nixos-pulse, lalu luma-dots. Beri label “Concept art” pada ilustrasi orisinal. Gunakan [data proyek](src/data/portfolio.ts) untuk menjaga konsistensi kartu dan halaman detail.
+**Selected Work.** Pasangkan indeks interaktif di kiri dengan pratinjau di kanan. Sejajarkan bagian atas kedua kolom tepat di bawah ruang logo. Tampilkan teknologi pada pratinjau masing-masing proyek. Urutkan ApproveIt, nixos-pulse, lalu luma-dots. Beri label “Concept art” pada ilustrasi orisinal. Gunakan [data proyek](src/data/portfolio.ts) untuk menjaga konsistensi kartu dan halaman detail.
 
 **Studi kasus.** Semua halaman `/work/[slug]/` bergulir vertikal. Tampilkan konteks, teknologi, status akses, ilustrasi, keputusan teknis dan hasil yang bisa dibuktikan. Panduan interaktif hanya menjelaskan alur. Lindungi dokumen klien, host dan jaringan privat.
 
@@ -93,25 +97,28 @@ Batasi judul bagian hingga 16ch dan paragraf pendamping hingga 25rem pada deskto
 | Elemen | Perilaku |
 | --- | --- |
 | Logo | Saat hover, fokus keyboard, atau sentuhan, karakter melirik ke kiri dan memulai gelombang perubahan huruf ke bentuk piksel. Kepala, mata, antena, dan titik violet ikut berubah. Karakter mengedipkan satu mata sebelum gelombang berbalik. Saat gerak dikurangi, pertahankan wajah vektor. |
-| Hero ke Selected Work | Maskot logo mengejar piksel violet dari Ledger. Piksel membesar di belakang wajah yang berkedip, lalu menyusut ke penanda Portfolio. Pada layar kecil cukup satu lompatan di atas garis pembuka. |
+| Bidang hero | Sisakan ruang di atas judul untuk sel Ledger. Gerakan penunjuk memperkuat warnanya dan klik memicu gelombang. Maskot transisi pertama muncul saat masuk ke Experience. |
+| Maskot Experience | Setelah mendarat, maskot mengambang pelan, berkedip, dan mengikuti kursor dengan matanya. Klik, ketuk, Enter, atau spasi membuatnya melompat dan mengedipkan satu mata. Centangnya memantul diiringi percikan piksel. Hentikan animasi saat maskot keluar layar. Saat gerak dikurangi, tampilkan ilustrasi statis. |
+| Indeks proyek | Pertahankan tinggi pratinjau saat pilihan berubah. Geser ilustrasi beserta ringkasan 10 px sesuai arah pilihan sambil memudarkan pratinjau sebelumnya. Di ponsel, munculkan tiap proyek saat mendekati layar. |
+| Hero ke Selected Work | Geser panel langsung ke judul dan pratinjau proyek. Animasi mengejar piksel violet disimpan di [MascotFlight](src/components/MascotFlight.tsx) untuk digunakan kembali. Versi vertikal tersedia sebagai aksi `chase` di [ChapterMascot](src/components/ChapterMascot.tsx). |
 | Aksi utama `.button` | Satu aksi utama per kelompok. Tinggi minimum 48 px, latar tinta dan ikon 16 px. Saat hover, naikkan tombol 2 px dalam 180 ms. Di hero, ubah latar tombol menjadi lime dengan teks dan panah near-black saat hover, fokus keyboard, atau ditekan. Di luar hero, ubah latar menjadi violet saat hover. |
 | Tautan `.text-link` | Tinggi minimum 44 px dan garis bawah violet 1 px. Saat hover, teks berubah violet dalam 180 ms. |
 | Fokus keyboard | Tampilkan garis luar 2 px seketika dengan jarak 4 px. |
 | Pembuka hero | Kata muncul dari bawah selama 1 detik dengan jeda antarkata 79 ms. Ringkasan dan tombol menyusul, masing-masing selama 700 ms. |
 | Bagian baru | Pakai `data-reveal` sekali pada kelompok isi. Pada susunan vertikal, naik 24 px sambil muncul selama 700 ms dengan `power3.out`. |
-| Progres dan pita teknologi | Garis atas 2 px mengikuti posisi baca. Pita bergerak mengikuti arah gulir dan kembali ke kecepatan dasar 20 px/detik. |
+| Progres | Garis atas 2 px mengikuti posisi baca. |
 
-Pada layar minimal 960 × 680 px, gulir vertikal menggeser Hero, Selected Work, Experience, Playground dan About ke kiri. Setiap bagian menempati satu layar. Beri jeda di posisi baca, munculkan judul dari bawah, lalu susulkan baris dan langkah secara berurutan. Pita teknologi mengikuti bagian bawah Selected Work. Contact mengikuti gulir vertikal. Pada layar lebih kecil dan saat pengurangan gerak aktif, susun semua bagian secara vertikal.
+Pada layar minimal 960 × 680 px, gulir vertikal menggeser Hero, Selected Work, Experience, Playground dan About ke kiri. Setiap bagian menempati satu layar. Gunakan jarak gulir dua kali tinggi layar per transisi horizontal (`--chapter-step`) dengan `scrub: 0.72` agar gerak terasa lebih lambat. Beri jeda di posisi baca, munculkan judul dari bawah huruf demi huruf, lalu susulkan baris dan ilustrasi. Di Experience, maskot memantul, mendapat tanda centang hijau, lalu tetap terlihat bersama centangnya di atas judul. Maskot berputar dengan jejak warna di Playground, mengedip dengan dua hati piksel di About, lalu mengirim amplop di Contact. Sesuaikan tinggi lompatan dengan ruang di atas judul. Pada bagian vertikal yang memiliki maskot, sisakan ruang sebesar lebar maskot ditambah 1,5rem di atas judul. Khusus Experience, gunakan tinggi area logo sebagai jarak tambahan agar maskot yang menetap punya ruang di bawah logo. Mulai animasi saat judul memasuki layar dan akhiri saat bagian mencapai tepi atas layar atau batas gulir halaman. Ikat gerakan ke posisi gulir agar pengunjung dapat membaliknya kapan saja. Contact mengikuti gulir vertikal. Pada layar lebih kecil dan saat pengurangan gerak aktif, susun semua bagian secara vertikal.
 
 Gunakan [Motion](src/components/Motion.tsx) dan gulir bawaan browser. Hindari penguncian layar, parallax, dan pengambilalihan gulir. Batasi efek yang mengikuti posisi penunjuk pada hero. Pastikan tombol tetap bisa digunakan tanpa hover.
 
-Saat `prefers-reduced-motion: reduce` aktif, tampilkan isi langsung, hentikan gerakan dekoratif, sembunyikan progres, dan izinkan pita digeser manual.
+Saat `prefers-reduced-motion: reduce` aktif, tampilkan isi langsung, hentikan gerakan dekoratif, dan sembunyikan progres.
 
 ## Pemeriksaan sebelum menggabungkan perubahan
 
 - [ ] Periksa logo saat diam, di tengah transisi, dan dalam bentuk piksel. Pastikan wajah tetap dikenali dan lebar logo tetap sama.
 - [ ] Bandingkan posisi logo, tepi judul, garis, dan jarak antarbagian pada lebar 320, 390, 768, 1024, dan 1440 px.
-- [ ] Pastikan navigasi tetap di dalam `.wrap`.
+- [ ] Sejajarkan tepi kiri logo dengan `.wrap`.
 - [ ] Coba judul panjang dan pembesaran teks. Pastikan kata, ikon, serta garis fokus tidak terpotong.
-- [ ] Uji tautan “Skip to content”, urutan Tab dan tombol sentuh. Pastikan header tidak menutupi elemen yang sedang difokuskan.
+- [ ] Uji tautan “Skip to content”, urutan Tab dan tombol sentuh. Pastikan garis fokus terlihat utuh.
 - [ ] Periksa kontras teks di atas bidang piksel saat diam dan bergerak. Ulangi pemeriksaan dengan pengurangan gerak aktif.

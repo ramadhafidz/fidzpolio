@@ -2,7 +2,6 @@ export const github = 'https://github.com/ramadhafidz';
 export const linkedin = 'https://www.linkedin.com/in/ramadhafidz';
 export const email = 'hrghiffari@gmail.com';
 export const cv = '/Hafidz-Ramadhan-CV.pdf';
-export const stack = ['PHP', 'Laravel', 'TypeScript', 'Next.js', 'Node.js', 'Express', 'Python', 'Go', 'Nix', 'NixOS', 'Docker', 'Linux'];
 
 export const studies = [
   {

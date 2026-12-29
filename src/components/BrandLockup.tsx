@@ -55,17 +55,21 @@ const mascot = {
   byte: 'M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z',
 };
 
-export function Mascot() {
+const pixelStem = 'M380 32V16H388V8H400V16H392V24H388V32Z';
+
+export function Mascot({ pixel = false }: { pixel?: boolean }) {
   return (
     <g data-mascot="">
       <g data-antenna="">
-        <path data-stem="" d="M380 29L394 10L398 14L386 32Z" />
-        <rect data-tip="" x="387" y="3" width="18" height="18" rx="9" fill="var(--c-accent)" />
+        <path data-stem="" d={pixel ? pixelStem : 'M380 29L394 10L398 14L386 32Z'} />
+        <rect data-tip="" x="387" y="3" width="18" height="18" rx={pixel ? 0 : 9} fill="var(--c-accent)" />
       </g>
-      <path data-head="" d={mascot.rounded} />
+      <path data-head="" d={pixel ? mascot.byte : mascot.rounded} />
       <g data-eyes="" fill="var(--c-bg)">
-        <rect x="355" y="41" width="10" height="20" rx="5" />
-        <rect data-lid="" x="375" y="41" width="10" height="20" rx="5" />
+        <g data-gaze="">
+          <rect x="355" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
+          <rect data-lid="" x="375" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
+        </g>
       </g>
     </g>
   );
@@ -84,7 +88,7 @@ function createShift(svg: SVGSVGElement) {
   });
   const pixelate = { duration: 0.42, ease: 'power2.inOut' };
   wave.to(select('[data-head]'), { ...pixelate, morphSVG: mascot.byte }, 0);
-  wave.to(select('[data-stem]'), { ...pixelate, morphSVG: 'M380 32V16H388V8H400V16H392V24H388V32Z' }, 0);
+  wave.to(select('[data-stem]'), { ...pixelate, morphSVG: pixelStem }, 0);
   wave.to(select('[data-tip]'), { ...pixelate, attr: { rx: 0 } }, 0);
   wave.to(select('[data-eyes] rect'), { ...pixelate, attr: { rx: 0, width: 12, height: 16, y: 43 } }, 0);
   wave.to(select('[data-mascot]'), { y: -6, duration: 0.2, ease: 'sine.inOut', repeat: 1, yoyo: true }, 0);
@@ -156,7 +160,7 @@ export function BrandLockup() {
   }, []);
 
   return (
-    <Link className="brand" href="/" aria-label="fidzpolio, home" ref={linkRef}>
+    <Link className="brand" href="/#main" aria-label="fidzpolio, home" ref={linkRef}>
       <svg ref={markRef} className="brand__mark" viewBox="0 0 420 102" fill="currentColor" fillRule="evenodd" aria-hidden="true" focusable="false">
         {letters.map(({ name, rounded }) => <path key={name} data-glyph={name} d={rounded} />)}
         <Mascot />

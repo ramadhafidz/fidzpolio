@@ -1,5 +1,6 @@
 'use client';
 
+import { ChapterMascot } from './ChapterMascot';
 import { useState } from 'react';
 import { email, github, linkedin, cv } from '@/data/portfolio';
 
@@ -17,7 +18,7 @@ export function Footer() {
   return (
     <footer id="contact" className="site-footer">
       <div className="wrap">
-        <div className="folio-label">05 / Contact</div>
+        <ChapterMascot action="mail" />
         <h2>Let’s build something <em>that works.</em></h2>
         <div className="email-row">
           <a href={'mailto:' + email}>{email} ↗</a>

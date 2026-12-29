@@ -5,14 +5,29 @@ import { gsap } from 'gsap';
 import { CustomEase } from 'gsap/CustomEase';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { animateMascot, ScrollMascot } from './ScrollMascot';
+import { animateChapterMascot, enableExperienceMascot } from './ScrollMascot';
+
+function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
+  const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span' });
+  gsap.set(chars, { yPercent: 75, rotation: 8, opacity: 0, transformOrigin: 'left bottom' });
+  timeline.to(chars, {
+    yPercent: 0, rotation: 0, opacity: 1,
+    stagger: { amount: 0.18 / speed }, duration: 0.32 / speed, ease: 'power3.out',
+  }, at);
+}
 
 function revealSection(element: HTMLElement) {
+  if (element.matches('h2')) {
+    revealTitle(element, gsap.timeline({
+      scrollTrigger: { trigger: element, start: 'top 90%', once: true },
+    }));
+    return;
+  }
   gsap.fromTo(element,
-    { autoAlpha: 0, y: 24, clipPath: 'inset(0 0 100% 0)' },
+    { opacity: 0, y: 24 },
     {
-      autoAlpha: 1, y: 0, clipPath: 'inset(0 0 0% 0)', duration: 0.7, ease: 'power3.out',
-      clearProps: 'clipPath,transform,opacity,visibility',
+      opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
+      clearProps: 'transform,opacity',
       scrollTrigger: { trigger: element, start: 'top 90%', once: true },
     },
   );
@@ -22,10 +37,11 @@ function animateChapters(container: HTMLElement) {
   const panels = Array.from(container.querySelectorAll<HTMLElement>('.chapter'));
   container.classList.add('is-horizontal');
 
-  // One viewport of native scrolling per transition, with a pause for reading.
+  // Use the same native scroll distance for the timeline, focus and fragment links.
+  const step = () => (container.offsetHeight - innerHeight) / (panels.length - 1);
   const sequence = gsap.timeline({
     scrollTrigger: {
-      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.46,
+      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.72,
       invalidateOnRefresh: true,
     },
   });
@@ -35,19 +51,27 @@ function animateChapters(container: HTMLElement) {
     const start = index - 1 + (index === 1 ? 0 : 0.1);
     const end = index === panels.length - 1 ? index : index - 0.1;
     sequence.to(panels, {
-      xPercent: (i) => (i - index) * 100, duration: end - start, ease: 'power1.inOut',
+      xPercent: (i) => (i - index) * 100, duration: end - start, ease: 'sine.inOut',
     }, start);
+    // Let the title lead, with the artwork settling as the panel stops.
     const heading = panel.querySelector('h2');
+    const playground = panel.classList.contains('playground');
     if (heading) {
-      const { words } = SplitText.create(heading, { type: 'words' });
-      sequence.from(words, {
-        clipPath: 'inset(0 0 100% 0)', yPercent: 65, rotation: 4,
-        transformOrigin: 'left bottom', stagger: 0.038, duration: 0.32, ease: 'power3.out',
-      }, start + 0.18);
+      // Give the barrel roll room before the two-line Playground title rises.
+      if (playground) revealTitle(heading, sequence, start + 0.59, 2.5);
+      else revealTitle(heading, sequence, start + 0.23);
     }
-    sequence.from(panel.querySelectorAll('[data-entry]'), {
-      x: 48, opacity: 0, stagger: 0.045, duration: 0.28, ease: 'power2.out',
-    }, start + 0.34);
+    animateChapterMascot(panel, sequence, start);
+    const art = panel.querySelectorAll('#project-preview, .crt');
+    if (art.length) sequence.from(art, {
+      rotation: 6, y: 48, opacity: 0, scale: 0.95, transformOrigin: 'right bottom',
+      duration: 0.32, ease: 'power3.out',
+    }, start + 0.45);
+    const entries = panel.querySelectorAll('[data-entry]');
+    gsap.set(entries, { y: 32, opacity: 0 });
+    sequence.to(entries, {
+      y: 0, opacity: 1, stagger: playground ? 0.025 : 0.045, duration: playground ? 0.12 : 0.28, ease: 'power2.out',
+    }, start + (playground ? 0.6 : 0.38));
   });
   sequence.fromTo(panels[0], { '--edge-fade': 0 },
     { '--edge-fade': 1, duration: 0.16, ease: 'power2.out' }, 0);
@@ -55,20 +79,7 @@ function animateChapters(container: HTMLElement) {
   sequence.fromTo(container.querySelectorAll('.hero__word-mask'),
     { translate: '0em 0px' },
     { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
-  animateMascot(sequence);
   const anchors = Array.from(container.querySelectorAll<HTMLElement>('.chapter-anchor'));
-  const links = anchors.map(anchor => document.querySelector<HTMLAnchorElement>(
-    `.site-nav__link[href="/#${anchor.id}"]`,
-  ));
-  const current = new IntersectionObserver(entries => {
-    for (const entry of entries) {
-      const link = links[panels.indexOf(entry.target as HTMLElement) - 1];
-      if (entry.intersectionRatio > 0.5) link?.setAttribute('aria-current', 'location');
-      else link?.removeAttribute('aria-current');
-    }
-  }, { threshold: 0.5 });
-  panels.forEach(panel => current.observe(panel));
-
   // A fragment can be resolved against the vertical layout before hydration.
   const initialAnchor = window.location.hash === '#contact'
     ? document.getElementById('contact')
@@ -77,12 +88,12 @@ function animateChapters(container: HTMLElement) {
     initialAnchor?.scrollIntoView({ behavior: 'instant' });
     ScrollTrigger.refresh();
   });
-  let height = window.innerHeight;
+  let distance = step();
   const onResize = () => {
-    const position = window.scrollY / height;
-    height = window.innerHeight;
-    if (position > 0 && position <= panels.length - 1 && window.innerWidth >= 960 && height >= 680) {
-      window.scrollTo({ top: position * height, behavior: 'instant' });
+    const position = window.scrollY / distance;
+    distance = step();
+    if (position > 0 && position <= panels.length - 1 && window.innerWidth >= 960 && window.innerHeight >= 680) {
+      window.scrollTo({ top: position * distance, behavior: 'instant' });
     }
   };
   window.addEventListener('resize', onResize);
@@ -95,15 +106,13 @@ function animateChapters(container: HTMLElement) {
     if (index < 0) return;
     const rect = target.getBoundingClientRect();
     if (rect.left >= 0 && rect.right <= window.innerWidth) return;
-    const top = container.getBoundingClientRect().top + window.scrollY + window.innerHeight * index;
+    const top = container.getBoundingClientRect().top + window.scrollY + step() * index;
     window.scrollTo({ top, behavior: 'instant' });
   };
   container.addEventListener('focusin', onFocus);
   return () => {
     cancelAnimationFrame(initialFrame);
     window.removeEventListener('resize', onResize);
-    current.disconnect();
-    links.forEach(link => link?.removeAttribute('aria-current'));
     container.classList.remove('is-horizontal');
     container.removeEventListener('focusin', onFocus);
   };
@@ -118,24 +127,33 @@ export function Motion() {
 
     const chapters = document.querySelector<HTMLElement>('.chapters');
     if (chapters) {
+      const experience = chapters.querySelector<HTMLElement>('.experience');
+      if (experience) {
+        media.add('(prefers-reduced-motion: no-preference)', () => enableExperienceMascot(experience));
+      }
       media.add({
         motion: '(prefers-reduced-motion: no-preference)',
+        stacked: '(max-width: 760px)',
         wide: '(min-width: 960px) and (min-height: 680px)',
       }, ({ conditions }) => {
         if (!conditions?.motion) return;
         if (conditions.wide) return animateChapters(chapters);
-        animateMascot();
-        chapters.querySelectorAll<HTMLElement>('[data-reveal]').forEach(revealSection);
+        chapters.querySelectorAll<HTMLElement>('.chapter:has(.chapter-mascot)').forEach(panel => {
+          animateChapterMascot(panel);
+        });
+        // A stacked project list can span several screens. Reveal each item locally.
+        const groups = conditions.stacked
+          ? 'h2, .project-preview, [data-entry]:not(.project-option), .crt'
+          : '[data-reveal]';
+        chapters.querySelectorAll<HTMLElement>(groups).forEach(revealSection);
       });
     }
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
       const heroIntroEase = CustomEase.create('heroIntro', 'M0,0 C0.5,0 0.1,1 1,1');
-      let cleanupTicker: (() => void) | undefined;
       const context = gsap.context(() => {
         const main = document.getElementById('main');
         const title = main?.querySelector('[data-hero-title]');
-        const tickerTrack = main?.querySelector<HTMLElement>('[data-tool-ticker]');
 
         if (title) {
           const words = title.querySelectorAll<HTMLElement>('[data-intro-word]');
@@ -168,69 +186,9 @@ export function Motion() {
           }
         }
 
-        if (tickerTrack) {
-          let tickerWidth = 0;
-          let tickerOffset = 0;
-          const tickerSpeed = { value: -20 };
-          const setTickerX = gsap.quickSetter(tickerTrack, 'x', 'px');
-          const measureTicker = () => {
-            const nextWidth = tickerTrack.scrollWidth / 2;
-            if (!nextWidth) return;
-
-            if (tickerWidth) tickerOffset = gsap.utils.wrap(-nextWidth, 0, tickerOffset);
-            tickerWidth = nextWidth;
-            setTickerX(tickerOffset);
-          };
-          let tickerVisible = false;
-          const tickerObserver = new IntersectionObserver(([entry]) => {
-            tickerVisible = entry.isIntersecting;
-          });
-          tickerObserver.observe(tickerTrack);
-          const moveTicker = (_time: number, deltaTime: number) => {
-            if (!tickerVisible) return;
-            if (!tickerWidth) return;
-
-            const delta = Math.min(deltaTime, 50) / 1000;
-            tickerOffset = gsap.utils.wrap(-tickerWidth, 0, tickerOffset + tickerSpeed.value * delta);
-            setTickerX(tickerOffset);
-          };
-          const resizeObserver = new ResizeObserver(measureTicker);
-          resizeObserver.observe(tickerTrack);
-          measureTicker();
-
-          const setTickerSpeed = gsap.quickTo(tickerSpeed, 'value', {
-            duration: 0.16,
-            ease: 'power2.out',
-          });
-          let lastScrollDirection: -1 | 1 = -1;
-          const restoreDrift = gsap.delayedCall(0.24, () => {
-            setTickerSpeed(lastScrollDirection * 20);
-          }).pause();
-
-          ScrollTrigger.create({
-            trigger: document.documentElement,
-            start: 0,
-            end: () => ScrollTrigger.maxScroll(window) || 1,
-            onUpdate: (self) => {
-              const velocity = self.getVelocity();
-              if (Math.abs(velocity) < 12) return;
-
-              const speed = gsap.utils.clamp(56, 200, 56 + Math.abs(velocity) * 0.13);
-              const direction = self.direction || Math.sign(velocity);
-              lastScrollDirection = direction > 0 ? -1 : 1;
-              setTickerSpeed(lastScrollDirection * speed);
-              restoreDrift.restart(true);
-            },
-          });
-
-          gsap.ticker.add(moveTicker);
-          cleanupTicker = () => {
-            gsap.ticker.remove(moveTicker);
-            resizeObserver.disconnect();
-            tickerObserver.disconnect();
-          };
-        }
-
+        const footer = document.querySelector<HTMLElement>('.site-footer');
+        if (footer) animateChapterMascot(footer);
+        document.querySelectorAll<HTMLElement>('.site-footer h2, .email-row').forEach(revealSection);
         main?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
           if (!chapters?.contains(element)) revealSection(element);
         });
@@ -251,20 +209,11 @@ export function Motion() {
         }
       }, document.body);
 
-      return () => {
-        cleanupTicker?.();
-        context.revert();
-      };
+      return () => context.revert();
     });
 
     return () => media.revert();
   }, []);
 
-  return (
-    <>
-      <div className="scroll-progress" ref={progressRef} aria-hidden="true" />
-      <ScrollMascot />
-    </>
-  );
+  return <div className="scroll-progress" ref={progressRef} aria-hidden="true" />;
 }
-
