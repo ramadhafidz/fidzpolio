@@ -29,6 +29,45 @@ const rippleSpeed = 480;
 const rippleTravelDuration = 2.55;
 const rippleMaxRadius = rippleSpeed * rippleTravelDuration;
 const rippleDuration = rippleTravelDuration;
+const glyphFadeInDuration = 0.42;
+const glyphHoldUntil = 2.05;
+const glyphDuration = 2.85;
+const glyphPatterns: Record<string, string[]> = {
+  lightbulb: [
+    '..###..',
+    '.#...#.',
+    '#..#..#',
+    '#.....#',
+    '.#...#.',
+    '..###..',
+    '..###..',
+    '...#...',
+  ],
+  bug: [
+    '..#...#..',
+    '...#.#...',
+    '..#####..',
+    '.#.#.#.#.',
+    '#########',
+    '#.##.##.#',
+    '#.#...#.#',
+  ],
+  terminal: [
+    '.#.......',
+    '..#......',
+    '...#.....',
+    '..#......',
+    '.#..####.',
+  ],
+  check: [
+    '.......#.',
+    '......##.',
+    '#....##..',
+    '##..##...',
+    '.####....',
+    '..##.....',
+  ],
+};
 const clickSqueezeDuration = 0.065;
 const clickGrowDuration = 0.34;
 const clickReleaseDuration = 0.2;
@@ -102,6 +141,7 @@ export function LedgerField() {
     let lastPointerActivityAt = performance.now();
     let idleMotionStartedAt = lastPointerActivityAt;
     const stamps: { x: number; y: number; at: number; maxRadius: number }[] = [];
+    let activeGlyph: { name: string; at: number; cols: number; rows: number; offsets: [number, number][]; startCol: number; startRow: number; echoSent: boolean } | null = null;
     let rows: FieldPoint[][] = [];
     let columns = 0;
     let step = 34;
@@ -111,6 +151,8 @@ export function LedgerField() {
     let candidateFrame = 0;
     let previousPointerBounds: DrawBounds | null = null;
     let previousStampBounds: DrawBounds[] = [];
+    let previousGlyphBounds: DrawBounds | null = null;
+    const glyphCells = new Map<FieldPoint, number>();
 
     const hiddenCells = new Set<FieldPoint>();
     const activeCells = new Set<FieldPoint>();
@@ -228,6 +270,14 @@ export function LedgerField() {
           previousPointerBounds.height,
         );
       }
+      if (previousGlyphBounds) {
+        effectContext.clearRect(
+          previousGlyphBounds.x,
+          previousGlyphBounds.y,
+          previousGlyphBounds.width,
+          previousGlyphBounds.height,
+        );
+      }
       for (const bounds of previousStampBounds) {
         effectContext.clearRect(bounds.x, bounds.y, bounds.width, bounds.height);
       }
@@ -238,6 +288,50 @@ export function LedgerField() {
       });
       previousPointerBounds = pointerBounds;
       previousStampBounds = stampBounds;
+      glyphCells.clear();
+      let glyphBounds: DrawBounds | null = null;
+      if (!reduced && activeGlyph && columns && rows.length) {
+        const glyphAge = (time - activeGlyph.at) / 1000;
+        if (glyphAge >= glyphDuration) {
+          activeGlyph = null;
+        } else {
+          if (!activeGlyph.echoSent && glyphAge >= glyphHoldUntil) {
+            activeGlyph.echoSent = true;
+            const centerCol = activeGlyph.startCol + activeGlyph.cols / 2;
+            const centerRow = activeGlyph.startRow + activeGlyph.rows / 2;
+            stamps.push({
+              x: step / 2 + centerCol * step,
+              y: gridTop + centerRow * step,
+              at: time,
+              maxRadius: Math.min(width, height) * 0.65,
+            });
+          }
+          const minX = step / 2 + activeGlyph.startCol * step - step;
+          const minY = gridTop + activeGlyph.startRow * step - step;
+          const maxX = step / 2 + (activeGlyph.startCol + activeGlyph.cols) * step + step;
+          const maxY = gridTop + (activeGlyph.startRow + activeGlyph.rows) * step + step;
+          glyphBounds = {
+            x: clamp(minX, 0, width),
+            y: clamp(minY, 0, height),
+            width: clamp(maxX, 0, width) - clamp(minX, 0, width),
+            height: clamp(maxY, 0, height) - clamp(minY, 0, height),
+          };
+          for (const [dc, dr] of activeGlyph.offsets) {
+            const row = rows[activeGlyph.startRow + dr];
+            const point = row?.[activeGlyph.startCol + dc];
+            if (!point) continue;
+            const stagger = (dc / Math.max(1, activeGlyph.cols - 1)) * 0.16;
+            const fadeIn = smoothStep((glyphAge - stagger) / glyphFadeInDuration);
+            const fadeOut = glyphAge > glyphHoldUntil
+              ? 1 - smoothStep((glyphAge - glyphHoldUntil - stagger * 0.9) / (glyphDuration - glyphHoldUntil))
+              : 1;
+            const breathe = 0.9 + 0.1 * Math.sin(glyphAge * 5 - dc * 0.45 - dr * 0.3);
+            const strength = fadeIn * fadeOut * breathe;
+            if (strength > 0.02) glyphCells.set(point, strength);
+          }
+        }
+      }
+      previousGlyphBounds = glyphBounds;
 
       activeCells.clear();
       if (reduced) {
@@ -253,6 +347,7 @@ export function LedgerField() {
         candidateFrame = 1;
       }
       collectPoints(pointerBounds);
+      collectPoints(glyphBounds);
       for (const bounds of stampBounds) collectPoints(bounds);
 
       for (const point of candidatePoints) {
@@ -324,17 +419,21 @@ export function LedgerField() {
         const burst = clamp(rippleEnergy - ripple, 0, 1);
         const rippleImpact = clamp(ripple + burst * 0.24, 0, 1);
         const pulseImpact = smoothStep((clickPulse - 0.04) / 0.82);
-        if (focus < 0.025 && rippleImpact < 0.025 && pulseImpact < 0.025) continue;
+        const glyph = glyphCells.get(point) ?? 0;
+        if (focus < 0.025 && rippleImpact < 0.025 && pulseImpact < 0.025 && glyph < 0.025) continue;
 
-        const alpha = Math.min(1, (0.12 + intensity * 0.64) * focus + 0.72 * ripple + 0.18 * burst + 0.42 * pulseImpact);
+        const baseEffectAlpha = Math.min(1, (0.12 + intensity * 0.64) * focus + 0.72 * ripple + 0.18 * burst + 0.42 * pulseImpact);
+        const glyphTakesLead = glyph > 0.15;
+        const alpha = glyphTakesLead ? Math.max(baseEffectAlpha, glyph * 0.96) : Math.max(baseEffectAlpha, glyph * 0.92);
         const focusDot = smoothStep((focusCore - 0.14) / 0.72);
         const rippleDot = smoothStep((rippleImpact - 0.14) / 0.72);
-        const dotBlend = Math.max(focusDot, rippleDot, pulseImpact);
+        const dotBlend = glyphTakesLead ? 1 : Math.max(focusDot, rippleDot, pulseImpact, glyph);
         const focusSize = point.size + (mobile ? 9 : 11) * focus;
         const clickGrowth = step * (mobile ? 0.55 : 0.47);
         const clickExpansion = clickGrowth * clickPulse;
         const waveExpansion = clickGrowth * rippleImpact + step * 0.07 * burst;
-        const rawSize = focusSize + (clickExpansion + waveExpansion) * clickScale;
+        const glyphSize = point.size + step * (mobile ? 0.46 : 0.42) * glyph;
+        const rawSize = glyphTakesLead ? Math.max(glyphSize, focusSize * 0.9) : Math.max(focusSize + (clickExpansion + waveExpansion) * clickScale, glyphSize);
         const size = softCap(
           rawSize,
           step * 1.52,
@@ -351,8 +450,12 @@ export function LedgerField() {
         effectContext.fillStyle = mixColor(inkRgb, accentRgb, dotBlend);
         effectContext.save();
         effectContext.translate(point.x, point.y);
-        effectContext.rotate(focus * Math.PI / 4 + Math.max(rippleImpact, pulseImpact) * Math.PI / 2);
-        drawCell(effectContext, 0, 0, size, dotBlend);
+        const shapeBlend = glyphTakesLead ? 0.12 : dotBlend;
+        const angle = glyphTakesLead
+          ? 0
+          : focus * Math.PI / 4 + Math.max(rippleImpact, pulseImpact) * Math.PI / 2;
+        effectContext.rotate(angle);
+        drawCell(effectContext, 0, 0, size, shapeBlend);
         effectContext.restore();
       }
 
@@ -395,6 +498,8 @@ export function LedgerField() {
       effectContext.font = '9px monospace';
       previousPointerBounds = null;
       previousStampBounds = [];
+      previousGlyphBounds = null;
+      activeGlyph = null;
       drawBase();
       lastDrawAt = 0;
       schedule();
@@ -419,42 +524,39 @@ export function LedgerField() {
     };
 
     const idea = host.querySelector<HTMLButtonElement>('.hero__idea');
-    if (idea) idea.disabled = false;
-    let launch: Animation | undefined;
-    let echoTimer = 0;
-    const markClick = (event: MouseEvent) => {
-      if (event.target instanceof Element && event.target.closest('.hero__idea') && idea) {
-        launch?.cancel();
-        window.clearTimeout(echoTimer);
-        if (reducedMotion.matches) {
-          launch = idea.animate([{ opacity: 0.55 }, { opacity: 1 }], 200);
-          return;
+    const handleIdeaBurst = (event: Event) => {
+      if (reducedMotion.matches || !columns || !rows.length) return;
+      const detail = (event as CustomEvent<{ glyph?: string; clientX?: number; clientY?: number }>).detail ?? {};
+      const bounds = host.getBoundingClientRect();
+      const fallbackBox = idea?.getBoundingClientRect();
+      const origin = {
+        x: clamp((detail.clientX ?? (fallbackBox ? fallbackBox.left + fallbackBox.width / 2 : width / 2)) - bounds.left, 0, width),
+        y: clamp((detail.clientY ?? (fallbackBox ? fallbackBox.top + fallbackBox.height / 2 : height / 2)) - bounds.top, 0, height),
+      };
+      const pattern = glyphPatterns[detail.glyph ?? 'lightbulb'] ?? glyphPatterns.lightbulb;
+      const patternRows = pattern.length;
+      const patternCols = pattern[0].length;
+      const offsets: [number, number][] = [];
+      for (let r = 0; r < patternRows; r += 1) {
+        for (let c = 0; c < patternCols; c += 1) {
+          if (pattern[r][c] === '#') offsets.push([c, r]);
         }
-        launch = idea.animate([
-          { scale: '1', translate: '0 0' },
-          { scale: '0.93', translate: '0 0.03em', offset: 0.18 },
-          { scale: '1.03', translate: '0 -0.03em', offset: 0.52 },
-          { scale: '1', translate: '0 0' },
-        ], { duration: 440, easing: 'cubic-bezier(.22, 1, .36, 1)' });
-        const box = idea.getBoundingClientRect();
-        const bounds = host.getBoundingClientRect();
-        const origin = {
-          x: clamp(box.left + box.width / 2 - bounds.left, 0, width),
-          y: clamp(box.top + box.height / 2 - bounds.top, 0, height),
-        };
-        targetPointerX = origin.x;
-        targetPointerY = origin.y;
-        lastPointerActivityAt = performance.now();
-        pointerInside = true;
-        stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
-        schedule();
-        echoTimer = window.setTimeout(() => {
-          if (!visible || covered || reducedMotion.matches) return;
-          stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
-          schedule();
-        }, 180);
-        return;
       }
+      const mobile = width < 700;
+      const anchorX = mobile ? width * 0.5 : width * 0.62;
+      const anchorY = mobile ? height * 0.27 : homeY;
+      const startCol = clamp(Math.round((anchorX - step / 2) / step - patternCols / 2), 0, Math.max(0, columns - patternCols));
+      const startRow = clamp(Math.round((anchorY - gridTop) / step - patternRows / 2), 0, Math.max(0, rows.length - patternRows));
+      activeGlyph = { name: detail.glyph ?? 'lightbulb', at: performance.now(), cols: patternCols, rows: patternRows, offsets, startCol, startRow, echoSent: false };
+      targetPointerX = origin.x;
+      targetPointerY = origin.y;
+      lastPointerActivityAt = performance.now();
+      pointerInside = true;
+      stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
+      schedule();
+    };
+    const markClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('.hero__idea')) return;
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select')) return;
       const point = localPoint(event);
       lastPointerActivityAt = performance.now();
@@ -491,9 +593,10 @@ export function LedgerField() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       pointerInside = false;
-      launch?.cancel();
-      window.clearTimeout(echoTimer);
-      if (reducedMotion.matches) stamps.length = 0;
+      if (reducedMotion.matches) {
+        stamps.length = 0;
+        activeGlyph = null;
+      }
       schedule();
     };
 
@@ -508,6 +611,7 @@ export function LedgerField() {
     intersectionObserver.observe(host);
     host.addEventListener('pointermove', movePointer, { passive: true });
     host.addEventListener('click', markClick);
+    host.addEventListener('idea-burst', handleIdeaBurst);
     host.addEventListener('pointerleave', leavePointer, { passive: true });
     document.addEventListener('visibilitychange', visibilityChange);
     document.addEventListener('toggle', dialogChange, true);
@@ -516,14 +620,12 @@ export function LedgerField() {
 
     return () => {
       visible = false;
-      if (idea) idea.disabled = true;
-      launch?.cancel();
-      window.clearTimeout(echoTimer);
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
       host.removeEventListener('pointermove', movePointer);
       host.removeEventListener('click', markClick);
+      host.removeEventListener('idea-burst', handleIdeaBurst);
       host.removeEventListener('pointerleave', leavePointer);
       document.removeEventListener('visibilitychange', visibilityChange);
       document.removeEventListener('toggle', dialogChange, true);

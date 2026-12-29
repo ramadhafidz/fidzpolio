@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
 import { ChapterMascot } from '@/components/ChapterMascot';
+import { HeroIdea } from '@/components/HeroIdea';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
 import { cv } from '@/data/portfolio';
@@ -31,16 +32,7 @@ export default function HomePage() {
                 </span>{' '}
                 <span className="hero__title-line">
                   <span className="hero__word-mask">
-                    <button type="button" disabled className="hero__idea hero__word">
-                      <span className="sr-only">ideas</span>
-                      <svg viewBox="0 0 34 10" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-                        <path d="M0 0H2V2H0ZM0 3H2V10H0Z" />
-                        <path d="M8 0H10V10H4V9H3V4H4V3H8ZM5 5V8H8V5Z" />
-                        <path d="M12 3H17V4H18V7H13V8H18V10H12V9H11V4H12ZM13 4.5V5.5H16V4.5Z" />
-                        <path d="M19 3H25V4H26V10H20V9H19V6H20V5.5H24V4.5H19ZM21 7V8.5H24V7Z" />
-                        <path d="M28 3H34V4.75H29V5.5H33V6.5H34V9H33V10H27V8.25H32V7.25H28V6.25H27V4H28Z" />
-                      </svg>
-                    </button>
+                    <HeroIdea />
                   </span>{' '}
                   <span className="hero__word-mask"><span className="hero__word">that</span></span>
                 </span>{' '}

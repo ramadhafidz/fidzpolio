@@ -165,7 +165,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 | --- | --- |
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
 | Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
-| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” bounces the word and sends a double ripple across the field from its center. |
+| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” cycles the pixel word between ideas, bugs, hacks and fixes with a stepped wipe, sends a ripple from the word, and briefly forms a matching symbol (lightbulb, bug, `>_`, checkmark) inside the existing dot grid before dissolving it with an echo ripple. |
 | Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
 | Project navigation | Share the [project media](src/components/ProjectMedia.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next preview from the right. Browser history restores the selection without a morph. |
 | Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
