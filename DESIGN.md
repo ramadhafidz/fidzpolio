@@ -105,6 +105,12 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
 | [Contact](src/components/Footer.tsx) | Show the email address, copy action, GitHub, LinkedIn, CV, and return link. If copying fails, keep the address available for manual selection. |
 
+### Chapter navigation
+
+Use six numbered [section links](src/components/ChapterNav.tsx) from Intro through Contact. In horizontal mode, keep the index along the bottom of the panels. A square on the rule marks the active section without shifting its label. The index leaves the viewport with About as Contact scrolls in.
+
+In vertical mode, place an Index disclosure between the wordmark and chat bubble. Close it on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
+
 ### Project selection
 
 The first three entries in [portfolio data](src/data/portfolio.ts) determine the order of Selected Work. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
@@ -152,17 +158,17 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 | Element | Behavior |
 | --- | --- |
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
-| Hero entrance | Raise each word over 1s with a 79ms stagger. Fade in the summary and actions over 700ms each, starting at 700ms and 900ms respectively. |
-| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. |
+| Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
+| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Position the [pixel mascot](src/components/HeroMascot.tsx) in the space above the heading. Activating “ideas” launches the mascot and sends a ripple from its position. |
 | Project preview | Move the artwork and summary 10px in the direction of selection over 250ms and fade over 200ms. Reveal stacked previews individually as they enter view. |
-| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 24px over 700ms with `power3.out`. |
+| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
 ### Panel sequence
 
-Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `200vh` of native scroll distance through `--chapter-step` and use `scrub: 0.72`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
+Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `125vh` of native scroll distance through `--chapter-step` and use `scrub: 0.36`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
 
-Go straight from the hero to the project index. The first mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Fade the hero mascot as the project index arrives. Reveal the first illustration with a stepped edge. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 
@@ -187,6 +193,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Inspect the wordmark at rest, midway through the transition, and fully pixelated. Check its width and the face on both light and dark surfaces.
 - [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
+- [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Activate each interactive mascot, play and stop the CRT preview, download the CV, and test the email controls.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.

@@ -1,4 +1,6 @@
 import Link from 'next/link';
+import { ChapterNav } from '@/components/ChapterNav';
+import { HeroMascot } from '@/components/HeroMascot';
 import { ChapterMascot } from '@/components/ChapterMascot';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
@@ -19,17 +21,19 @@ export default function HomePage() {
     <>
       <Motion />
       <div className="chapters">
+        <ChapterNav />
         <section className="hero chapter" aria-labelledby="hero-title">
           <LedgerField />
           <div className="hero__inner wrap">
+            <HeroMascot />
             <div className="hero__main">
-              <h1 id="hero-title" className="hero__title" data-hero-title>
+              <h1 id="hero-title" className="hero__title">
                 <span className="hero__title-line">
-                  <span className="hero__word-mask"><span className="hero__word" data-intro-word>Weird</span></span>
+                  <span className="hero__word-mask"><span className="hero__word">Weird</span></span>
                 </span>{' '}
                 <span className="hero__title-line">
                   <span className="hero__word-mask">
-                    <em className="hero__idea hero__word" data-intro-word>
+                    <button type="button" disabled title="Launch the mascot" className="hero__idea hero__word">
                       <span className="sr-only">ideas</span>
                       <svg viewBox="0 0 34 10" fill="currentColor" fillRule="evenodd" aria-hidden="true">
                         <path d="M0 0H2V2H0ZM0 3H2V10H0Z" />
@@ -38,17 +42,17 @@ export default function HomePage() {
                         <path d="M19 3H25V4H26V10H20V9H19V6H20V5.5H24V4.5H19ZM21 7V8.5H24V7Z" />
                         <path d="M28 3H34V4.75H29V5.5H33V6.5H34V9H33V10H27V8.25H32V7.25H28V6.25H27V4H28Z" />
                       </svg>
-                    </em>
+                    </button>
                   </span>{' '}
-                  <span className="hero__word-mask"><span className="hero__word" data-intro-word>that</span></span>
+                  <span className="hero__word-mask"><span className="hero__word">that</span></span>
                 </span>{' '}
                 <span className="hero__title-line">
-                  <span className="hero__word-mask"><span className="hero__word" data-intro-word>work.</span></span>
+                  <span className="hero__word-mask"><span className="hero__word">work.</span></span>
                 </span>
               </h1>
               <div className="hero__aside">
-                <p data-intro-copy>I’m Hafidz Ramadhan, a software developer building web applications, developer tools, and Linux systems.</p>
-                <div className="hero__cta" data-intro-cta>
+                <p>I’m Hafidz Ramadhan, a software developer from Indonesia. I build web apps and the tools I wish I had on Linux.</p>
+                <div className="hero__cta">
                   <a className="button" href="#work">
                     Explore my work
                     <svg className="button__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">

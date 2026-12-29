@@ -418,7 +418,33 @@ export function LedgerField() {
       schedule();
     };
 
+    const mascot = host.querySelector<SVGSVGElement>('.hero__mascot');
+    const idea = host.querySelector<HTMLButtonElement>('.hero__idea');
+    if (idea && mascot) idea.disabled = false;
+    let launch: Animation | undefined;
     const markClick = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest('.hero__idea') && mascot) {
+        launch?.cancel();
+        if (reducedMotion.matches) {
+          launch = mascot.animate([{ opacity: 0.55 }, { opacity: 1 }], 200);
+          return;
+        }
+        launch = mascot.animate([
+          { translate: '0 0' },
+          { translate: '-6% 3%', offset: 0.18 },
+          { translate: '12% -6%', offset: 0.45 },
+          { translate: '0 0' },
+        ], { duration: 730, easing: 'cubic-bezier(.35,0,.22,1)' });
+        const box = mascot.getBoundingClientRect();
+        const bounds = host.getBoundingClientRect();
+        stamps.push({
+          x: box.left + box.width * 0.6 - bounds.left,
+          y: box.top + box.height * 0.5 - bounds.top,
+          at: performance.now(), maxRadius: rippleMaxRadius,
+        });
+        schedule();
+        return;
+      }
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select')) return;
       const point = localPoint(event);
       lastPointerActivityAt = performance.now();
@@ -455,6 +481,7 @@ export function LedgerField() {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       pointerInside = false;
+      launch?.cancel();
       if (reducedMotion.matches) stamps.length = 0;
       schedule();
     };
@@ -478,6 +505,8 @@ export function LedgerField() {
 
     return () => {
       visible = false;
+      if (idea) idea.disabled = true;
+      launch?.cancel();
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();
       intersectionObserver.disconnect();
