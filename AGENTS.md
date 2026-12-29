@@ -17,6 +17,7 @@ Upgrade reminders emitted by this project's installed Next.js CLI during `next d
 <!-- END:nextjs-agent-upgrade -->
 
 ## Visual QA
+- Follow [DESIGN.md](DESIGN.md) for visual and interaction decisions. Reuse the shared tokens in `src/styles/tokens.css`.
 - Run visual QA whenever web references inform the work or a substantial visual change is made.
 
 ## Git

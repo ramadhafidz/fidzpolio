@@ -58,10 +58,10 @@ const SIGNAL_SHADER = /* glsl */ `
 `;
 
 const STRATA_SECTIONS: [string, string][] = [
-  ['#profil', 'LAYER 04 · ABOUT'],
-  ['#dunia-piksel', 'LAYER 03 · PIXEL ART'],
-  ['#topologi', 'LAYER 02 · TOPOLOGY'],
-  ['#karya', 'LAYER 01 · FULL-STACK'],
+  ['#about', 'LAYER 04 · ABOUT'],
+  ['#playground', 'LAYER 03 · PLAYGROUND'],
+  ['#experience', 'LAYER 02 · EXPERIENCE'],
+  ['#work', 'LAYER 01 · SELECTED WORK'],
 ];
 
 type Bounds = { top: number; label: string; idx: number };
@@ -73,7 +73,7 @@ function measureBounds() {
   cachedBounds = STRATA_SECTIONS.flatMap(([selector, label], i) => {
     const el = document.querySelector<HTMLElement>(selector);
     if (!el) return [];
-    return [{ top: el.getBoundingClientRect().top + scrollY - vh * 0.35, label, idx: 4 - i }];
+    return [{ top: el.getBoundingClientRect().top + scrollY - vh * 0.35, label, idx: STRATA_SECTIONS.length - i }];
   });
 }
 

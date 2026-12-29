@@ -20,7 +20,7 @@ const softCap = (value: number, ceiling: number, softness: number) => {
 const hexToRgb = (color: string): [number, number, number] => {
   const value = color.replace('#', '');
   const normalized = value.length === 3 ? value.split('').map((digit) => digit + digit).join('') : value;
-  if (!/^[\da-f]{6}$/i.test(normalized)) return [17, 17, 16];
+  if (!/^[\da-f]{6}$/i.test(normalized)) return [16, 16, 20];
   return [0, 2, 4].map((index) => Number.parseInt(normalized.slice(index, index + 2), 16)) as [number, number, number];
 };
 const mixColor = (from: [number, number, number], to: [number, number, number], amount: number) =>
@@ -37,10 +37,26 @@ const pointerResponseSeconds = 0.22;
 const idleResponseSeconds = 0.65;
 const idleMotionDelayMs = 1_250;
 
+// Close the pixel cutouts before rounding the corners into a smooth disc.
+function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, blend: number) {
+  const half = size / 2;
+  const split = 0.28;
+  ctx.beginPath();
+  if (blend < split) {
+    const inset = size * 0.18 * (1 - smoothStep(blend / split));
+    ctx.rect(x - half + inset, y - half, size - 2 * inset, size);
+    ctx.rect(x - half, y - half + inset, size, size - 2 * inset);
+  } else {
+    const radius = half * smoothStep((blend - split) / (1 - split));
+    ctx.roundRect(x - half, y - half, size, size, radius);
+  }
+  ctx.fill();
+}
+
 type FieldPoint = {
   x: number;
   y: number;
-  density: number;
+  baseAlpha: number;
   size: number;
 };
 
@@ -64,10 +80,10 @@ export function LedgerField() {
     if (!canvas || !effectCanvas || !host || !context || !effectContext) return;
 
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const ink = getComputedStyle(host).getPropertyValue('--c-fg').trim() || '#111110';
-    const accent = getComputedStyle(host).getPropertyValue('--c-accent').trim() || '#b52f1d';
+    const style = getComputedStyle(host);
+    const ink = style.getPropertyValue('--c-fg').trim();
     const inkRgb = hexToRgb(ink);
-    const accentRgb = hexToRgb(accent);
+    const accentRgb = hexToRgb(style.getPropertyValue('--c-accent').trim());
     let width = 0;
     let height = 0;
     let scale = 1;
@@ -92,7 +108,22 @@ export function LedgerField() {
     let previousPointerBounds: DrawBounds | null = null;
     let previousStampBounds: DrawBounds[] = [];
 
+    const hiddenCells = new Set<FieldPoint>();
+    const activeCells = new Set<FieldPoint>();
+
+    const restoreInactiveCells = () => {
+      for (const point of hiddenCells) {
+        if (activeCells.has(point)) continue;
+        context.globalAlpha = point.baseAlpha;
+        drawCell(context, point.x, point.y, point.size, 0);
+        hiddenCells.delete(point);
+      }
+      context.globalAlpha = 1;
+    };
+
     const drawBase = () => {
+      hiddenCells.clear();
+      activeCells.clear();
       rows = [];
       columns = 0;
       context.clearRect(0, 0, width, height);
@@ -105,10 +136,11 @@ export function LedgerField() {
         for (let x = step / 2; x < width; x += step) {
           const density = mobile ? 0.42 : 0.08 + clamp((x / width - 0.2) * 1.5, 0, 0.92);
           const size = step * (0.24 + 0.18 * density);
-          row.push({ x, y, density, size });
-          context.globalAlpha = 0.09 * density;
+          const baseAlpha = 0.09 * density;
+          row.push({ x, y, baseAlpha, size });
+          context.globalAlpha = baseAlpha;
           context.fillStyle = ink;
-          context.fillRect(x - size / 2, y - size / 2, size, size);
+          drawCell(context, x, y, size, 0);
         }
         if (row.length) {
           columns = row.length;
@@ -202,7 +234,9 @@ export function LedgerField() {
       previousPointerBounds = pointerBounds;
       previousStampBounds = stampBounds;
 
+      activeCells.clear();
       if (reduced) {
+        restoreInactiveCells();
         effectContext.globalAlpha = 1;
         return;
       }
@@ -301,17 +335,23 @@ export function LedgerField() {
           step * 1.52,
           step * 0.18,
         );
-        effectContext.globalAlpha = alpha;
+        // Replace the static cell only once, keeping its opacity as the effect fades.
+        activeCells.add(point);
+        if (!hiddenCells.has(point)) {
+          const pad = Math.ceil(point.size / 2) + 1;
+          context.clearRect(point.x - pad, point.y - pad, pad * 2, pad * 2);
+          hiddenCells.add(point);
+        }
+        effectContext.globalAlpha = alpha + point.baseAlpha * (1 - alpha);
         effectContext.fillStyle = mixColor(inkRgb, accentRgb, dotBlend);
         effectContext.save();
         effectContext.translate(point.x, point.y);
         effectContext.rotate(focus * Math.PI / 4 + Math.max(rippleImpact, pulseImpact) * Math.PI / 2);
-        effectContext.beginPath();
-        effectContext.roundRect(-size / 2, -size / 2, size, size, (size / 2) * dotBlend);
-        effectContext.fill();
+        drawCell(effectContext, 0, 0, size, dotBlend);
         effectContext.restore();
       }
 
+      restoreInactiveCells();
       effectContext.globalAlpha = 1;
     };
 

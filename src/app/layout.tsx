@@ -2,13 +2,12 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
 import { Header } from '@/components/Header';
-import { Motion } from '@/components/Motion';
 import { site } from '@/data/site';
-import { archivo, azeretMono, generalSans, plusJakartaSans } from './fonts';
+import { archivo, azeretMono, generalSans } from './fonts';
 import './portfolio.css';
 
 export const metadata: Metadata = {
-  metadataBase: new URL(site.siteUrl),
+  metadataBase: new URL(site.url),
   title: site.title,
   description: site.description,
   openGraph: {
@@ -29,10 +28,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en" className={[archivo.variable, generalSans.variable, azeretMono.variable, plusJakartaSans.variable].join(' ')}>
+    <html lang="en" data-scroll-behavior="smooth" className={[archivo.variable, generalSans.variable, azeretMono.variable].join(' ')}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
-        <Motion />
         <Header />
         <main id="main" className="site-main">{children}</main>
         <Footer />

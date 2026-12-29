@@ -16,12 +16,6 @@ export const generalSans = localFont({
   display: 'swap',
 });
 
-export const plusJakartaSans = localFont({
-  src: [{ path: '../fonts/plus-jakarta-sans-700.woff2', weight: '700', style: 'normal' }],
-  variable: '--font-plus-jakarta-sans',
-  display: 'swap',
-});
-
 export const azeretMono = localFont({
   src: [
     { path: '../fonts/azeret-mono-400-normal.woff2', weight: '400', style: 'normal' },

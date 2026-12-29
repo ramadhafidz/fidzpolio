@@ -1,35 +1,24 @@
-# Scope: Portofolio Developer Interaktif
-Versi 1 — 2026-12-03 — Status: Disetujui 2026-12-03
+# Fidzpolio · Ruang lingkup portofolio
 
-Masalah: Pengguna ingin membuat situs portofolio developer di `/home/ghiffari/Workspace/personal/fidzpolio/` (pesan channel 3). Portofolio ini perlu menampilkan bidang DevOps, fullstack, dan game dev dengan pengalaman visual yang menonjol (brief channel).
+Fidzpolio memperkenalkan Hafidz Ramadhan kepada recruiter dan calon klien freelance. Gunakan bahasa Inggris untuk seluruh konten publik. Ikuti [DESIGN.md](DESIGN.md) untuk gaya Swiss Editorial × Pixel Art, tema Arcade dan gerak.
 
-Masuk:
-- Halaman portofolio responsif dengan gaya modern, bersih, dan interaktif.
-- Bagian DevOps dan fullstack tersedia dengan slot konten sementara; detail server dan proyek tidak dikarang.
-- Bagian game berupa playable world pixel-art ringan.
-- Konten placeholder ditandai jelas agar mudah diganti setelah fakta diberikan.
+## Isi versi pertama
 
-Di luar:
-- Detail perangkat, alamat, layanan, atau konfigurasi home server (belum diberikan; privasi dan akurasi perlu dijaga).
-- Klaim proyek, metrik, atau tautan yang tidak diberikan pengguna.
-- Hosting/deploy, karena pengguna memilih lokal dulu.
-- Integrasi API/backend, belum ada kebutuhan yang disepakati.
+- Perkenalkan nama, pengembangan web, developer tooling dan Linux di hero. Tampilkan akses ke karya dan CV tanpa perlu melewati animasi pembuka panjang.
+- Utamakan ApproveIt, nixos-pulse dan luma-dots. Pisahkan status aplikasi yang dipakai klien dari patch streaming PDF yang baru disiapkan.
+- Kelompokkan Aveiblox dan ApproveIt sebagai kerja klien, Recompia sebagai kontribusi open source, serta fidzhome sebagai infrastruktur pribadi. Tautkan ke bukti publik bila tersedia.
+- Tampilkan eksperimen di Playground. Tandai Raku sebagai tugas kelompok. Jaga privasi CellaVault, niri-dots dan luma-dots.
+- Gunakan informasi pendidikan dan kontak yang diberikan Hafidz. Sinkronkan PDF dengan isi profil.
 
-Selesai bila:
-1. Repo berisi situs yang dapat dijalankan lokal dengan bagian DevOps, fullstack, dan game yang terlihat.
-2. Placeholder ditandai, tidak ada fakta/proyek nyata yang dibuat-buat, dan layout mendukung layar mobile serta desktop.
-3. Playable world menerima input dasar dan dapat dicapai tanpa mengganggu navigasi keyboard.
+## Batas publikasi
 
-Deliverable pertama: draf arah visual dan hero/struktur halaman untuk disetujui sebelum implementasi — tanggal: sepakati — membuktikan bahwa gaya Awwwards dan playable world bisa hidup berdampingan.
+Jangan tampilkan data klien, konfigurasi aktual server, informasi akses, atau hasil pengukuran yang belum terverifikasi. Gunakan ilustrasi berlabel sampai tersedia tangkapan layar yang aman dan diizinkan. Profil CRT adalah salinan GIF dari [repositori profil publik](https://github.com/ramadhafidz/ramadhafidz). Angka pada salinan itu mengikuti waktu pembuatan GIF.
 
-Risiko:
-- Konten placeholder terasa generik — pemicu: bagian utama masih berisi label kosong — respons: ganti setelah pengguna memberi detail nyata.
-- Mini-game mengganggu aksesibilitas/performa — pemicu: navigasi keyboard atau render halaman terganggu — respons: batasi efek dan sediakan kontrol/alternatif.
+Situs dapat diuji secara lokal. Sebelum membuat build untuk domain publik, setel `NEXT_PUBLIC_SITE_URL` ke origin HTTPS produksi tanpa garis miring akhir agar canonical, Open Graph dan sitemap mengarah ke domain yang benar.
 
-Keputusan yang diperlukan:
-- Apakah arah visual gelap editorial dengan aksen warna cerah sesuai? Opsi: ya / pilih arah lain — memutuskan: pengguna — memblokir: desain visual.
-- Apakah placeholder di bagian DevOps/fullstack boleh dipakai sampai daftar nyata tersedia? Opsi: ya / tunggu konten — memutuskan: pengguna — memblokir: implementasi konten.
+## Verifikasi
 
-Pemilik: arah visual → unassigned; desain UI → Canvas; playable world → Pixel; integrasi teknis → Forge; keputusan konten → pengguna.
-
-Asumsi: Pengguna memilih mulai di folder yang disebut dan lokal dulu (jawaban terbaru). Konsep awal berasal dari instruksi channel. Nama proyek/stack dan detail home server belum tersedia.
+1. Periksa alur navigasi, akses langsung lewat URL, keyboard, sentuhan dan pengurangan gerak.
+2. Periksa warna bagian terang dan gelap pada layar sempit dan lebar, termasuk halaman studi kasus.
+3. Uji unduhan CV, putar dan hentikan GIF, tautan kontribusi, serta email.
+4. Jalankan typecheck, lint dan build produksi.

@@ -1,16 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 260 260">
-  <g>
-    <g transform="translate(20 20)">
-      <path fill="#111110" d="M0 100 A100 100 0 0 1 100 0 V100 Z" />
-    </g>
-    <g transform="translate(140 20)">
-      <path fill="#b52f1d" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
-    </g>
-    <g transform="translate(20 140)">
-      <path fill="#b52f1d" d="M0 0 H100 V100 H0 Z" />
-    </g>
-    <g transform="translate(140 140)">
-      <path fill="#111110" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
-    </g>
-  </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="328 0 84 84">
+  <style>
+    svg { color: #101014; --bg: #f4efe6; --accent: #7c3aed }
+  </style>
+  <path d="M383 30L396 12" stroke="currentColor" stroke-width="6"/>
+  <circle cx="396" cy="12" r="9" fill="var(--accent)"/>
+  <ellipse cx="370" cy="51" rx="30" ry="29" fill="currentColor"/>
+  <rect x="355" y="41" width="10" height="20" rx="5" fill="var(--bg)"/>
+  <rect x="375" y="41" width="10" height="20" rx="5" fill="var(--bg)"/>
 </svg>

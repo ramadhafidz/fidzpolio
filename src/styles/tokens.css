@@ -1,13 +1,20 @@
 :root {
-  --c-bg: #f3f2ee;
-  --c-paper: #e4e2db;
-  --c-surface: #ffffff;
-  --c-fg: #111110;
-  --c-muted: #565750;
-  --c-line: #d0cec5;
-  --c-line-strong: #96958c;
-  --c-accent: #b52f1d;
-  --c-accent-ink: #fffaf4;
+  color-scheme: only light;
+  --cream: #f4efe6;
+  --ink: #101014;
+  --violet: #7c3aed;
+  --lime-deep: #65a30d;
+  --c-bg: var(--cream);
+  --c-paper: color-mix(in srgb, var(--c-fg) 4%, var(--c-bg));
+  --c-surface: var(--c-bg);
+  --c-fg: var(--ink);
+  --c-muted: color-mix(in srgb, var(--c-fg) 70%, var(--c-bg));
+  --c-line: color-mix(in srgb, var(--c-fg) 16%, var(--c-bg));
+  --c-line-strong: color-mix(in srgb, var(--c-fg) 45%, var(--c-bg));
+  --c-accent: var(--violet);
+  --c-accent-ink: var(--c-bg);
+  --c-accent-on-dark: #8b5cf6;
+  --c-lime: #a3e635;
 
   --f-display: var(--font-archivo), Arial, sans-serif;
   --f-body: var(--font-general-sans), Arial, sans-serif;
@@ -18,4 +25,3 @@
   --nav-height: 72px;
   --section-space: clamp(5rem, 10vw, 9rem);
 }
-
