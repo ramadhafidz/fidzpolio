@@ -1,0 +1,22 @@
+.face { width: 3.625rem; flex: none; overflow: visible; }
+.face :is([data-eyes], [data-mascot], [data-letter]) { transform-origin: center; transform-box: fill-box; }
+.face[data-mood=sleepy] [data-eyes] { transform: translateY(4px) scaleY(0.2); }
+.face[data-mood=listening] [data-eyes] { transform: translate(3px, 5px); }
+.face[data-mood=thinking] [data-eyes] { transform: translate(-4px, -5px); }
+.face[data-mood=confused] [data-mascot] { transform: rotate(-12deg); }
+.face[data-mood=wave] [data-letter] { stroke: var(--ink); }
+@media (prefers-reduced-motion: no-preference) {
+  .face[data-mood=idle] [data-mascot] { animation: bob 3s ease-in-out infinite; }
+  .face[data-mood=listening] [data-mascot] { animation: tilt 1.4s ease-in-out infinite; }
+  .face[data-mood=thinking] > g:last-child rect { animation: bob 800ms ease-in-out infinite; }
+  .face[data-mood=thinking] > g:last-child rect:nth-child(2) { animation-delay: 100ms; }
+  .face[data-mood=thinking] > g:last-child rect:nth-child(3) { animation-delay: 200ms; }
+  .face[data-mood=talking] [data-mascot] { animation: bob 340ms ease-in-out 4; }
+  .face[data-mood=proud] [data-mascot], .spark { animation: jump 560ms var(--ease-out); }
+  .shrug { animation: bob 750ms ease-in-out 2; }
+  .face[data-mood=sleepy] [data-mascot] { animation: tilt 4s ease-in-out infinite; }
+  .face [data-letter] { animation: tilt 600ms ease-in-out 3; }
+}
+@keyframes bob { 50% { transform: translateY(-6px); } }
+@keyframes tilt { 50% { transform: rotate(12deg); } }
+@keyframes jump { 40% { transform: translateY(-13px) rotate(8deg); } }

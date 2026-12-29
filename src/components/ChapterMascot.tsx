@@ -47,10 +47,7 @@ export function ChapterMascot({ action }: { action: Action }) {
             </g>
           )}
           {action === 'mail' && (
-            <g data-letter="" stroke="var(--c-bg)" strokeWidth="2.5">
-              <path d="M373 59h40v26h-40z" fill="var(--c-lime)" />
-              <path d="m374 60 19 14 19-14" fill="none" />
-            </g>
+            <MascotLetter />
           )}
         </svg>
         {interactive && (
@@ -58,5 +55,14 @@ export function ChapterMascot({ action }: { action: Action }) {
         )}
       </span>
     </div>
+  );
+}
+
+export function MascotLetter() {
+  return (
+    <g data-letter="" stroke="var(--c-bg)" strokeWidth="2.5">
+      <path d="M373 59h40v26h-40z" fill="var(--c-lime)" />
+      <path d="m374 60 19 14 19-14" fill="none" />
+    </g>
   );
 }

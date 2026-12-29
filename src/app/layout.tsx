@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
+import { Chat } from '@/components/chat/Chat';
 import { BrandLockup } from '@/components/BrandLockup';
 import { site } from '@/data/site';
 import { archivo, azeretMono, generalSans } from './fonts';
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <BrandLockup />
         <main id="main" className="site-main">{children}</main>
         <Footer />
+        <Chat />
       </body>
     </html>
   );
