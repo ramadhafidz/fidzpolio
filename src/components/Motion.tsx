@@ -194,7 +194,7 @@ export function Motion() {
         const main = document.getElementById('main');
         const footer = document.querySelector<HTMLElement>('.site-footer');
         if (footer) animateChapterMascot(footer);
-        document.querySelectorAll<HTMLElement>('.site-footer h2, .email-row').forEach(revealSection);
+        document.querySelectorAll<HTMLElement>('.site-footer h2, .address-label, .email-row button').forEach(revealSection);
         main?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
           if (!chapters?.contains(element)) revealSection(element);
         });

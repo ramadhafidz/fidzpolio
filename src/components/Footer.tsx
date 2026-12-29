@@ -1,31 +1,83 @@
 'use client';
 
+import { useEffect, useRef, useState } from 'react';
 import { ChapterMascot } from './ChapterMascot';
-import { useState } from 'react';
 import { email, github, linkedin, cv } from '@/data/portfolio';
+import { site } from '@/data/site';
+
+function Envelope({ copied }: { copied: boolean }) {
+  return (
+    <svg className="contact-envelope" aria-hidden="true" viewBox="0 0 128 112" fill="currentColor">
+      <g className="envelope-stars">
+        <path d="M10 19h4v6h6v4h-6v6h-4v-6H4v-4h6zm100-7h4v4h4v4h-4v4h-4v-4h-4v-4h4z" />
+        <path fill="var(--c-accent-on-dark)" d="M26 5h4v4h-4zm90 29h6v6h-6zM5 85h5v5H5z" />
+      </g>
+      <g transform="rotate(9 64 62)">
+        <path fill="var(--c-accent-on-dark)" d="M16 48h8v-6h8v-6h8v-6h8v-6h8v-2h16v2h8v6h8v6h8v6h8v6h8v54H16z" />
+        <g className="envelope-letter">
+          <path fill="var(--cream)" stroke="var(--ink)" strokeWidth="2" d="M30 20h68v62H30z" />
+          <path fill={copied ? 'var(--ink)' : 'var(--violet)'} d={copied
+            ? 'M47 45h6v5h5v5h4v-5h5v-5h5v-5h5v-5h6v8h-5v5h-5v5h-5v5h-5v5h-7v-5h-5v-5h-4z'
+            : 'M48 39h4v-4h8v4h8v-4h8v4h4v12h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4h-4z'} />
+        </g>
+        <path d="M16 46h8v6h8v6h8v6h8v6h8v6h16v-6h8v-6h8v-6h8v-6h8v-6h8v56H16z" />
+        <path fill="var(--ink)" d="M16 46h8v6h8v6h8v6h8v6h8v6h16v-6h8v-6h8v-6h8v-6h8v-6h8v4h-6v6h-8v6h-8v6h-8v6h-8v6H54v-6h-8v-6h-8v-6h-8v-6h-8v-6h-6z" />
+        <path fill="var(--lime-deep)" d="M16 98h96v4H16z" />
+      </g>
+    </svg>
+  );
+}
+
+type CopyState = 'idle' | 'copied' | 'manual';
 
 export function Footer() {
-  const [message, setMessage] = useState('Copy email');
+  const [state, setState] = useState<CopyState>('idle');
+  const address = useRef<HTMLSpanElement>(null);
+  const reset = useRef<number | undefined>(undefined);
+  useEffect(() => () => window.clearTimeout(reset.current), []);
+
   async function copy() {
+    let result: CopyState;
     try {
       await navigator.clipboard.writeText(email);
-      setMessage('Copied ✓');
+      result = 'copied';
     } catch {
-      setMessage('Select the address to copy');
+      // Select only the address, leaving the arrow and artwork out of the clipboard.
+      if (address.current) window.getSelection()?.selectAllChildren(address.current);
+      result = 'manual';
     }
-    window.setTimeout(() => setMessage('Copy email'), 2400);
+    window.clearTimeout(reset.current);
+    setState(result);
+    reset.current = window.setTimeout(() => setState('idle'), result === 'manual' ? 5000 : 2400);
   }
+
+  const copied = state === 'copied';
   return (
-    <footer id="contact" className="site-footer">
+    <footer id="contact" className="site-footer" aria-labelledby="contact-title">
       <div className="wrap">
         <ChapterMascot action="mail" />
-        <h2>Let’s build something <em>that works.</em></h2>
-        <div className="email-row">
-          <a href={'mailto:' + email}>{email} ↗</a>
-          <button type="button" onClick={copy} aria-live="polite">{message}</button>
+        <div className="contact-main" data-copy={state}>
+          <p className="availability mono">Open to freelance work and internships</p>
+          <h2 id="contact-title">Got a<br /><em>weird idea?</em></h2>
+          <div className="email-row">
+            <a href={'mailto:' + email}>
+              <span className="address-label"><span ref={address}>{email}</span> <span aria-hidden="true">↗</span></span>
+              <Envelope copied={copied} />
+            </a>
+            <button type="button" onClick={copy}>
+              <svg viewBox="0 0 20 20" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" strokeWidth="1.7">
+                <path d={copied ? 'm2 10 5 5L18 4' : 'M7 7h10v11H7zM3 13H2V2h10v2'} />
+              </svg>
+              {copied ? 'Copied' : 'Copy email'}
+            </button>
+          </div>
+          <div className="copy-feedback" role="status">
+            {copied && <span className="sr-only">Email address copied.</span>}
+            {state === 'manual' && 'Copy the selected address manually.'}
+          </div>
         </div>
         <div className="footer-links">
-          <strong>Hafidz Ramadhan</strong>
+          <strong>{site.owner}</strong>
           <a href={github}>GitHub ↗</a>
           <a href={linkedin}>LinkedIn ↗</a>
           <a href={cv} download>Download CV ↓</a>

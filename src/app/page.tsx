@@ -123,11 +123,21 @@ export default function HomePage() {
             <div className="feature-grid">
               <h2 id="about-title">Hi, I’m<br /><em>Hafidz.</em></h2>
               <div className="bio">
-                <p data-entry>I’m Hafidz Ramadhan, a seventh-semester Informatics student at Universitas Sultan Ageng Tirtayasa in Indonesia.</p>
-                <p data-entry>My projects range from building with Laravel to running my Debian server and writing tools that help AI agents inspect NixOS.</p>
-                <div data-entry>
-                  <a className="button" href={cv} download>Download CV ↓</a>
-                  <a className="text-link" href="#contact">Let’s talk ↓</a>
+                <div className="bio-byline mono" data-entry>
+                  <span>{site.owner}</span>
+                  <span>Indonesia</span>
+                </div>
+                <p className="bio-lead" data-entry>I build web apps for clients and Linux tools for my own machine.</p>
+                <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
+                <div className="bio-end" data-entry>
+                  <div className="education">
+                    <span className="mono">Informatics · Semester 7</span>
+                    Universitas Sultan Ageng Tirtayasa
+                  </div>
+                  <div className="bio-actions">
+                    <a className="button" href="#contact">Let’s talk <span aria-hidden="true">↓</span></a>
+                    <a className="text-link" href={cv} download>Download CV ↓</a>
+                  </div>
                 </div>
               </div>
             </div>

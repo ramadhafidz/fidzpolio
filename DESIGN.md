@@ -102,8 +102,8 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and a screenshot or video poster. Label mockups as placeholders. |
 | Experience | Pair a CV download with three numbered records covering client work, open-source contributions, and personal infrastructure. Give each row one full-width link with an explicit destination. |
 | Playground | Use four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Show the profile banner first and label the other three illustrations as concept art. Keep private work and team credits visible in the selected description. |
-| About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
-| [Contact](src/components/Footer.tsx) | Show the email address, copy action, GitHub, LinkedIn, CV, and return link. If copying fails, keep the address available for manual selection. |
+| About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
+| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
 
 ### Chapter navigation
 
