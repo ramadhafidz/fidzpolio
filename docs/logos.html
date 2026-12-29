@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Logo fidzpolio · fidzpolio</title>
+<title>Orbit × Byte · fidzpolio</title>
 <link rel="stylesheet" href="../src/styles/tokens.css">
 <style>
   @font-face { font-family: Archivo; src: url(../src/fonts/archivo-200_900-normal.woff2); font-weight: 200 900 }
@@ -129,7 +129,7 @@
     align-items: center; gap: 3%; padding-block: 1rem; scroll-margin-top: var(--nav-height);
   }
   .words .choice + .choice { border-top: 1px solid var(--rule) }
-  .words .caption { justify-content: flex-start }
+  .words .caption { justify-content: flex-start; white-space: nowrap }
   .words .caption::after { order: -1; margin: 0 .4rem 0 0 }
   .words .note { min-height: 0 }
   .words .word { width: min(86%, 412px); max-width: none }
@@ -148,6 +148,35 @@
       transform-origin: center;
       animation: var(--move) 1.24s cubic-bezier(.77,0,.175,1);
     }
+    .playing.hybrid [data-move] { animation-duration: 1.8s }
+    .playing.hybrid .globe { --move: drift }
+    .playing.hybrid .moon { --move: orbit; animation-timing-function: linear; transform-origin: 370px 51px }
+    .playing.hybrid .trail { --move: retract }
+    .playing.hybrid .gaze { --move: track }
+    .playing.hybrid .lid { --move: blink; transform-origin: 375px 53px }
+    .playing.companion .first { --move: tick; animation-delay: 560ms; animation-duration: 1.24s }
+    .playing.companion .second { --move: tick; animation-delay: 750ms; animation-duration: 1.24s }
+    /* The two alphabets meet at a single moving edge, starting at the satellite. */
+    .playing.shift .smooth { --move: round-out; animation-timing-function: linear }
+    .playing.shift .pixels { --move: pixel-in; animation-timing-function: linear; visibility: visible }
+    .playing.shift .disc { --move: hide }
+    .playing.shift .visitor { --move: show }
+    @keyframes round-out {
+      15%, 86% { clip-path: inset(0 0 0 0) }
+      41%, 62% { clip-path: inset(0 100% 0 0) }
+    }
+    @keyframes pixel-in {
+      0%, 15%, 86%, 100% { clip-path: inset(0 0 0 100%) }
+      41%, 62% { clip-path: inset(0 0 0 0) }
+    }
+    @keyframes retract { 5%, 96% { opacity: 1 } 19%, 81% { opacity: 0 } }
+    @keyframes track {
+      17% { transform: translate(4px, 1px) }
+      35% { transform: translate(1px, 3px) }
+      57% { transform: translate(-4px, 0) }
+      74% { transform: translate(0, -3px) }
+    }
+    @keyframes blink { 46%, 60% { transform: scaleY(1) } 52%, 55% { transform: scaleY(.2) } }
     .playing.orbital .planet { --move: drift }
     @keyframes drift { 35%, 65% { transform: translateX(13px) } }
     .playing.orbital .satellite { --move: orbit; transform-origin: 370px 51px }
@@ -271,6 +300,31 @@
 </style>
 </head>
 <body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <g id="round-letters" fill-rule="evenodd">
+      <!-- Shared f and i crossbar -->
+      <path d="M9 78V38H0V24H9Q9 2 33 2H38V16H33Q25 16 25 24H58V78H42V38H25V78Z"/>
+      <path d="M103 2H119V78H103V72C99 77 93 80 86 80C71 80 61 67 61 51S71 22 86 22C93 22 99 25 103 30ZM104 51C104 32 77 32 77 51S104 70 104 51Z"/>
+      <path d="M124 24H170V36L144 64H171V78H123V66L149 38H124Z"/>
+      <path d="M175 24H191V30C195 25 201 22 208 22C223 22 233 35 233 51S223 80 208 80C201 80 195 77 191 72V99H175ZM190 51C190 70 217 70 217 51S190 32 190 51Z"/>
+      <path d="M293 51A29 29 0 1 1 235 51A29 29 0 1 1 293 51M277 51C277 32 251 32 251 51S277 70 277 51Z"/>
+      <path d="M297 2H313V78H297Z"/>
+    </g>
+    <g id="pixel-letters" fill-rule="evenodd">
+      <path d="M8 78V39H0V24H8V13H15V6H39V20H24V24H39V39H24V78Z M44 24H60V78H44Z"/>
+      <path d="M65 32H73V24H102V5H118V78H73V70H65ZM81 39V63H102V39Z"/>
+      <path d="M124 24H171V39H163V47H155V55H147V63H171V78H124V63H132V55H140V47H148V39H124Z"/>
+      <path d="M177 24H222V32H230V70H222V78H193V98H177ZM193 39V63H214V39Z"/>
+      <path d="M235 32H243V24H280V32H288V70H280V78H243V70H235ZM251 39V63H272V39Z"/>
+      <path d="M293 5H309V78H293Z M315 24H331V78H315Z"/>
+    </g>
+    <g id="helmet">
+      <path d="M336 38H343V31H350V24H381V31H388V38H395V70H388V78H343V70H336Z"/>
+      <path class="cut" d="M345 42H386V64H345Z"/>
+    </g>
+  </defs>
+</svg>
 <header>
   <div class="wrap row">
     <button class="brand" aria-label="Putar animasi logo yang dipilih">
@@ -285,23 +339,89 @@
 </header>
 <main class="wrap">
   <div class="intro row">
-    <h1>Wordmark<span>.</span></h1>
+    <h1>Orbit × Byte<span>.</span></h1>
     <p>Pilih salah satu versi untuk melihat tulisan fidzpolio di header.</p>
   </div>
-  <div class="words" role="group" aria-label="Logo berbentuk tulisan fidzpolio">
+  <div class="words" role="group" aria-label="Gabungan Orbit dan Byte">
     <button class="choice" aria-pressed="true">
+      <span class="caption row"><span class="index">16</span>Shift</span>
+      <svg class="mark shift word hybrid" viewBox="0 0 420 102" aria-hidden="true">
+        <g class="smooth" data-move>
+          <use href="#round-letters"/>
+          <circle cx="50" cy="10" r="8.8"/>
+          <path d="M320 24H336V78H320Z"/>
+          <circle cx="328" cy="10" r="8.8"/>
+        </g>
+        <g class="pixels" data-move visibility="hidden">
+          <use href="#pixel-letters"/>
+          <path d="M44 3H60V18H44Z M315 3H331V18H315Z"/>
+        </g>
+        <g class="globe" data-move>
+          <g class="disc" data-move>
+            <circle cx="370" cy="51" r="29"/>
+            <circle cx="370" cy="51" r="14.5" class="cut"/>
+          </g>
+          <g class="visitor" data-move opacity="0">
+            <g transform="translate(4 0)">
+              <use href="#helmet"/>
+              <g class="gaze" data-move>
+                <path d="M352 46H360V60H352Z"/>
+                <path class="lid" data-move d="M371 46H379V60H371Z"/>
+              </g>
+            </g>
+          </g>
+          <g class="moon" data-move>
+            <g class="trail" data-move>
+              <path d="M347 67C330 98 401 63 401 38" fill="none" stroke="var(--paper)" stroke-width="10"/>
+              <path d="M347 67C330 98 401 63 401 38" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <circle class="spot" cx="401" cy="35" r="8.5" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+          </g>
+        </g>
+      </svg>
+      <span class="note">Saat satelit berputar, huruf-huruf Orbit berubah menjadi piksel dan Byte muncul di ujung nama.</span>
+    </button>
+    <button class="choice" aria-pressed="false">
+      <span class="caption row"><span class="index">17</span>Pixel Orbit</span>
+      <svg class="mark companion word hybrid" viewBox="0 0 420 102" aria-hidden="true">
+        <use href="#round-letters"/>
+        <path d="M320 24H336V78H320Z"/>
+        <path class="first" data-move d="M42 2H58V18H42Z"/>
+        <path class="second" data-move d="M320 2H336V18H320Z"/>
+        <g class="globe" data-move>
+          <g transform="translate(4 0)">
+            <use href="#helmet"/>
+            <g class="gaze" data-move>
+              <path d="M352 46H360V60H352Z"/>
+              <path class="lid" data-move d="M371 46H379V60H371Z"/>
+            </g>
+          </g>
+          <g class="moon" data-move>
+            <g class="trail" data-move>
+              <path d="M345 68C330 109 408 70 404 38" fill="none" stroke="var(--paper)" stroke-width="10"/>
+              <path d="M345 68C330 109 408 70 404 38" fill="none" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/>
+            </g>
+            <path class="spot" d="M396 28H412V44H396Z" stroke="var(--paper)" stroke-width="5" paint-order="stroke"/>
+          </g>
+        </g>
+      </svg>
+      <span class="note">Byte menjadi huruf o terakhir. Matanya mengikuti satelit merah saat kedua titik i melompat.</span>
+    </button>
+  </div>
+  <div class="tools row">
+    <span id="selected" class="label" aria-live="polite"></span>
+    <button id="play">Putar semua
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
+    </button>
+  </div>
+  <details>
+    <summary class="label">Orbit, Byte, dan Relay versi awal</summary>
+  <div class="words" role="group" aria-label="Logo berbentuk tulisan fidzpolio">
+    <button class="choice" aria-pressed="false">
       <span class="caption row"><span class="index">13</span>Orbit</span>
       <svg class="mark orbital word" viewBox="0 0 420 102" aria-hidden="true">
-        <g fill-rule="evenodd">
-          <!-- Shared f and i crossbar -->
-          <path d="M9 78V38H0V24H9Q9 2 33 2H38V16H33Q25 16 25 24H58V78H42V38H25V78Z"/>
-          <circle cx="50" cy="10" r="8.8"/>
-          <path d="M103 2H119V78H103V72C99 77 93 80 86 80C71 80 61 67 61 51S71 22 86 22C93 22 99 25 103 30ZM104 51C104 32 77 32 77 51S104 70 104 51Z"/>
-          <path d="M124 24H170V36L144 64H171V78H123V66L149 38H124Z"/>
-          <path d="M175 24H191V30C195 25 201 22 208 22C223 22 233 35 233 51S223 80 208 80C201 80 195 77 191 72V99H175ZM190 51C190 70 217 70 217 51S190 32 190 51Z"/>
-          <path d="M293 51A29 29 0 1 1 235 51A29 29 0 1 1 293 51M277 51C277 32 251 32 251 51S277 70 277 51Z"/>
-          <path d="M297 2H313V78H297Z"/>
-        </g>
+        <use href="#round-letters"/>
+        <circle cx="50" cy="10" r="8.8"/>
         <g class="planet" data-move>
           <circle cx="370" cy="51" r="29"/>
           <circle cx="370" cy="51" r="14.5" class="cut window" data-move/>
@@ -320,19 +440,11 @@
     <button class="choice" aria-pressed="false">
       <span class="caption row"><span class="index">14</span>Byte</span>
       <svg class="mark arcade word" viewBox="0 0 424 102" aria-hidden="true">
-        <g fill-rule="evenodd">
-          <path d="M8 78V39H0V24H8V13H15V6H39V20H24V24H39V39H24V78Z M44 24H60V78H44Z"/>
-          <path class="first" data-move d="M44 3H60V18H44Z"/>
-          <path d="M65 32H73V24H102V5H118V78H73V70H65ZM81 39V63H102V39Z"/>
-          <path d="M124 24H171V39H163V47H155V55H147V63H171V78H124V63H132V55H140V47H148V39H124Z"/>
-          <path d="M177 24H222V32H230V70H222V78H193V98H177ZM193 39V63H214V39Z"/>
-          <path d="M235 32H243V24H280V32H288V70H280V78H243V70H235ZM251 39V63H272V39Z"/>
-          <path d="M293 5H309V78H293Z M315 24H331V78H315Z"/>
-          <path class="second" data-move d="M315 3H331V18H315Z"/>
-        </g>
+        <use href="#pixel-letters"/>
+        <path class="first" data-move d="M44 3H60V18H44Z"/>
+        <path class="second" data-move d="M315 3H331V18H315Z"/>
         <g class="bot" data-move>
-          <path d="M336 38H343V31H350V24H381V31H388V38H395V70H388V78H343V70H336Z"/>
-          <path class="cut" d="M345 42H386V64H345Z"/>
+          <use href="#helmet"/>
           <g class="look" data-move>
             <path d="M352 46H360V60H352Z"/>
             <path d="M371 46H379V60H371Z" class="blink" data-move/>
@@ -361,12 +473,7 @@
       <span class="note">Gerak dari titik i merambat lewat z merah hingga titik terakhir berubah menjadi kursor.</span>
     </button>
   </div>
-  <div class="tools row">
-    <span id="selected" class="label" aria-live="polite"></span>
-    <button id="play">Putar semua
-      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1L14 8L3 15Z" fill="currentColor"/></svg>
-    </button>
-  </div>
+  </details>
   <details>
     <summary class="label">Simbol dan maskot dari seri sebelumnya</summary>
   <div class="grid new" role="group" aria-label="Simbol dan maskot">
@@ -535,13 +642,19 @@
   const selected = document.querySelector('#selected');
   const hover = matchMedia('(hover:hover) and (pointer:fine)');
   const reduced = matchMedia('(prefers-reduced-motion:reduce)');
+  const hovered = new Map();
 
   function play(button) {
     const mark = button.querySelector('svg');
     if (reduced.matches || mark.classList.contains('playing')) return;
     mark.classList.add('playing');
-    Promise.allSettled(mark.getAnimations({subtree:true}).map(a => a.finished))
-      .then(() => mark.classList.remove('playing'));
+    Promise.allSettled(mark.getAnimations({subtree:true}).map(a => a.finished)).then(() => {
+      mark.classList.remove('playing');
+      if (hovered.has(button) && mark.isConnected && !reduced.matches) {
+        clearTimeout(hovered.get(button));
+        hovered.set(button, setTimeout(() => play(button), 750));
+      }
+    });
   }
 
   function select(choice) {
@@ -559,13 +672,15 @@
   }
 
   for (const button of [brand, ...choices]) {
-    let repeat;
     button.addEventListener('pointerenter', e => {
       if (!hover.matches || e.pointerType !== 'mouse' || reduced.matches) return;
+      hovered.set(button, null);
       play(button);
-      repeat = setInterval(() => play(button), 1240 + 750);
     });
-    button.addEventListener('pointerleave', () => clearInterval(repeat));
+    button.addEventListener('pointerleave', () => {
+      clearTimeout(hovered.get(button));
+      hovered.delete(button);
+    });
     button.addEventListener('click', () => {
       if (button !== brand) {
         select(button);
