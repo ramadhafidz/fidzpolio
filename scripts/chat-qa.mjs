@@ -99,7 +99,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height);
     if (name === 'closed') {
       assert.ok(box.width >= 44 && box.height >= 44);
-      if (phone) assert.ok(box.width <= 80);
+      if (phone) assert.equal(box.width, 60);
       assert.equal((await launcher.innerText()).trim(), phone ? 'AI' : 'ASK MY AI');
     } else {
       if (phone) assert.deepEqual(box, { x: 0, y: 0, width, height });

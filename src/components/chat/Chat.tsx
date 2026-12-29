@@ -64,9 +64,9 @@ export function Chat() {
           <path fill="currentColor" stroke="var(--ink)" strokeWidth="2"
             d="M9 1H147V5H151V9H155V35H151V39H147V43H39V48H33V53H23V43H9V39H5V35H1V9H5V5H9Z" />
         </svg>
-        <svg className={`${styles.bubble} ${styles.compact}`} viewBox="0 0 72 46" preserveAspectRatio="none" aria-hidden="true">
+        <svg className={`${styles.bubble} ${styles.compact}`} viewBox="0 0 60 38" preserveAspectRatio="none" aria-hidden="true">
           <path fill="currentColor" stroke="var(--ink)" strokeWidth="2"
-            d="M9 1H63V5H67V9H71V29H67V33H63V37H31V41H27V45H19V37H9V33H5V29H1V9H5V5H9Z" />
+            d="M7 1H53V4H56V7H59V25H56V28H53V31H26V34H23V37H16V31H7V28H4V25H1V7H4V4H7Z" />
         </svg>
         <svg data-icon="" className={styles.mascot} viewBox="336 -3 74 88" fill="currentColor" aria-hidden="true">
           <Mascot />

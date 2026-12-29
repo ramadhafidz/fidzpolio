@@ -131,7 +131,7 @@ Keep every action available by keyboard and touch. Hover can reinforce an action
 
 ### AI chat
 
-Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On phones, use a compact 72 × 44px button with just the mascot and “AI” inside a stepped bubble. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Keep the quota readable over the skyline, and keep direct contact links available when the AI is offline.
+Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On phones, use a compact 60 × 44px touch target around a 60 × 32px bubble with just the mascot and “AI”. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Keep the quota readable over the skyline, and keep direct contact links available when the AI is offline.
 
 On desktop, reveal the floating panel from the bubble in pixel steps over 690ms. A second layer follows 35ms later, leaving a lime edge. Reverse the steps on close over 425ms.
 
