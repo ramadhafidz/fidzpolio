@@ -1,254 +1,166 @@
 'use client';
 
+import { gsap } from 'gsap';
+import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 import Link from 'next/link';
 import { useEffect, useRef } from 'react';
 
-const morphDuration = 560;
-const rotationDuration = 620;
-const idleDuration = 750;
-const circlePathData = 'M50 0 A50 50 0 1 1 49.999 0 Z';
-const sampleCount = 120;
+// Each glyph has the same baseline in rounded and pixel forms. The joined fi splits at
+// the crossbar so that its two stems can move independently without a seam.
+const letters = [
+  {
+    name: 'f',
+    rounded: 'M9 78V38H0V24H9Q9 2 33 2H38V16H33Q25 16 25 24H42V38H25V78Z',
+    byte: 'M8 78V39H0V24H8V13H15V6H39V20H24V24H39V39H24V78Z',
+  },
+  {
+    name: 'i',
+    rounded: 'M42 24H58V78H42Z M50 1.2A8.8 8.8 0 1 1 50 18.8A8.8 8.8 0 1 1 50 1.2Z',
+    byte: 'M44 24H60V78H44Z M44 3H60V18H44Z',
+  },
+  {
+    name: 'd',
+    rounded: 'M103 2H119V78H103V72C99 77 93 80 86 80C71 80 61 67 61 51S71 22 86 22C93 22 99 25 103 30ZM104 51C104 32 77 32 77 51S104 70 104 51Z',
+    byte: 'M65 32H73V24H102V5H118V78H73V70H65ZM81 39V63H102V39Z',
+  },
+  {
+    name: 'z',
+    rounded: 'M124 24H170V36L144 64H171V78H123V66L149 38H124Z',
+    byte: 'M124 24H171V39H163V47H155V55H147V63H171V78H124V63H132V55H140V47H148V39H124Z',
+  },
+  {
+    name: 'p',
+    rounded: 'M175 24H191V30C195 25 201 22 208 22C223 22 233 35 233 51S223 80 208 80C201 80 195 77 191 72V99H175ZM190 51C190 70 217 70 217 51S190 32 190 51Z',
+    byte: 'M177 24H222V32H230V70H222V78H193V98H177ZM193 39V63H214V39Z',
+  },
+  {
+    name: 'o',
+    rounded: 'M293 51A29 29 0 1 1 235 51A29 29 0 1 1 293 51ZM277 51C277 32 251 32 251 51S277 70 277 51Z',
+    byte: 'M235 32H243V24H280V32H288V70H280V78H243V70H235ZM251 39V63H272V39Z',
+  },
+  {
+    name: 'l',
+    rounded: 'M297 2H313V78H297Z',
+    byte: 'M293 5H309V78H293Z',
+  },
+  {
+    name: 'last-i',
+    rounded: 'M320 24H336V78H320Z M328 1.2A8.8 8.8 0 1 1 328 18.8A8.8 8.8 0 1 1 328 1.2Z',
+    byte: 'M315 24H331V78H315Z M315 3H331V18H315Z',
+  },
+];
 
-type Point = { x: number; y: number };
-
-const ease = (value: number) => value < 0.5
-  ? 4 * value * value * value
-  : 1 - Math.pow(-2 * value + 2, 3) / 2;
-
-const samplePath = (path: SVGPathElement): Point[] => {
-  const length = path.getTotalLength();
-  return Array.from({ length: sampleCount }, (_, index) => {
-    const point = path.getPointAtLength(length * index / sampleCount);
-    return { x: point.x, y: point.y };
-  });
+const mascot = {
+  rounded: 'M400 51A30 29 0 1 1 340 51A30 29 0 1 1 400 51Z',
+  byte: 'M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z',
 };
 
-const toPathData = (points: Point[]) => `M${points
-  .map(({ x, y }) => `${x.toFixed(2)},${y.toFixed(2)}`)
-  .join(' L')} Z`;
+export function Mascot() {
+  return (
+    <g data-mascot="">
+      <g data-antenna="">
+        <path data-stem="" d="M380 29L394 10L398 14L386 32Z" />
+        <rect data-tip="" x="387" y="3" width="18" height="18" rx="9" fill="var(--c-accent)" />
+      </g>
+      <path data-head="" d={mascot.rounded} />
+      <g data-eyes="" fill="var(--c-bg)">
+        <rect x="355" y="41" width="10" height="20" rx="5" />
+        <rect data-lid="" x="375" y="41" width="10" height="20" rx="5" />
+      </g>
+    </g>
+  );
+}
+
+function createShift(svg: SVGSVGElement) {
+  gsap.registerPlugin(MorphSVGPlugin);
+  const select = gsap.utils.selector(svg);
+  // A single mirrored wave keeps each letter intact at both ends of the trip.
+  const wave = gsap.timeline({ repeat: 1, yoyo: true, repeatDelay: 0.72 });
+  const glyphs = svg.querySelectorAll<SVGPathElement>('[data-glyph]');
+  glyphs.forEach((path, i) => {
+    const start = (letters.length - i) * 0.075;
+    wave.to(path, { morphSVG: letters[i].byte, duration: 0.42, ease: 'power2.inOut' }, start);
+    wave.to(path, { y: -4, duration: 0.2, ease: 'sine.inOut', repeat: 1, yoyo: true }, start);
+  });
+  const pixelate = { duration: 0.42, ease: 'power2.inOut' };
+  wave.to(select('[data-head]'), { ...pixelate, morphSVG: mascot.byte }, 0);
+  wave.to(select('[data-stem]'), { ...pixelate, morphSVG: 'M380 32V16H388V8H400V16H392V24H388V32Z' }, 0);
+  wave.to(select('[data-tip]'), { ...pixelate, attr: { rx: 0 } }, 0);
+  wave.to(select('[data-eyes] rect'), { ...pixelate, attr: { rx: 0, width: 12, height: 16, y: 43 } }, 0);
+  wave.to(select('[data-mascot]'), { y: -6, duration: 0.2, ease: 'sine.inOut', repeat: 1, yoyo: true }, 0);
+  wave.to(select('[data-antenna]'), { rotation: -18, svgOrigin: '383 30', duration: 0.24, repeat: 1, yoyo: true, ease: 'sine.inOut' }, 0.06);
+  wave.to(select('[data-eyes]'), { x: -6, duration: 0.26, ease: 'power2.out' }, 0.12);
+
+  return gsap.timeline({ paused: true })
+    .add(wave, 0)
+    .to(select('[data-lid]'), { scaleY: 0.14, svgOrigin: '380 51', duration: 0.1, repeatDelay: 0.06, yoyo: true, repeat: 1, ease: 'sine.inOut' }, wave.duration() + 0.2);
+}
 
 export function BrandLockup() {
   const linkRef = useRef<HTMLAnchorElement>(null);
   const markRef = useRef<SVGSVGElement>(null);
-  const groupRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
     const link = linkRef.current;
     const svg = markRef.current;
-    const group = groupRef.current;
-    if (!link || !svg || !group) return;
+    if (!link || !svg) return;
 
-    const paths = Array.from(group.querySelectorAll<SVGPathElement>('[data-morph]'));
-    if (paths.length !== 4) return;
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let shift: gsap.core.Timeline | undefined;
+    let hovered = false;
+    let timer: number | undefined;
 
-    const originalData = paths.map((path) => path.getAttribute('d') ?? '');
-    const starts = paths.map(samplePath);
-    const helper = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-    helper.setAttribute('d', circlePathData);
-    helper.setAttribute('fill', 'none');
-    svg.append(helper);
-    const ends = samplePath(helper);
-    helper.remove();
-    const circleData = toPathData(ends);
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-
-    let morph = 0;
-    let rotation = 0;
-    let active = false;
-    let pointerActive = false;
-    let focusActive = false;
-    let frame = 0;
-    let timer: number | null = null;
-    let generation = 0;
-
-    const renderMorph = () => {
-      const amount = ease(morph);
-      paths.forEach((path, pathIndex) => {
-        if (morph <= 0) {
-          path.setAttribute('d', originalData[pathIndex]);
-          return;
-        }
-        if (morph >= 1) {
-          path.setAttribute('d', circleData);
-          return;
-        }
-        path.setAttribute('d', toPathData(starts[pathIndex].map((start, pointIndex) => ({
-          x: start.x + (ends[pointIndex].x - start.x) * amount,
-          y: start.y + (ends[pointIndex].y - start.y) * amount,
-        }))));
+    function play() {
+      if (reduced.matches || shift?.isActive()) return;
+      window.clearTimeout(timer);
+      shift ??= createShift(svg!).eventCallback('onComplete', () => {
+        if (hovered) timer = window.setTimeout(play, 750);
       });
+      shift.restart();
+    }
+
+    const enter = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') return;
+      hovered = true;
+      play();
     };
-
-    const renderRotation = () => group.setAttribute('transform', `rotate(${rotation} 130 130)`);
-
-    const cancel = () => {
-      generation += 1;
-      cancelAnimationFrame(frame);
-      if (timer !== null) window.clearTimeout(timer);
-      timer = null;
-      return generation;
-    };
-
-    const tweenRotation = (
-      from: number,
-      to: number,
-      duration: number,
-      token: number,
-      done?: () => void,
-    ) => {
-      const start = performance.now();
-      const tick = (now: number) => {
-        if (token !== generation) return;
-        const progress = Math.min(1, (now - start) / duration);
-        rotation = from + (to - from) * ease(progress);
-        renderRotation();
-        if (progress < 1) frame = requestAnimationFrame(tick);
-        else done?.();
-      };
-      frame = requestAnimationFrame(tick);
-    };
-
-    const loop = (token: number) => {
-      if (token !== generation || !active || reducedMotion.matches) return;
-      tweenRotation(rotation, rotation + 90, rotationDuration, token, () => {
-        if (token !== generation || !active) return;
-        timer = window.setTimeout(() => {
-          timer = null;
-          loop(token);
-        }, idleDuration);
-      });
-    };
-
-    const enter = () => {
-      if (active || reducedMotion.matches) return;
-      active = true;
-      const token = cancel();
-      const fromMorph = morph;
-      const fromRotation = rotation;
-      const start = performance.now();
-      const tick = (now: number) => {
-        if (token !== generation) return;
-        const morphProgress = Math.min(1, (now - start) / morphDuration);
-        const rotationProgress = Math.min(1, (now - start) / rotationDuration);
-        morph = fromMorph + (1 - fromMorph) * ease(morphProgress);
-        rotation = fromRotation + 90 * ease(rotationProgress);
-        renderMorph();
-        renderRotation();
-        if (morphProgress < 1 || rotationProgress < 1) frame = requestAnimationFrame(tick);
-        else {
-          morph = 1;
-          rotation = fromRotation + 90;
-          renderMorph();
-          renderRotation();
-          loop(token);
-        }
-      };
-      frame = requestAnimationFrame(tick);
-    };
-
     const leave = () => {
-      if (!active && morph === 0) return;
-      active = false;
-      const token = cancel();
-      const fromMorph = morph;
-      const fromRotation = rotation;
-      const remainder = ((fromRotation % 360) + 360) % 360;
-      const target = remainder > 180 ? fromRotation + 360 - remainder : fromRotation - remainder;
-      const start = performance.now();
-      const tick = (now: number) => {
-        if (token !== generation) return;
-        const progress = Math.min(1, (now - start) / morphDuration);
-        const eased = ease(progress);
-        morph = fromMorph * (1 - eased);
-        rotation = fromRotation + (target - fromRotation) * eased;
-        renderMorph();
-        renderRotation();
-        if (progress < 1) frame = requestAnimationFrame(tick);
-        else {
-          morph = 0;
-          rotation = target;
-          renderMorph();
-          renderRotation();
-        }
-      };
-      frame = requestAnimationFrame(tick);
+      hovered = false;
+      window.clearTimeout(timer);
+    };
+    const tap = (event: PointerEvent) => {
+      if (event.pointerType !== 'mouse') play();
+    };
+    const focus = () => {
+      if (link.matches(':focus-visible')) play();
+    };
+    const reset = () => {
+      leave();
+      shift?.pause(0);
     };
 
-    const onPointerEnter = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      pointerActive = true;
-      enter();
-    };
-    const onPointerLeave = (event: PointerEvent) => {
-      if (event.pointerType !== 'mouse') return;
-      pointerActive = false;
-      if (!focusActive) leave();
-    };
-    const onFocus = () => {
-      focusActive = true;
-      enter();
-    };
-    const onBlur = () => {
-      focusActive = false;
-      if (!pointerActive) leave();
-    };
-    const onMotionChange = () => {
-      if (reducedMotion.matches) {
-        cancel();
-        active = false;
-        morph = 0;
-        rotation = Math.round(rotation / 360) * 360;
-        renderMorph();
-        renderRotation();
-      } else if (pointerActive || focusActive) {
-        active = false;
-        enter();
-      }
-    };
-
-    renderMorph();
-    renderRotation();
-    link.addEventListener('pointerenter', onPointerEnter);
-    link.addEventListener('pointerleave', onPointerLeave);
-    link.addEventListener('focus', onFocus);
-    link.addEventListener('blur', onBlur);
-    reducedMotion.addEventListener('change', onMotionChange);
-
+    link.addEventListener('pointerenter', enter);
+    link.addEventListener('pointerleave', leave);
+    link.addEventListener('pointerdown', tap);
+    link.addEventListener('focus', focus);
+    reduced.addEventListener('change', reset);
     return () => {
-      cancel();
-      link.removeEventListener('pointerenter', onPointerEnter);
-      link.removeEventListener('pointerleave', onPointerLeave);
-      link.removeEventListener('focus', onFocus);
-      link.removeEventListener('blur', onBlur);
-      reducedMotion.removeEventListener('change', onMotionChange);
+      reset();
+      shift?.kill();
+      link.removeEventListener('pointerenter', enter);
+      link.removeEventListener('pointerleave', leave);
+      link.removeEventListener('pointerdown', tap);
+      link.removeEventListener('focus', focus);
+      reduced.removeEventListener('change', reset);
     };
   }, []);
 
   return (
     <Link className="brand" href="/" aria-label="fidzpolio, home" ref={linkRef}>
-      <svg
-        aria-hidden="true"
-        className="brand__mark"
-        focusable="false"
-        ref={markRef}
-        viewBox="0 0 260 260"
-      >
-        <g ref={groupRef}>
-          <g transform="translate(20 20)">
-            <path className="brand__part--ink" data-morph="true" d="M0 100 A100 100 0 0 1 100 0 V100 Z" />
-          </g>
-          <g transform="translate(140 20)">
-            <path className="brand__part--accent" data-morph="true" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
-          </g>
-          <g transform="translate(20 140)">
-            <path className="brand__part--accent" data-morph="true" d="M0 0 H100 V100 H0 Z" />
-          </g>
-          <g transform="translate(140 140)">
-            <path className="brand__part--ink" data-morph="true" d="M0 0 H100 A100 100 0 0 1 0 100 Z" />
-          </g>
-        </g>
+      <svg ref={markRef} className="brand__mark" viewBox="0 0 420 102" fill="currentColor" fillRule="evenodd" aria-hidden="true" focusable="false">
+        {letters.map(({ name, rounded }) => <path key={name} data-glyph={name} d={rounded} />)}
+        <Mascot />
       </svg>
-      <span className="brand__wordmark">fidzpolio<span className="brand__period" aria-hidden="true">.</span></span>
     </Link>
   );
 }

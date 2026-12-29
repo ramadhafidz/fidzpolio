@@ -1,12 +1,22 @@
 # fidzpolio · Sistem desain
 
-Portofolio Hafidz Ramadhan memakai gaya editorial. Judul besar mengarahkan perhatian, nomor kecil membantu pembaca menemukan bagian, dan garis mendatar memisahkan isi. Pengunjung bisa memindai pekerjaan Hafidz dengan cepat atau berhenti untuk bermain di Lab.
+## Arah visual — Swiss Editorial × Pixel Art
 
-![Contoh tipografi, palet, tombol, baris indeks, dan panel Silicon Bay 03](docs/fidzpolio.png)
+Portofolio Hafidz Ramadhan memadukan tata letak editorial bergaya Swiss dengan pixel art. Grid, judul besar, nomor indeks, dan garis mendatar memandu pembaca. Karakter dan objek piksel mengundang mereka untuk berinteraksi.
+
+Logo memperlihatkan hubungan keduanya dalam satu objek. Dalam keadaan diam, huruf dan wajah memakai **bentuk vektor geometris** dengan kurva halus. Saat berinteraksi, bentuk yang sama berubah menjadi **pixel art** dengan tepi bertangga. Mata, antena, dan titik violet tetap berada di tempat yang mudah dikenali sepanjang transisi.
+
+### Cara memadukan keduanya
+
+- **Hero** mempertemukan kedua gaya sejak halaman dibuka. Biarkan piksel bergerak di ruang kosong di atas judul. Jaga bentuk huruf, kontras, dan posisi teks saat bidang piksel merespons penunjuk.
+- **Selected Work, Experience, dan About** mengutamakan keterbacaan. Pertahankan tipografi editorial untuk judul, isi, dan navigasi. Jika memakai aksen piksel, pilih detail kecil seperti ikon yang menandai interaksi.
+- **Saat mengubah bentuk**, pertahankan siluet utama, warna aksen, dan fungsi objek. Gunakan satu ukuran piksel dasar per ilustrasi. Susun kurva sebagai undakan yang jelas dan periksa hasilnya pada ukuran tampil sebenarnya.
+
+![Contoh tipografi, palet, tombol, baris indeks, dan ilustrasi proyek](docs/fidzpolio.png)
 
 ## Cara memakai panduan ini
 
-Mulai dari pola yang paling dekat dengan isi baru. Gunakan **Focus** untuk daftar karya, **Systems** untuk menjelaskan alur, **Lab** untuk pengalaman interaktif, dan **About** untuk cerita singkat beserta tautan. Pertahankan tepi kiri, urutan judul, dan gaya interaksi saat isi berubah.
+Mulai dari pola yang paling dekat dengan isi baru. Gunakan **Selected Work** untuk tiga karya utama, **Experience** untuk kontribusi, **Playground** untuk eksplorasi, **About** untuk pendidikan dan profil, serta **Contact** untuk email dan tautan profesional. Pertahankan tepi kiri, urutan judul, dan gaya interaksi saat isi berubah.
 
 - [Token CSS](src/styles/tokens.css) menentukan warna, keluarga huruf, lebar, dan jarak global. Pakai nama variabel dalam CSS. Nilai di bawah membantu saat membuat desain.
 - [Stylesheet utama](src/app/portfolio.css) dan [beranda](src/app/page.tsx) memuat pola yang bisa dipakai ulang. Jika keputusan visual global berubah, perbarui panduan dan contoh terkait bersama implementasinya.
@@ -14,27 +24,28 @@ Mulai dari pola yang paling dekat dengan isi baru. Gunakan **Focus** untuk dafta
 
 ## Identitas dan bahasa
 
-Gunakan [BrandLockup](src/components/BrandLockup.tsx) utuh di kiri atas. Pertahankan empat bentuk geometris, nama **fidzpolio** dalam huruf kecil dan titik merah. Di dalam kalimat, tulis `fidzpolio` tanpa titik tambahan. Nama pemilik ditulis **Hafidz Ramadhan**.
+Gunakan [BrandLockup](src/components/BrandLockup.tsx) utuh di kiri atas. Gunakan nama **fidzpolio** dalam huruf kecil. Huruf “o” terakhir selalu berupa wajah dengan antena bertitik violet. Di dalam kalimat, tulis `fidzpolio` tanpa titik tambahan. Nama pemilik ditulis **Hafidz Ramadhan**.
 
 Tulis isi situs dalam bahasa Inggris dengan sudut pandang orang pertama. Gunakan kalimat pendek dan kata kerja yang menjelaskan tindakan, misalnya “Explore my work” atau “Back to top”. Tulis judul dalam kapitalisasi kalimat dan biarkan CSS mengatur huruf kapital.
 
 Tandai prototipe dan konsep dengan jelas. Tampilkan nama proyek, hasil, detail server, gambar, dan kontak hanya jika datanya sudah tersedia. Ikuti [ruang lingkup portofolio](scope-portfolio.md).
 
-## Warna
+## Warna Arcade
+
+Palet tetap memakai krem dan tinta near-black tanpa pengaturan tema. Playground dan Contact memakai latar gelap sebagai bagian dari komposisi halaman.
 
 | Peran | Token | Nilai | Pemakaian |
 | --- | --- | --- | --- |
-| Latar utama | `--c-bg` | `#F3F2EE` | Halaman dan teks tombol gelap |
-| Kertas | `--c-paper` | `#E4E2DB` | Bidang penuh untuk bagian Systems |
-| Putih | `--c-surface` | `#FFFFFF` | Permukaan netral bila media memerlukannya |
-| Tinta | `--c-fg` | `#111110` | Judul, garis utama, tombol, pita teknologi |
-| Teks sekunder | `--c-muted` | `#565750` | Paragraf penjelas, keterangan, navigasi |
-| Garis halus | `--c-line` | `#D0CEC5` | Pemisah dekoratif |
-| Garis penghubung | `--c-line-strong` | `#96958C` | Hubungan antarlangkah |
-| Vermilion | `--c-accent` | `#B52F1D` | Nomor, label, fokus, progres baca, satu kata pada hero |
-| Teks di atas aksen | `--c-accent-ink` | `#FFFAF4` | Teks terseleksi |
+| Warm cream | `--c-bg` | `#F4EFE6` | Latar halaman, teks tombol gelap |
+| Near-black | `--c-fg` | `#101014` | Tinta utama, tombol, pita teknologi |
+| Lime green | `--c-lime` | `#A3E635` | Interaksi tombol hero, pemisah pita teknologi |
+| Lime gelap | `--lime-deep` | `#65A30D` | Aksen dekoratif pada krem. Hindari sebagai teks kecil. |
+| Violet | `--c-accent` | `#7C3AED` | Aksen pada krem, termasuk logo, Ledger, judul hero, tautan dan fokus |
+| Soft violet | `--c-accent-on-dark` | `#8B5CF6` | Aksen grafis pada bidang gelap |
 
-Pertahankan satu aksen utama. Gunakan teks atau bentuk untuk memperjelas status. Warna asli ikon teknologi boleh muncul di pita teknologi. Palet permainan hanya berlaku di dalam panel Lab.
+Gunakan **violet pada krem** dan **soft violet pada near-black**. Untuk teks kecil di bidang gelap, gunakan krem atau lime. Kontras soft violet terhadap near-black sebesar 4,48∶1, sedikit di bawah target 4,5∶1 untuk teks biasa. Pasangkan tombol lime dengan teks near-black. Pita teknologi memakai nama stack dalam huruf mono dan tanda bintang lime.
+
+Turunkan warna netral dengan mencampur tinta ke dalam krem di ruang sRGB. Gunakan 4% tinta untuk bidang Experience (`--c-paper`), 16% untuk garis halus (`--c-line`), 45% untuk penghubung (`--c-line-strong`) dan 70% untuk teks sekunder (`--c-muted`). Teks seleksi memakai krem (`--c-accent-ink`) di atas violet.
 
 ## Tipografi
 
@@ -42,58 +53,65 @@ Gunakan [font lokal](src/app/fonts.ts). Ukuran mengikuti lebar layar melalui `cl
 
 | Elemen | Huruf dan bobot | Ukuran | Tinggi baris / jarak huruf |
 | --- | --- | --- | --- |
-| Hero | Archivo 900 | `clamp(3.4rem, 8.6vw, 8.5rem)` | 0.78 / −0.065em |
+| Hero | Archivo 900 | `clamp(3.4rem, 8.6vw, 8.125rem)` | 0.78 / −0.065em |
 | Hero sampai 760 px | Archivo 900 | `clamp(2.45rem, 10.8vw, 4rem)` | 0.88 / −0.065em |
-| Judul bagian | Archivo 850 | `clamp(2.4rem, 5.5vw, 5rem)` | 0.88 / −0.045em |
-| Judul baris indeks | Archivo 850 | `clamp(1.4rem, 2.5vw, 2rem)` | Mengikuti isi / −0.02em |
+| Judul bagian | Archivo 900 | `min(7vw, 10vh, 6.5rem)` pada panel horizontal | 0.87 / −0.055em |
+| Pilihan proyek | Archivo 850 | `clamp(1.85rem, 3.3vw, 3.25rem)` | 1 / −0.045em |
 | Isi | General Sans 400 | `1rem` | 1.55 / normal |
 | Label bagian dan nomor indeks | Azeret Mono 500 | `0.68rem` | Mengikuti isi / +0.04em |
-| Nama pada logo | Plus Jakarta Sans 700 | `1.16rem`, lalu `1rem` sampai 480 px | 1 / normal |
+| Nama pada logo | SVG khusus | 9rem, lalu 7.25rem pada ponsel | Proporsional |
 
-Batasi judul bagian hingga 16ch dan paragraf pendamping hingga 25rem pada desktop. Khusus hero, satu kata seperti “ideas” boleh memakai General Sans merah dalam huruf kecil. Sisakan ruang kosong di atas judul untuk bidang piksel interaktif.
+Batasi judul bagian hingga 16ch dan paragraf pendamping hingga 25rem pada desktop. Pada tagline “Weird ideas that work.”, gunakan huruf kecil pixel art violet untuk “ideas”. Bentuk huruf digambar dalam SVG dengan grid 34 × 10, dengan teks yang tetap tersedia bagi pembaca layar. Perbesar “ideas” hingga 134% dan miringkan 14,5° ke atas ke arah kanan hingga menumpuk di depan tiga kata lainnya. Gunakan garis tepi krem tipis agar setiap huruf tetap terbaca. Sisakan ruang kosong di atas judul untuk bidang piksel interaktif.
 
 ## Tata letak
 
 - Gunakan `.wrap` dengan lebar maksimum **1160 px** dan margin otomatis. Jarak minimum dari tepi layar mengikuti `--gutter` sebesar `clamp(1.25rem, 5vw, 5rem)`.
-- Gunakan `.section` dengan jarak vertikal `--section-space` sebesar `clamp(5rem, 10vw, 9rem)`. Di dalam bagian, gunakan jarak 8 px untuk elemen berpasangan, 16 px antarkolom dan 24 px untuk bantalan vertikal baris indeks.
+- Gunakan `.chapter-inner` dengan jarak vertikal `--section-space` sebesar `clamp(5rem, 10vw, 9rem)`. Di dalam bagian, gunakan jarak 8 px untuk elemen berpasangan, 16 px antarkolom dan 24 px untuk bantalan vertikal baris indeks.
 - Buka bagian dengan garis tinta 3 px, lalu beri jarak 16 px sebelum label. Pisahkan baris dengan garis 1 px. Tutup halaman dengan garis ganda 3 px. Utamakan bidang datar dan sudut siku.
-- Pada `.section-heading`, judul menempati 8 dari 12 kolom dan ringkasan menempati 4 kolom, rata bawah. Garis grid vertikal yang terlihat hanya muncul pada hero desktop.
+- Gunakan `.feature-grid` untuk dua kolom setara. Garis grid vertikal yang terlihat hanya muncul pada hero desktop.
 
 | Lebar layar | Penyesuaian |
 | --- | --- |
 | Di atas 760 px | Hero dua kolom dengan judul di kiri bawah serta ringkasan dan aksi di kanan bawah. Header setinggi 72 px. |
-| Sampai 760 px | Susun judul dan ringkasan secara vertikal. Sembunyikan garis grid hero. Pertahankan nomor indeks di kiri dan letakkan deskripsi di bawah judul baris. Systems menjadi dua kolom langkah. |
-| Sampai 480 px | Header setinggi 66 px. Tampilkan langkah Systems dalam satu kolom dan susun footer secara vertikal. |
+| Sampai 760 px | Susun judul dan ringkasan secara vertikal. Sembunyikan garis grid hero. Gunakan menu ringkas dan tampilkan tiga proyek berurutan dengan tautan ke masing-masing studi kasus. |
+| Sampai 480 px | Header setinggi 66 px. Susun tautan footer dalam beberapa baris. |
 
 ## Pola komponen
 
-**Navigasi.** Pertahankan header di atas saat halaman bergulir. Urutan tautan mengikuti isi beranda. Focus menuju `#fokus`, Systems menuju `#sistem`, Lab menuju `#lab`, dan About menuju `#tentang`. Sisakan ruang untuk header saat berpindah ke tujuan.
+**Navigasi.** Pertahankan header di atas saat halaman bergulir. Tautan berurutan menuju `#work`, `#experience`, `#playground`, `#about` dan `#contact`. Tandai panel aktif. Sediakan akses langsung ke CV dari hero, About dan footer.
 
-**Daftar karya.** Ikuti urutan `.section-heading` lalu `.focus-list`. Setiap `.focus-item` berisi nomor dua digit, nama karya, dan satu kalimat tentang kontribusi Hafidz. Gunakan tautan jika tujuan sudah tersedia. Untuk karya tanpa tautan, pertahankan tampilan teks biasa.
+**Selected Work.** Pasangkan indeks interaktif di kiri dengan pratinjau di kanan. Urutkan ApproveIt, nixos-pulse, lalu luma-dots. Beri label “Concept art” pada ilustrasi orisinal. Gunakan [data proyek](src/data/portfolio.ts) untuk menjaga konsistensi kartu dan halaman detail.
 
-**Diagram.** Gunakan latar kertas, nomor dalam kotak kecil dan satu garis penghubung. Beri setiap langkah nama dan penjelasan singkat. Saat langkah bertumpuk, hilangkan garis dan pertahankan urutan baca.
+**Studi kasus.** Semua halaman `/work/[slug]/` bergulir vertikal. Tampilkan konteks, teknologi, status akses, ilustrasi, keputusan teknis dan hasil yang bisa dibuktikan. Panduan interaktif hanya menjelaskan alur. Lindungi dokumen klien, host dan jaringan privat.
 
-**Lab.** Pertahankan judul editorial di luar panel permainan. Di dalamnya gunakan [palet GameBay](src/components/GameBay.tsx), latar `#25241F`, teks `#F4F2EB`, aksi `#DF7247`, dan status `#9AC2AD`. Panel dengan radius sudut 8 px membingkai kanvas 16∶9. Mulai 920 px, tempatkan kontrol di sebelah kanvas. Di bawah 920 px, letakkan kontrol di bawah kanvas sebelum daftar stasiun. Sampai 560 px, susun stasiun dalam satu kolom.
+**Experience dan Playground.** Bedakan kerja klien, kontribusi open source dan server pribadi. Gunakan karya eksperimen sebagai contoh visual. Muat GIF CRT hanya saat diminta dan sediakan kontrol untuk menghentikannya.
+
+**About dan Contact.** Cantumkan pendidikan, profil singkat, CV, email, LinkedIn dan GitHub. Perbarui semester, sumber CV di `docs/cv.html`, dan berkas PDF bersama-sama.
 
 ## Interaksi dan gerak
 
 | Elemen | Perilaku |
 | --- | --- |
-| Aksi utama `.button` | Satu aksi utama per kelompok. Tinggi minimum 48 px, latar tinta dan ikon 16 px. Saat hover, ubah latar menjadi vermilion dan naikkan 2 px dalam 180 ms. |
-| Tautan `.text-link` | Tinggi minimum 44 px dan garis bawah vermilion 1 px. Saat hover, teks berubah merah dalam 180 ms. |
-| Fokus keyboard | Tampilkan garis luar 2 px seketika dengan jarak 4 px. Dalam Lab gunakan warna terang `#F3A27F` dan jarak 3 px. |
+| Logo | Saat hover, fokus keyboard, atau sentuhan, karakter melirik ke kiri dan memulai gelombang perubahan huruf ke bentuk piksel. Kepala, mata, antena, dan titik violet ikut berubah. Karakter mengedipkan satu mata sebelum gelombang berbalik. Saat gerak dikurangi, pertahankan wajah vektor. |
+| Hero ke Selected Work | Maskot logo mengejar piksel violet dari Ledger. Piksel membesar di belakang wajah yang berkedip, lalu menyusut ke penanda Portfolio. Pada layar kecil cukup satu lompatan di atas garis pembuka. |
+| Aksi utama `.button` | Satu aksi utama per kelompok. Tinggi minimum 48 px, latar tinta dan ikon 16 px. Saat hover, naikkan tombol 2 px dalam 180 ms. Di hero, ubah latar tombol menjadi lime dengan teks dan panah near-black saat hover, fokus keyboard, atau ditekan. Di luar hero, ubah latar menjadi violet saat hover. |
+| Tautan `.text-link` | Tinggi minimum 44 px dan garis bawah violet 1 px. Saat hover, teks berubah violet dalam 180 ms. |
+| Fokus keyboard | Tampilkan garis luar 2 px seketika dengan jarak 4 px. |
 | Pembuka hero | Kata muncul dari bawah selama 1 detik dengan jeda antarkata 79 ms. Ringkasan dan tombol menyusul, masing-masing selama 700 ms. |
-| Bagian baru | Pakai `data-reveal` sekali pada kelompok isi. Naik 14 px sambil muncul selama 520 ms dengan `power3.out`. |
+| Bagian baru | Pakai `data-reveal` sekali pada kelompok isi. Pada susunan vertikal, naik 24 px sambil muncul selama 700 ms dengan `power3.out`. |
 | Progres dan pita teknologi | Garis atas 2 px mengikuti posisi baca. Pita bergerak mengikuti arah gulir dan kembali ke kecepatan dasar 20 px/detik. |
 
-Gunakan [Motion](src/components/Motion.tsx) dan gulir bawaan browser. Hindari penguncian layar, parallax, dan pengambilalihan gulir. Batasi respons penunjuk dekoratif pada hero. Pastikan tombol tetap bisa digunakan tanpa hover.
+Pada layar minimal 960 × 680 px, gulir vertikal menggeser Hero, Selected Work, Experience, Playground dan About ke kiri. Setiap bagian menempati satu layar. Beri jeda di posisi baca, munculkan judul dari bawah, lalu susulkan baris dan langkah secara berurutan. Pita teknologi mengikuti bagian bawah Selected Work. Contact mengikuti gulir vertikal. Pada layar lebih kecil dan saat pengurangan gerak aktif, susun semua bagian secara vertikal.
 
-Saat `prefers-reduced-motion: reduce` aktif, tampilkan isi langsung, hentikan gerakan dekoratif, sembunyikan progres, dan izinkan pita digeser manual. Pertahankan akses keyboard dan sentuh ke Lab. Pengunjung harus bisa melanjutkan membaca tanpa memainkan game.
+Gunakan [Motion](src/components/Motion.tsx) dan gulir bawaan browser. Hindari penguncian layar, parallax, dan pengambilalihan gulir. Batasi efek yang mengikuti posisi penunjuk pada hero. Pastikan tombol tetap bisa digunakan tanpa hover.
+
+Saat `prefers-reduced-motion: reduce` aktif, tampilkan isi langsung, hentikan gerakan dekoratif, sembunyikan progres, dan izinkan pita digeser manual.
 
 ## Pemeriksaan sebelum menggabungkan perubahan
 
+- [ ] Periksa logo saat diam, di tengah transisi, dan dalam bentuk piksel. Pastikan wajah tetap dikenali dan lebar logo tetap sama.
 - [ ] Bandingkan posisi logo, tepi judul, garis, dan jarak antarbagian pada lebar 320, 390, 768, 1024, dan 1440 px.
-- [ ] Pastikan navigasi tetap di dalam `.wrap`. Pada 320 px, versi awal melewati batas kanan konten sekitar 19 px.
+- [ ] Pastikan navigasi tetap di dalam `.wrap`.
 - [ ] Coba judul panjang dan pembesaran teks. Pastikan kata, ikon, serta garis fokus tidak terpotong.
-- [ ] Uji tautan “Skip to content”, urutan Tab, tombol sentuh, dan tombol Esc untuk keluar dari permainan. Pastikan header tidak menutupi elemen yang sedang difokuskan.
+- [ ] Uji tautan “Skip to content”, urutan Tab dan tombol sentuh. Pastikan header tidak menutupi elemen yang sedang difokuskan.
 - [ ] Periksa kontras teks di atas bidang piksel saat diam dan bergerak. Ulangi pemeriksaan dengan pengurangan gerak aktif.

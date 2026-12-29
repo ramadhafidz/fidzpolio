@@ -41,62 +41,11 @@ export const site = {
   brand: 'fidzpolio',
   monogram: 'FP',
   owner: 'Hafidz Ramadhan',
-  role: 'Full-stack & DevOps Engineer',
-  url: 'http://localhost:3000',
-  siteUrl: 'http://localhost:3000',
-  title: 'Hafidz Ramadhan | Full-stack & DevOps',
+  role: 'Software Developer',
+  url: process.env.NEXT_PUBLIC_SITE_URL ?? 'http://localhost:3000',
+  title: 'Hafidz Ramadhan | Software Developer',
   description:
-    'Hafidz Ramadhan’s portfolio exploring web development, self-hosted systems, and interactive experiments.',
-  emailPlaceholder: 'halo@hafidzramadhan.studio',
-  emailPlaceholderNote:
-    'Local placeholder. Replace it with an official contact channel before deployment.',
-  statusLine: 'Local Concept Edition · Structured Slots',
-  coordLine: 'JAKARTA UTC+7 · LOCAL',
-  colophon: 'Web Architecture: Next.js · OGL · GSAP · Lenis',
-};
-
-export const navLinks = [
-  { href: '/#karya', label: 'Work', code: '01' },
-  { href: '/#topologi', label: 'Topology', code: '02' },
-  { href: '/#dunia-piksel', label: 'Pixel World', code: '03' },
-  { href: '/about/', label: 'About', code: '04' },
-];
-
-export const heroContent = {
-  eyebrow: 'LAYER 00 // CONCEPTUAL TELEMETRY FRAME',
-  telemetryTags: [
-    'LOCAL EDITION v2',
-    'WEB SYSTEMS · SERVERS · PIXELS',
-    'STATUS: OPEN CONCEPT',
-  ],
-  headlinePrefix: 'HAFIDZ',
-  headlineSuffix: 'RAMADHAN',
-  roleLead: 'Full-stack Web, Personal Server Architecture,',
-  roleAccent: '& Interactive Pixel Worlds.',
-  lead:
-    'Building considered web interfaces, shaping clear boundaries for a four-layer home server, and exploring canvas-based 2D pixel experiments.',
-  ctaPrimary: { label: 'Explore the work', href: '#karya' },
-  ctaSecondary: { label: 'Enter Silicon Bay 03', href: '#dunia-piksel' },
-  pillars: [
-    {
-      index: '01',
-      title: 'Fullstack Web & API',
-      href: '#karya',
-      tag: 'WORK SLOT',
-    },
-    {
-      index: '02',
-      title: 'Home Server Topology',
-      href: '#topologi',
-      tag: 'CONCEPTUAL · 4 LAYERS',
-    },
-    {
-      index: '03',
-      title: 'Pixel World Lab',
-      href: '#dunia-piksel',
-      tag: '320×180 CANVAS',
-    },
-  ],
+    'Web applications, developer tools and Linux systems by Hafidz Ramadhan.',
 };
 
 export const projects: Project[] = [
@@ -317,15 +266,8 @@ export const topologySection = {
   ] as TopologyLayer[],
 };
 
-export const gameBayContent = {
-  eyebrow: 'LAYER 03 // PIXEL WORLD CONSOLE',
-  title: 'Silicon Bay 03',
-  lead:
-    'A 320×180 canvas-based 2D world inside an instrument console. Activate the canvas to move between three concept stations; press Esc at any time to return focus to the page.',
-};
-
 export const aboutSection = {
-  eyebrow: 'LAYER 04 // PROFILE & AREAS OF FOCUS',
+  eyebrow: 'LAYER 03 // PROFILE & AREAS OF FOCUS',
   title: 'A Considered Approach to Web and Systems',
   lead:
     'Combining care for interactive browser interfaces with order behind the scenes.',
