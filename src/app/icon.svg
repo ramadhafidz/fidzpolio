@@ -1,10 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="328 0 84 84">
-  <style>
-    svg { color: #101014; --bg: #f4efe6; --accent: #7c3aed }
-  </style>
-  <path d="M383 30L396 12" stroke="currentColor" stroke-width="6"/>
-  <circle cx="396" cy="12" r="9" fill="var(--accent)"/>
-  <ellipse cx="370" cy="51" rx="30" ry="29" fill="currentColor"/>
-  <rect x="355" y="41" width="10" height="20" rx="5" fill="var(--bg)"/>
-  <rect x="375" y="41" width="10" height="20" rx="5" fill="var(--bg)"/>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="328 0 84 84"><style>svg{color:#101014;--bg:#f4efe6;--accent:#7c3aed}</style><path stroke="currentColor" stroke-width="6" d="M383 30L396 12"/><circle cx="396" cy="12" r="9" fill="var(--accent)"/><ellipse cx="370" cy="51" fill="currentColor" rx="30" ry="29"/><rect width="10" height="20" x="355" y="41" fill="var(--bg)" rx="5"/><rect width="10" height="20" x="375" y="41" fill="var(--bg)" rx="5"/></svg>
