@@ -78,7 +78,7 @@ Center the page with `.wrap`. Align the wordmark, headings, and rules to the sam
 | Vertical section padding | `--section-space` | `clamp(5rem, 10vw, 9rem)` |
 | Space for the wordmark | `--brand-height` | `72px`, reduced to `66px` at 480px and below |
 
-Use `.feature-grid` for two equal columns. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
+Use `.feature-grid` for two equal columns by default. Selected Work gives the preview 55% of the available space. The case study illustration expands to 60% on wide screens. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
 
 ### Responsive behavior
 
@@ -87,7 +87,7 @@ Use `.feature-grid` for two equal columns. In horizontal panels with a mascot, a
 | At least 960px wide and 680px tall, with motion enabled | Native scrolling moves the five homepage panels horizontally. Contact follows vertically. |
 | Either dimension below that threshold, or reduced motion enabled | Keep the homepage sections in vertical document order. |
 | Above 760px wide | Place the hero heading at bottom left and the introduction and actions at bottom right. Keep vertical grid lines in the hero only. |
-| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and separate project previews with `--section-space`. |
+| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and leave room for the fixed controls between project previews. |
 | 480px wide or less | Reduce the wordmark width from `9rem` to `7.25rem` and allow footer links to wrap. |
 
 Treat scrolling direction and column count independently. At 768px wide, for example, sections scroll vertically while the project index and preview remain side by side.
@@ -115,12 +115,12 @@ In vertical mode, place an Index disclosure between the wordmark and chat bubble
 
 The first three entries in [portfolio data](src/data/portfolio.ts) determine the order of Selected Work. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
-- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview.
-- **At 760px and below, or with JavaScript disabled**, show all three previews as separate links.
+- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
+- **At 760px and below, or with JavaScript disabled**, show all three previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
 
 ### Case studies
 
-Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled illustration.
+Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled illustration. On phones place the illustration directly below the project title. Let the artwork extend past its dotted background while keeping the entire silhouette visible.
 
 Use an optional [interactive walkthrough](src/components/StudyDetail.tsx) to explain a workflow with sample data. Follow it with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
 
@@ -160,7 +160,8 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
 | Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
 | Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Position the [pixel mascot](src/components/HeroMascot.tsx) in the space above the heading. Activating “ideas” launches the mascot and sends a ripple from its position. |
-| Project preview | Move the artwork and summary 10px in the direction of selection over 250ms and fade over 200ms. Reveal stacked previews individually as they enter view. |
+| Project preview | Reveal the new illustration over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
+| Project navigation | Share the [illustration](src/components/ProjectArt.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next illustration from the right. Browser history restores the selection without a morph. |
 | Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
@@ -185,7 +186,7 @@ In vertical sections, reserve the mascot width plus `--brand-height` above the h
 
 ### Reduced motion
 
-With `prefers-reduced-motion: reduce`, show content immediately in vertical order. Keep the vector wordmark and static chapter illustrations. Disable decorative motion and smooth scrolling, and hide the progress line and Contact mascot. Preserve project selection, links, and user-controlled media.
+With `prefers-reduced-motion: reduce`, show content immediately in vertical order. Keep the vector wordmark and static chapter illustrations. Disable page transitions, decorative motion and smooth scrolling, and hide the progress line and Contact mascot. Preserve project selection, links, and user-controlled media.
 
 ## Visual QA
 

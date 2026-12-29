@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -33,6 +33,9 @@ function revealSection(element: HTMLElement) {
     }));
     return;
   }
+  // Keep a returning preview visible while the shared artwork settles.
+  if (element.matches('.project-preview, .work-chapter [data-reveal]') &&
+      (location.hash === '#work' || location.hash === '#' + element.id)) return;
   const cover = element.querySelector('.project-preview:first-child .art');
   if (cover) {
     revealPixels(cover, gsap.timeline({
@@ -100,15 +103,17 @@ function animateChapters(container: HTMLElement) {
   sequence.fromTo(container.querySelectorAll('.hero__word-mask'),
     { translate: '0em 0px' },
     { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
-  const anchors = Array.from(container.querySelectorAll<HTMLElement>('.chapter-anchor'));
-  // A fragment can be resolved against the vertical layout before hydration.
-  const initialAnchor = window.location.hash === '#contact'
-    ? document.getElementById('contact')
-    : anchors.find(anchor => '#' + anchor.id === window.location.hash);
-  const initialFrame = requestAnimationFrame(() => {
-    initialAnchor?.scrollIntoView({ behavior: 'instant' });
-    ScrollTrigger.refresh();
-  });
+  // Stacked project URLs share the Work panel in horizontal mode.
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const initialAnchor = target?.matches('.project-preview') ? document.getElementById('work') : target;
+  // The return transition captures its destination before the next animation frame.
+  if (initialAnchor?.matches('.chapter-anchor, #contact')) {
+    initialAnchor.scrollIntoView({ behavior: 'instant' });
+    sequence.scrollTrigger?.refresh();
+    sequence.scrollTrigger?.update();
+    sequence.scrollTrigger?.getTween()?.progress(1);
+  }
+  const initialFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
   let distance = step();
   const onResize = () => {
     const position = window.scrollY / distance;
@@ -144,7 +149,7 @@ function animateChapters(container: HTMLElement) {
 export function Motion() {
   const progressRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     gsap.registerPlugin(ScrollTrigger, SplitText);
     const media = gsap.matchMedia();
 

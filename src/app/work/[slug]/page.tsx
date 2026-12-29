@@ -1,3 +1,4 @@
+import { BackToWork } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
 import { StudyDetail } from '@/components/StudyDetail';
 import type { Metadata } from 'next';
@@ -35,9 +36,11 @@ export default async function WorkDetailPage({ params }: Props) {
   return (
     <article className="case wrap">
       <Motion key={study.slug} />
-      <Link className="text-link" href={'/#' + section}>← Back to {section}</Link>
+      {section === 'work' ? <BackToWork slug={study.slug} /> : (
+        <Link className="text-link" href={'/#' + section}>← Back to {section}</Link>
+      )}
       <div className="feature-grid">
-        <div>
+        <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
           <h1>{study.title}</h1>
           <p>{study.summary}</p>
@@ -57,7 +60,7 @@ export default async function WorkDetailPage({ params }: Props) {
           <p>{body}</p>
         </section>
       ))}
-      <Link href={'/work/' + next.slug + '/'} className="case-next" data-reveal>
+      <Link href={'/work/' + next.slug + '/'} className="case-next" transitionTypes={['next-project']} data-reveal>
         <span className="mono">Next project</span> {next.title} →
       </Link>
     </article>

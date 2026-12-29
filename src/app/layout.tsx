@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { Footer } from '@/components/Footer';
+import { WorkSelection } from '@/components/WorkSelection';
 import { Chat } from '@/components/chat/Chat';
 import { BrandLockup } from '@/components/BrandLockup';
 import { site } from '@/data/site';
@@ -33,7 +34,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
         <BrandLockup />
-        <main id="main" className="site-main">{children}</main>
+        <main id="main" className="site-main"><WorkSelection>{children}</WorkSelection></main>
         <Footer />
         <Chat />
       </body>
