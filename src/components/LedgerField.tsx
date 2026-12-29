@@ -207,6 +207,16 @@ export function LedgerField() {
       return { x: left, y: top, width: right - left, height: bottom - top };
     };
 
+    // Expand dirty clears beyond dot centers so rotated/oversized cells never leave clipped edges.
+    const clearEffectBounds = (bounds: DrawBounds) => {
+      const pad = Math.ceil(step * 1.2) + 2;
+      const left = Math.max(0, Math.floor(bounds.x - pad));
+      const top = Math.max(0, Math.floor(bounds.y - pad));
+      const right = Math.min(width, Math.ceil(bounds.x + bounds.width + pad));
+      const bottom = Math.min(height, Math.ceil(bounds.y + bounds.height + pad));
+      if (right > left && bottom > top) effectContext.clearRect(left, top, right - left, bottom - top);
+    };
+
     const collectPoints = (bounds: DrawBounds | null) => {
       if (!bounds || !columns || !rows.length) return;
       const firstRow = clamp(Math.ceil((bounds.y - gridTop) / step), 0, rows.length - 1);
@@ -262,25 +272,9 @@ export function LedgerField() {
       const clickTrail = rippleSpeed * clickPulseDuration;
       const pointerBounds = fieldActive ? boundsAround(pointerX, pointerY, focusRadius) : null;
 
-      if (previousPointerBounds) {
-        effectContext.clearRect(
-          previousPointerBounds.x,
-          previousPointerBounds.y,
-          previousPointerBounds.width,
-          previousPointerBounds.height,
-        );
-      }
-      if (previousGlyphBounds) {
-        effectContext.clearRect(
-          previousGlyphBounds.x,
-          previousGlyphBounds.y,
-          previousGlyphBounds.width,
-          previousGlyphBounds.height,
-        );
-      }
-      for (const bounds of previousStampBounds) {
-        effectContext.clearRect(bounds.x, bounds.y, bounds.width, bounds.height);
-      }
+      if (previousPointerBounds) clearEffectBounds(previousPointerBounds);
+      if (previousGlyphBounds) clearEffectBounds(previousGlyphBounds);
+      for (const bounds of previousStampBounds) clearEffectBounds(bounds);
       const stampBounds = activeStamps.map((entry) => {
         const age = Math.max(0, (time - entry.at) / 1000);
         const radius = Math.min(age * rippleSpeed, entry.maxRadius);
@@ -394,7 +388,7 @@ export function LedgerField() {
 
           const waveArrival = Math.max(0, (stampDistance - stampBand * 1.4) / rippleSpeed);
           const pulseAge = age - waveArrival;
-          if (pulseAge >= 0 && pulseAge < clickPulseDuration) {
+          if (stampDistance <= entry.maxRadius + stampBand && pulseAge >= 0 && pulseAge < clickPulseDuration) {
             const pulseAt = entry.at + waveArrival * 1000;
             if (pulseAt > activePulseAt) {
               activePulseAt = pulseAt;
@@ -596,6 +590,10 @@ export function LedgerField() {
       if (reducedMotion.matches) {
         stamps.length = 0;
         activeGlyph = null;
+        previousPointerBounds = null;
+        previousStampBounds = [];
+        previousGlyphBounds = null;
+        effectContext.clearRect(0, 0, width, height);
       }
       schedule();
     };
