@@ -32,9 +32,31 @@ async function checkArchive(page, javaScriptEnabled) {
   assert.equal(await page.locator('.archive-tools').isVisible(), javaScriptEnabled);
   if (!javaScriptEnabled) return;
 
-  const filter = page.getByLabel('Filter by category');
+  const filter = page.getByRole('combobox', { name: 'Filter by category' });
+  const yearFilter = page.getByRole('combobox', { name: 'Filter by year' });
+  const menu = page.getByRole('listbox');
+  const categories = [...new Set(studies.map(p => p.category))].sort();
+  await filter.press('Enter');
+  await menu.waitFor();
+  assert.deepEqual(await menu.getByRole('option').allTextContents(), ['All categories', ...categories]);
+  assert(await menu.getByRole('option').evaluateAll(rows => rows.every(row => row.offsetHeight >= 44)));
+  await page.keyboard.press('End');
+  assert.equal(await filter.getAttribute('aria-activedescendant'), await menu.getByRole('option').last().getAttribute('id'));
+  await page.keyboard.press('Escape');
+  await menu.waitFor({ state: 'hidden' });
+  assert(await filter.evaluate(el => el === document.activeElement));
+  assert.equal(await filter.innerText(), 'All categories');
+  await filter.press('ArrowDown');
+  await page.keyboard.press('Tab');
+  await menu.waitFor({ state: 'hidden' });
+  assert(!new URL(page.url()).searchParams.has('category'));
   const years = [...new Set(studies.flatMap(p => p.year ? [String(p.year)] : []))].sort().reverse();
-  assert.deepEqual(await page.getByLabel('Filter by year').locator('option:not([value=""])').allTextContents(), years);
+  assert.equal(await yearFilter.count(), years.length ? 1 : 0);
+  if (years.length) {
+    await yearFilter.click();
+    assert.deepEqual(await menu.getByRole('option').allTextContents(), ['All years', ...years]);
+    await page.keyboard.press('Escape');
+  }
   const last = studies.at(-1);
   await links.last().click();
   await page.locator('.case').waitFor();
@@ -52,7 +74,15 @@ async function checkArchive(page, javaScriptEnabled) {
     await page.locator('[data-layout=list] #project-' + last.slug).waitFor();
   }
   const project = studies.slice(0, archivePageSize).find(p => p.media.video) ?? studies[0];
-  await filter.selectOption(project.category);
+  const choose = menu.getByRole('option', { name: project.category, exact: true });
+  if (page.viewportSize().width <= 760) {
+    await filter.tap();
+    await choose.tap();
+  } else {
+    await filter.click();
+    await choose.click();
+  }
+  await menu.waitFor({ state: 'hidden' });
   await page.waitForURL(url => url.pathname === '/work/' && url.searchParams.get('category') === project.category);
   const item = page.locator('#project-' + project.slug);
   assert.equal(await item.locator('.art[data-interactive=false]').count(), 1);
@@ -60,7 +90,7 @@ async function checkArchive(page, javaScriptEnabled) {
   await item.locator('a').press('Enter');
   await page.getByRole('link', { name: /Back to archive/ }).click();
   await page.locator('[data-layout=list]').waitFor();
-  assert.equal(await filter.inputValue(), project.category);
+  assert.equal(await filter.innerText(), project.category);
   assert.equal(await links.count(), Math.min(archivePageSize, studies.filter(p => p.category === project.category).length));
   await page.getByRole('button', { name: /Clear filters/ }).click();
   await page.getByRole('button', { name: 'Grid' }).click();
@@ -70,7 +100,8 @@ async function checkArchive(page, javaScriptEnabled) {
   const year = years.find(value => studies.filter(p => String(p.year) === value).length > archivePageSize);
   if (year) {
     const results = studies.filter(p => String(p.year) === year);
-    await page.getByLabel('Filter by year').selectOption(year);
+    await yearFilter.click();
+    await menu.getByRole('option', { name: year, exact: true }).click();
     await page.waitForURL(url => url.searchParams.get('year') === year);
     await page.locator('.archive-pages [rel=next]').click();
     await page.waitForURL(url => url.pathname === archivePath(2) && url.searchParams.get('year') === year);
@@ -78,7 +109,7 @@ async function checkArchive(page, javaScriptEnabled) {
     await card.locator('a').click();
     await page.getByRole('link', { name: /Back to archive/ }).click();
     await card.waitFor();
-    assert.equal(await page.getByLabel('Filter by year').inputValue(), year);
+    assert.equal(await yearFilter.innerText(), year);
     await page.getByRole('button', { name: /Clear filters/ }).click();
     await page.waitForURL(url => url.pathname === '/work/' && !url.search);
     await page.locator('#project-' + studies[0].slug).waitFor();

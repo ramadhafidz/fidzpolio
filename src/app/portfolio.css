@@ -991,7 +991,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
   html, body { cursor: url("/cursors/arrow.svg") 2 1, auto; }
   :where(input, textarea, video, [contenteditable]) { cursor: auto; }
-  a[href], button:enabled, .chapter-menu summary, .archive select { cursor: url("/cursors/hand.svg") 10 2, pointer; }
+  a[href], button:enabled, .chapter-menu summary, .archive-filter [role=option] { cursor: url("/cursors/hand.svg") 10 2, pointer; }
   a.case-next, a.archive-project { cursor: url("/cursors/open.svg") 21 2, pointer; }
   a.project-expand { cursor: url("/cursors/zoom.svg") 10 10, zoom-in; }
   .hero__idea:enabled, .mascot-play:enabled { cursor: url("/cursors/spark.svg") 11 10, pointer; }

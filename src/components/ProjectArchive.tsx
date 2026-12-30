@@ -6,26 +6,11 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useLayoutEffect, useRef, ViewTransition } from 'react';
 import { archivePageSize, archivePath } from '@/data/archive';
 import type { Study } from '@/data/content';
+import { ArchiveFilter } from './ArchiveFilter';
 import { ArchiveThumbnail } from './previews/ArchiveThumbnail';
 
 type Project = Pick<Study, 'slug' | 'title' | 'category' | 'year' | 'stack' | 'preview'> & { number: string };
 type Props = { projects: Project[]; page: number };
-
-function Filter({ name, options, value, onChange }: {
-  name: 'category' | 'year'; options: string[]; value: string; onChange: (value: string) => void;
-}) {
-  return (
-    <label className="archive-filter">
-      <select aria-label={'Filter by ' + name} value={value} onChange={event => onChange(event.target.value)}>
-        <option value="">{name === 'category' ? 'All categories' : 'All years'}</option>
-        {options.map(option => <option key={option}>{option}</option>)}
-      </select>
-      <svg aria-hidden="true" viewBox="0 0 12 8" width="12" fill="currentColor">
-        <path d="M0 0h2v2h2v2h4V2h2V0h2v4h-2v2H8v2H4V6H2V4H0z" />
-      </svg>
-    </label>
-  );
-}
 
 function Archive({ projects, page, query }: Props & { query: URLSearchParams }) {
   const categories = [...new Set(projects.map(p => p.category))].sort();
@@ -77,8 +62,8 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
     <>
       <div className="archive-tools">
         <div className="archive-filters">
-          <Filter name="category" options={categories} value={category} onChange={category => update({ category })} />
-          {years.length > 0 && <Filter name="year" options={years} value={year} onChange={year => update({ year })} />}
+          <ArchiveFilter name="category" options={categories} value={category} onChange={category => update({ category })} />
+          {years.length > 0 && <ArchiveFilter name="year" options={years} value={year} onChange={year => update({ year })} />}
         </div>
         <div className="archive-views" role="group" aria-label="Project layout">
           <button aria-pressed={!list} onClick={() => update({ view: '' })}>

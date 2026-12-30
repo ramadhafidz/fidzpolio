@@ -153,6 +153,8 @@ On the [404 page](src/app/not-found.tsx), keep “Back to home” available besi
 
 End Selected Work with “View all projects” and the total published count. Keep the [archive](src/components/ProjectArchive.tsx) vertical. Use a two-column grid of lightweight SVG illustrations, switching to one column at 700px. List view uses compact thumbnails and fine rules. Keep project numbers stable as filters change. Derive categories and years from published entries and omit the year control until a year is available.
 
+Use the same [filter control](src/components/ArchiveFilter.tsx) for category and year. Pair the ink trigger with a pixel caret and a cream menu. Mark the applied option with a lime strip and pixel check. Keep each option at least 44px tall. Arrow keys and typing move the highlight. Enter or Space applies the filter. Escape dismisses it without changing the results.
+
 Paginate after filtering, with 12 projects per page. Share the illustration transition with the case study. Preserve the page, layout, filters and originating project on return, including after “Next project.” Keep the grid and pagination links usable with scripting disabled.
 
 ### Experience timeline
