@@ -1,0 +1,571 @@
+// Run after npm run build. Serves files from out/ directly to Playwright.
+import { chromium, firefox, webkit } from 'playwright';
+import assert from 'node:assert/strict';
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { loadPortfolio } from '../src/data/content.ts';
+import { email } from '../src/data/portfolio.ts';
+
+const { selected, studies, lineup } = loadPortfolio();
+const origin = 'http://localhost:3000';
+const root = resolve('out');
+
+function checkExport() {
+  const headersPath = resolve(root, '_headers');
+  assert(existsSync(headersPath), 'Missing out/_headers');
+  const headers = readFileSync(headersPath, 'utf8');
+  for (const required of [
+    'X-Content-Type-Options: nosniff',
+    'Referrer-Policy: strict-origin-when-cross-origin',
+    "Content-Security-Policy: frame-ancestors 'none'",
+  ]) {
+    assert(headers.includes(required), `Missing header in out/_headers: ${required}`);
+  }
+
+  for (const file of [
+    'robots.txt', '404.html', 'Hafidz-Ramadhan-CV.pdf', 'og.png',
+    'cursors/arrow.svg', 'cursors/hand.svg', 'cursors/open.svg', 'cursors/spark.svg', 'cursors/zoom.svg',
+  ]) {
+    assert(existsSync(resolve(root, file)), `Missing exported asset: out/${file}`);
+  }
+  assert(!existsSync(resolve(root, 'crt-profile.gif')), 'Retired crt-profile.gif must not be exported');
+
+  const expectedMedia = new Set(studies.flatMap(({ media }) =>
+    [media.image, media.video, media.captions].filter(Boolean).map(p => p.slice(1))));
+  const projectsDir = resolve(root, 'projects');
+  if (existsSync(projectsDir)) {
+    for (const entry of readdirSync(projectsDir, { withFileTypes: true })) {
+      assert(entry.isFile(), `Unexpected non-file in out/projects/${entry.name}`);
+      assert(expectedMedia.has('projects/' + entry.name), `Unreferenced exported media: out/projects/${entry.name}`);
+    }
+  }
+
+  const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
+  const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
+  assert(locs.length >= studies.length + 4, 'Sitemap missing expected routes');
+  for (const loc of locs) {
+    const { pathname } = new URL(loc);
+    const target = resolve(root, '.' + pathname + (pathname.endsWith('/') ? 'index.html' : '/index.html'));
+    assert(existsSync(target), `Sitemap URL missing in out/: ${pathname}`);
+  }
+  console.log('Passed export & security header checks');
+}
+
+async function openPage(browser, { width, height, reducedMotion = 'no-preference', javaScriptEnabled = true, initScript } = {}) {
+  const hasTouch = width <= 760 || (width <= 960 && height <= 500);
+  const page = await browser.newPage({
+    viewport: { width, height },
+    hasTouch,
+    reducedMotion,
+    javaScriptEnabled,
+  });
+  page.setDefaultTimeout(15000);
+  const errors = [];
+  page.on('pageerror', error => errors.push(`pageerror: ${error.message}`));
+  page.on('console', msg => {
+    if (msg.type() !== 'error') return;
+    const text = msg.text();
+    const loc = msg.location().url || '';
+    if (loc && !loc.startsWith(origin)) return;
+    if (text.includes('404 (Not Found)') && loc.includes('/missing-route/')) return;
+    errors.push(`console.error: ${text} (${loc})`);
+  });
+  if (initScript) await page.addInitScript(initScript);
+  await page.route('**/*', route => {
+    const url = new URL(route.request().url());
+    if (url.origin !== origin) return route.abort();
+    if (url.pathname === '/missing-route/') {
+      return route.fulfill({ status: 404, contentType: 'text/html; charset=utf-8', path: resolve(root, '404.html') });
+    }
+    const path = resolve(root, '.' + url.pathname + (url.pathname.endsWith('/') ? 'index.html' : ''));
+    if (!path.startsWith(root + '/') || !existsSync(path)) return route.abort();
+    return route.fulfill({ path });
+  });
+  return { page, errors };
+}
+
+async function waitSettled(page) {
+  await page.evaluate(async () => {
+    await document.fonts.ready;
+    await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
+}
+
+async function assertNoOverflow(page, width, label) {
+  const scrollWidth = await page.evaluate(() => document.documentElement.scrollWidth);
+  assert(scrollWidth <= width + 1, `Horizontal overflow on ${label} at ${width}px: ${scrollWidth} > ${width}`);
+}
+
+async function assertNoNestedInteractive(page, label) {
+  const nested = await page.locator('.site-main :is(a button, button a, a a, button button)').count();
+  assert.equal(nested, 0, `Nested interactive elements found on ${label}`);
+}
+
+async function assertPureWebPreviews(page, selector, label) {
+  const media = await page.locator(`${selector} :is(img, video)`).count();
+  assert.equal(media, 0, `Unexpected img/video inside ${label}`);
+}
+
+async function assertNoAxeViolations(page, label) {
+  await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
+  const violations = await page.evaluate(async () => {
+    const result = await window.axe.run(document, {
+      runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa'] },
+    });
+    return result.violations.map(v => `${v.id}: ${v.nodes.map(n => n.target.join(' ')).join(', ')}`);
+  });
+  assert.deepEqual(violations, [], `axe violations on ${label}`);
+}
+
+async function checkChapterThresholds(browser) {
+  for (const [width, height, reducedMotion, expectedHorizontal] of [
+    [1440, 900, 'no-preference', true],
+    [1024, 680, 'no-preference', true],
+    [1024, 679, 'no-preference', false],
+    [1024, 680, 'reduce', false],
+    [768, 1024, 'no-preference', false],
+    [390, 844, 'no-preference', false],
+    [320, 568, 'no-preference', false],
+  ]) {
+    const { page, errors } = await openPage(browser, { width, height, reducedMotion });
+    try {
+      await page.goto(origin + '/');
+      await waitSettled(page);
+      const isHorizontal = await page.locator('.chapters.is-horizontal').count() === 1;
+      assert.equal(isHorizontal, expectedHorizontal, `Expected is-horizontal=${expectedHorizontal} at ${width}x${height} (${reducedMotion})`);
+      await assertNoOverflow(page, width, '/');
+      if (reducedMotion === 'reduce') {
+        assert.equal(await page.locator('.scroll-progress').evaluate(el => getComputedStyle(el).display), 'none');
+      }
+      if (!expectedHorizontal && width <= 768) {
+        const menu = page.locator('.chapter-menu');
+        const summary = menu.locator('summary');
+        await summary.click();
+        assert(await menu.evaluate(el => el.open), `Compact Index menu did not open at ${width}x${height}`);
+        await page.keyboard.press('Escape');
+        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close on Escape');
+        assert(await summary.evaluate(el => document.activeElement === el), 'Escape did not return focus to Index summary');
+        await summary.click();
+        await page.mouse.click(20, height - 20);
+        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close on outside click');
+        await summary.click();
+        await menu.getByRole('link', { name: /Work/ }).click();
+        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close after picking a link');
+      } else if (expectedHorizontal && width === 1440) {
+        // Tabbing to a control inside an offscreen panel brings it into view.
+        await page.locator('.chapters a[href="#contact"]').first().focus();
+        await page.waitForFunction(() => {
+          const rect = document.querySelector('#about')?.getBoundingClientRect();
+          const link = document.activeElement?.getBoundingClientRect();
+          return rect && link && link.left >= 0 && link.right <= innerWidth;
+        });
+        const current = page.locator('.chapter-nav a[aria-current="location"]');
+        await current.waitFor();
+        await page.locator('.chapter-nav a[href="#work"]').click();
+        await page.waitForFunction(() =>
+          document.querySelector('.chapter-nav a[href="#work"]')?.getAttribute('aria-current') === 'location');
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed responsive chapter thresholds & navigation');
+}
+
+async function checkSelectedWorkInteractions(browser) {
+  const { page, errors } = await openPage(browser, { width: 1440, height: 900 });
+  try {
+    await page.goto(origin + '/#work');
+    await waitSettled(page);
+    await assertPureWebPreviews(page, '.project-preview', 'Selected Work');
+    await assertNoNestedInteractive(page, '/');
+
+    const options = page.locator('.project-option');
+    assert.equal(await options.count(), selected.length);
+    await options.first().focus();
+    if (selected.length >= 2) {
+      await page.keyboard.press('ArrowDown');
+      await page.locator(`#project-${selected[1].slug}[data-selected="true"]`).waitFor();
+      await page.keyboard.press('End');
+      await page.locator(`#project-${selected.at(-1).slug}[data-selected="true"]`).waitFor();
+      await page.keyboard.press('Home');
+      await page.locator(`#project-${selected[0].slug}[data-selected="true"]`).waitFor();
+      await page.keyboard.press('ArrowUp');
+      await page.locator(`#project-${selected.at(-1).slug}[data-selected="true"]`).waitFor();
+      await page.keyboard.press('Home');
+      await page.locator(`#project-${selected[0].slug}[data-selected="true"]`).waitFor();
+
+      // Focusing a control inside the active preview prevents hover on another option from replacing it.
+      const firstControl = page.locator(`#project-${selected[0].slug} .art button`).first();
+      await firstControl.focus();
+      await options.nth(1).hover({ position: { x: 20, y: 20 } });
+      await page.waitForTimeout(200);
+      assert.equal(await page.locator(`#project-${selected[0].slug}`).getAttribute('data-selected'), 'true');
+    }
+
+    for (const [index, project] of selected.entries()) {
+      await options.nth(index).press('Enter');
+      const card = page.locator(`#project-${project.slug}`);
+      await card.waitFor();
+      if (project.preview === 'terminal') {
+        await card.getByRole('button', { name: 'services' }).click();
+        await card.getByText('failed_services', { exact: false }).waitFor();
+        await card.getByText('OK', { exact: true }).waitFor();
+        await card.getByRole('button', { name: 'flakes' }).click();
+        await card.getByText('flake_inputs', { exact: false }).waitFor();
+        await card.getByText('SYNC', { exact: true }).waitFor();
+        await card.getByRole('button', { name: 'readiness' }).click();
+        await card.getByText('GO', { exact: true }).waitFor();
+      } else if (project.preview === 'desktop') {
+        await card.getByRole('button', { name: 'Files' }).click();
+        assert.match(await card.locator('[aria-pressed="true"]').textContent(), /Files/);
+        await page.keyboard.press('Escape');
+        const toggle = card.locator('[aria-expanded]');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+        assert(await toggle.evaluate(el => document.activeElement === el));
+        await page.keyboard.press('Enter');
+        assert.equal(await toggle.getAttribute('aria-expanded'), 'true');
+      } else if (project.preview === 'server') {
+        const before = await card.locator('[role="status"]').textContent();
+        await card.getByRole('button', { name: /Next drive/ }).click();
+        const after = await card.locator('[role="status"]').textContent();
+        assert.notEqual(before, after, 'Server preview did not cycle drives');
+      }
+    }
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Selected Work keyboard, hover-lock & demo interactions');
+}
+
+async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preference') {
+  const size = reducedMotion === 'reduce' ? { width: 1024, height: 680 } : { width: 1440, height: 900 };
+  const { page, errors } = await openPage(browser, { ...size, reducedMotion });
+  try {
+    await page.goto(origin + '/');
+    await waitSettled(page);
+    const word = page.locator('.hero__idea');
+    const label = word.locator('.sr-only');
+    assert.equal(await label.textContent(), 'ideas');
+    assert.equal(await page.locator('.discovery a').count(), 0);
+    assert.equal(await page.locator('.discovery-meter').count(), 0);
+
+    await word.click();
+    await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'bugs');
+    assert.equal(await page.locator('.discovery-meter i[data-lit="true"]').count(), 1);
+
+    await word.click();
+    await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'hacks');
+    assert.equal(await page.locator('.discovery-meter i[data-lit="true"]').count(), 2);
+    assert.match(await page.locator('#play-monitor').textContent(), /2\/4/);
+
+    await word.click();
+    await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'fixes');
+    assert.equal(await page.locator('.discovery-meter i[data-lit="true"]').count(), 3);
+    assert.match(await page.locator('#play-monitor').textContent(), /3\/4/);
+
+    await word.click();
+    await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'ideas');
+    const ch00 = page.locator('.discovery a');
+    await ch00.waitFor();
+    assert.equal(await page.locator('.site-footer [data-bulb]').count(), 1);
+
+    await ch00.click();
+    const input = page.locator('#channel-command');
+    await input.waitFor();
+    const log = page.getByRole('log', { name: 'Terminal output' });
+    for (const [cmd, expected] of [
+      ['whoami', /software developer from Indonesia/],
+      ['skills', /NixOS/],
+      ['projects', new RegExp(studies[0].title)],
+      ['help', /clear/],
+      ['nope', /Unknown command/],
+    ]) {
+      await input.fill(cmd);
+      await input.press('Enter');
+      assert.match(await log.textContent(), expected);
+    }
+    await input.press('ArrowUp');
+    assert.equal(await input.inputValue(), 'nope');
+    await input.press('ArrowUp');
+    assert.equal(await input.inputValue(), 'help');
+    await input.press('ArrowDown');
+    assert.equal(await input.inputValue(), 'nope');
+
+    await input.fill('clear');
+    await input.press('Enter');
+    assert.equal((await log.textContent()).trim(), '');
+
+    await input.fill('projects');
+    await input.press('Enter');
+    await log.getByRole('link', { name: new RegExp(studies[0].title) }).click();
+    await page.waitForURL(url => url.pathname === `/work/${studies[0].slug}/`);
+    await page.goBack();
+    await page.waitForURL(url => url.pathname === '/');
+    await page.locator('.open-terminal').waitFor();
+
+    // Reload preserves Channel 00 unlock in sessionStorage.
+    await page.reload();
+    await waitSettled(page);
+    await page.locator('.discovery a').waitFor();
+    await page.locator('.open-terminal').click();
+    await input.waitFor();
+    await input.fill('exit');
+    await input.press('Enter');
+    await page.locator('.open-terminal').waitFor();
+    assert(await page.locator('.open-terminal').evaluate(el => document.activeElement === el));
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log(`Passed hero word cycle & Channel 00 (${reducedMotion})`);
+}
+
+async function checkPlaygroundAndGuide(browser) {
+  for (const [width, height] of [[1440, 900], [320, 568]]) {
+    const { page, errors } = await openPage(browser, { width, height });
+    try {
+      await page.goto(origin + '/#playground');
+      await waitSettled(page);
+      await assertPureWebPreviews(page, '.crt-frame', 'Playground CRT');
+
+      const buttons = page.locator('.channels button');
+      const firstCount = await buttons.count();
+      assert(firstCount >= 1);
+      if (width === 1440 && firstCount >= 2) {
+        await buttons.first().focus();
+        await page.keyboard.press('ArrowRight');
+        await page.waitForFunction(() => location.search.includes('channel='));
+        const urlAfterRight = new URL(page.url()).searchParams.get('channel');
+        assert.equal(urlAfterRight, lineup[1].slug);
+        await page.keyboard.press('Home');
+        assert.equal(new URL(page.url()).searchParams.get('channel'), lineup[0].slug);
+        await page.keyboard.press('End');
+        assert.equal(new URL(page.url()).searchParams.get('channel'), lineup.at(-1).slug);
+        await page.keyboard.press('Home');
+      }
+
+      // CRT screen action changes state and resets when switching away and back.
+      const screen = page.locator('.crt-screen .crt-art');
+      const action = page.locator('button.crt-action');
+      const before = await screen.innerHTML();
+      await action.click();
+      const after = await screen.innerHTML();
+      assert.notEqual(before, after, 'CRT screen action did not update the illustration');
+      if (firstCount >= 2) {
+        await buttons.nth(1).click();
+        await buttons.first().click();
+        assert.equal(await screen.innerHTML(), before, 'CRT action state did not reset after switching channels');
+      }
+
+      // Channel guide filtering and Tune in position consistency.
+      await page.goto(origin + '/playground/');
+      await waitSettled(page);
+      await assertNoOverflow(page, width, '/playground/');
+      await assertPureWebPreviews(page, '.guide-grid .crt-frame', '/playground/');
+      await assertNoNestedInteractive(page, '/playground/');
+
+      const search = page.getByLabel('Search channels');
+      const target = lineup[Math.min(1, lineup.length - 1)];
+      if (width === 1440) {
+        await search.fill(target.name);
+        assert.equal(await page.locator('.guide-grid li').count(), 1);
+        assert.match(await page.locator('.guide-tools [role="status"]').textContent(), /1 channel/);
+        await search.fill('zzzz-no-channel-match');
+        assert.equal(await page.locator('.guide-grid li').count(), 0);
+        await page.getByText(/No channels found/).waitFor();
+        await page.getByRole('button', { name: 'Clear search' }).click();
+        assert.equal(await page.locator('.guide-grid li').count(), lineup.length);
+        assert(await search.evaluate(el => document.activeElement === el));
+      }
+
+      await page.locator(`#channel-${target.slug} .guide-tune`).click();
+      await page.waitForURL(url => url.pathname === '/' && url.searchParams.get('channel') === target.slug);
+      await page.waitForFunction(slug =>
+        document.querySelector(`.chapter-anchor`) && new URLSearchParams(location.search).get('channel') === slug, target.slug);
+      await page.waitForTimeout(900);
+      await waitSettled(page);
+      const boxAfterTune = await page.locator('#play-monitor .crt-frame').boundingBox();
+      await page.reload();
+      await page.waitForTimeout(900);
+      await waitSettled(page);
+      const boxAfterReload = await page.locator('#play-monitor .crt-frame').boundingBox();
+      assert(boxAfterTune && boxAfterReload, `Missing CRT frame at ${width}px`);
+      assert(Math.abs(boxAfterTune.x - boxAfterReload.x) <= 2,
+        `CRT x mismatch at ${width}px: tune=${boxAfterTune.x} reload=${boxAfterReload.x}`);
+      assert(Math.abs(boxAfterTune.y - boxAfterReload.y) <= 2,
+        `CRT y mismatch at ${width}px: tune=${boxAfterTune.y} reload=${boxAfterReload.y}`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed Playground channels, /playground/ guide & Tune in stability');
+}
+
+async function checkContactFooter(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 1440,
+    height: 900,
+    initScript: () => {
+      window.__copyShouldFail = false;
+      Object.defineProperty(navigator, 'clipboard', {
+        configurable: true,
+        value: {
+          writeText: async text => {
+            if (window.__copyShouldFail) throw new Error('denied');
+            window.__copiedText = text;
+          },
+        },
+      });
+    },
+  });
+  try {
+    await page.goto(origin + '/#contact');
+    await waitSettled(page);
+    const button = page.locator('.email-row button');
+    const feedback = page.locator('.copy-feedback');
+    await button.click();
+    await page.waitForFunction(() => document.querySelector('.email-row button')?.textContent?.includes('Copied'));
+    assert.equal(await page.evaluate(() => window.__copiedText), email);
+    assert.match(await feedback.textContent(), /Email address copied/);
+
+    await page.evaluate(() => { window.__copyShouldFail = true; });
+    await page.waitForTimeout(2600);
+    await button.click();
+    await page.waitForFunction(() => document.querySelector('.copy-feedback')?.textContent?.includes('Copy the selected address manually'));
+    assert.equal(await page.evaluate(() => window.getSelection()?.toString()), email);
+
+    assert.equal(await page.locator('.footer-links a[download]').getAttribute('href'), '/Hafidz-Ramadhan-CV.pdf');
+    assert.equal(await page.locator('.footer-links a[href="#main"]').count(), 1);
+    assert.equal(await page.locator('.footer-links a[href^="https://"]').count(), 2);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Contact email copy, manual fallback & footer links');
+}
+
+async function checkNotFoundTV(browser) {
+  for (const reducedMotion of ['no-preference', 'reduce']) {
+    const { page, errors } = await openPage(browser, {
+      width: 1440,
+      height: 900,
+      reducedMotion,
+      initScript: () => {
+        window.__audioCount = 0;
+        const Orig = window.AudioContext;
+        window.AudioContext = class extends Orig {
+          constructor(...args) {
+            super(...args);
+            window.__audioCount++;
+          }
+        };
+      },
+    });
+    try {
+      await page.goto(origin + '/missing-route/');
+      await waitSettled(page);
+      assert.equal(await page.evaluate(() => window.__audioCount), 0, '404 TV must stay silent on load');
+      assert.match(await page.locator('h1').textContent(), /Wrong channel/);
+      await assertNoOverflow(page, 1440, '/missing-route/');
+      assert.match(await page.locator('[aria-live="polite"]').textContent(), /No signal/);
+
+      const next = page.getByRole('button', { name: 'Next channel' });
+      const prev = page.getByRole('button', { name: 'Previous channel' });
+      const screen = page.locator('[aria-live="polite"]');
+      await next.click();
+      assert.match(await screen.textContent(), /CH 01/);
+      assert.equal(await screen.locator('a').getAttribute('href'), '/#main');
+      if (reducedMotion === 'reduce') {
+        const anims = await screen.evaluate(el => el.getAnimations({ subtree: true }).length);
+        assert.equal(anims, 0, 'Expected no running static animations under reduced motion');
+      }
+      await next.focus();
+      await page.keyboard.press('ArrowRight');
+      assert.match(await screen.textContent(), /CH 02/);
+      assert.equal(await screen.locator('a').getAttribute('href'), '/#work');
+      await page.keyboard.press('ArrowLeft');
+      assert.match(await screen.textContent(), /CH 01/);
+      await page.keyboard.press('ArrowLeft');
+      assert.match(await screen.textContent(), /No signal/);
+      await prev.click();
+      assert.match(await screen.textContent(), /CH 06/);
+      assert.equal(await screen.locator('a').getAttribute('href'), '/#contact');
+
+      const mute = page.getByRole('button', { name: 'Mute TV' });
+      await mute.click();
+      assert.equal(await mute.getAttribute('aria-pressed'), 'true');
+      await page.reload();
+      await waitSettled(page);
+      assert.equal(await mute.getAttribute('aria-pressed'), 'true');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed 404 Wrong Channel TV checks');
+}
+
+async function checkAxeAndOverflow(browser) {
+  const routes = ['/', '/work/', '/experience/', '/playground/', `/work/${studies[0].slug}/`, '/missing-route/'];
+  for (const [width, height] of [[1440, 900], [390, 844]]) {
+    const { page, errors } = await openPage(browser, { width, height, reducedMotion: 'reduce' });
+    try {
+      for (const route of routes) {
+        await page.goto(origin + route);
+        await waitSettled(page);
+        await assertNoOverflow(page, width, route);
+        await assertNoAxeViolations(page, `${route} (${width}px)`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed axe-core WCAG 2A/2AA & overflow checks across all primary routes');
+}
+
+async function checkNoJs(browser) {
+  const { page, errors } = await openPage(browser, { width: 390, height: 844, javaScriptEnabled: false });
+  try {
+    for (const [route, heading, body] of [
+      ['/', /Weird/, /Hafidz/],
+      ['/work/', /All projects/, new RegExp(studies[0].title)],
+      ['/experience/', /Experience/, /CV/],
+      ['/playground/', /All channels/, new RegExp(lineup[0].name)],
+      ['/missing-route/', /Wrong channel/, /Back to home/],
+    ]) {
+      await page.goto(origin + route);
+      await assertNoOverflow(page, 390, `${route} (no JS)`);
+      assert.match(await page.locator('h1').textContent(), heading);
+      assert.match(await page.locator('main').textContent(), body);
+    }
+    assert.equal(await page.getByRole('link', { name: 'Back to home' }).getAttribute('href'), '/');
+    await page.goto(origin + '/');
+    assert.equal(await page.locator('.hero__cta a[download]').getAttribute('href'), '/Hafidz-Ramadhan-CV.pdf');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed no-JS checks across primary routes');
+}
+
+checkExport();
+const engine = { chromium, firefox, webkit }[process.argv[2] || 'chromium'];
+const browser = await engine.launch();
+try {
+  await checkChapterThresholds(browser);
+  await checkSelectedWorkInteractions(browser);
+  await checkDiscoveryAndChannel00(browser, 'no-preference');
+  await checkDiscoveryAndChannel00(browser, 'reduce');
+  await checkPlaygroundAndGuide(browser);
+  await checkContactFooter(browser);
+  await checkNotFoundTV(browser);
+  await checkAxeAndOverflow(browser);
+  await checkNoJs(browser);
+} finally {
+  await browser.close();
+}

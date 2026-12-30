@@ -172,3 +172,60 @@ test('missing publication flags are invalid and symlinks are never read as entri
   assert.match((await client.tool('content_get', target)).data, /Symbolic links/);
   assert.match((await client.tool('content_delete', target)).data, /Symbolic links/);
 });
+
+test('silent npm MCP command keeps stdout pure JSON-RPC and honors create-only and write locks', async t => {
+  const root = setupTempRoot(t);
+  const npm = process.platform === 'win32' ? 'npm.cmd' : 'npm';
+  const proc = spawn(npm, ['run', '--silent', 'content:mcp'], {
+    env: { ...process.env, FIDZPOLIO_ROOT: root },
+    stdio: ['pipe', 'pipe', 'pipe'],
+  });
+  t.after(() => proc.kill());
+  const raw = await new Promise((res, rej) => {
+    let out = '';
+    proc.stdout.on('data', chunk => {
+      out += chunk.toString();
+      if (out.includes('\n')) res(out);
+    });
+    proc.once('error', rej);
+    proc.once('exit', code => {
+      if (!out.includes('\n')) rej(new Error(`content:mcp exited early (${code}): ${out}`));
+    });
+    proc.stdin.write(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }) + '\n');
+  });
+  const lines = raw.trim().split('\n');
+  assert.equal(lines.length, 1);
+  assert.equal(JSON.parse(lines[0]).result.serverInfo.name, 'fidzpolio-content');
+  proc.kill();
+
+  const client = mcpClient(root);
+  t.after(() => client.close());
+  const overwrite = await client.tool('content_upsert', {
+    collection: 'projects', slug: 'example', ifRevision: null, data: { published: false, title: 'Overwrite' },
+  });
+  assert.equal(overwrite.isError, true);
+  assert.match(overwrite.data, /Entry changed/);
+  const fresh = await client.tool('content_upsert', {
+    collection: 'projects', slug: 'brand-new', ifRevision: null, data: { published: false, title: 'Fresh' },
+  });
+  assert.equal(fresh.isError, false);
+
+  const lock = join(root, 'content/.mcp-write.lock');
+  const jobPath = join(root, 'content/experience/job.yaml');
+  const before = readFileSync(jobPath, 'utf8');
+  writeFileSync(lock, '999999');
+  try {
+    const blockedEdit = await client.tool('content_upsert', {
+      collection: 'experience', slug: 'job', data: { ...base, title: 'Blocked', description: 'Blocked' },
+    });
+    const blockedDelete = await client.tool('content_delete', { collection: 'experience', slug: 'job' });
+    assert.equal(blockedEdit.isError, true);
+    assert.match(blockedEdit.data, /EEXIST/);
+    assert.equal(blockedDelete.isError, true);
+    assert.match(blockedDelete.data, /EEXIST/);
+    assert.equal(readFileSync(lock, 'utf8'), '999999');
+    assert.equal(readFileSync(jobPath, 'utf8'), before);
+  } finally {
+    rmSync(lock, { force: true });
+  }
+});

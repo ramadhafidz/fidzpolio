@@ -209,3 +209,13 @@ test('CLI and release checks reject incompatible facts, private links and oversi
   add('projects/' + 'a'.repeat(81), project);
   assert.throws(() => checkPublication(root), /80/);
 });
+
+test('collections require at least one featured entry and reject retired public media', t => {
+  const { add, load, root } = fixture(t);
+  add('projects/example', { ...project, featured: false });
+  add('projects/other', { ...project, featured: false, order: 20 });
+  assert.throws(load, /content\/projects: mark at least one published entry as featured/);
+  add('projects/example', project);
+  writeFileSync(join(root, 'public/crt-profile.gif'), 'retired');
+  assert.throws(() => checkPublication(root), /Unapproved public file: public\/crt-profile\.gif/);
+});

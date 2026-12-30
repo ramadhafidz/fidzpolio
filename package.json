@@ -13,7 +13,10 @@
     "content:check": "node --experimental-strip-types scripts/content.mjs check",
     "content:mcp": "node --experimental-strip-types scripts/content-mcp.mjs",
     "test:content": "node --experimental-strip-types --test scripts/content.test.mjs",
-    "test:mcp": "node --experimental-strip-types --test scripts/content-mcp.test.mjs"
+    "test:mcp": "node --experimental-strip-types --test scripts/content-mcp.test.mjs",
+    "qa:study": "node scripts/study-qa.mjs",
+    "qa:site": "node scripts/site-qa.mjs",
+    "qa:chat": "node scripts/chat-qa.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

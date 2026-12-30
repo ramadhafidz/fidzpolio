@@ -14,8 +14,12 @@ type Props = {
 };
 
 export function ChannelFrame({ channel, index, animate, children }: Props) {
-  const [state, setState] = useState({ slug: channel.slug, step: 0 });
-  const step = state.slug === channel.slug ? state.step : 0;
+  const [slug, setSlug] = useState(channel.slug);
+  const [step, setStep] = useState(0);
+  if (slug !== channel.slug) {
+    setSlug(channel.slug);
+    setStep(0);
+  }
 
   return (
     <div className="crt-frame">
@@ -27,7 +31,7 @@ export function ChannelFrame({ channel, index, animate, children }: Props) {
         <span>CH {channelNumber(index)}</span>
         <span className="crt-grille" />
         {children}
-        <button className="crt-action" type="button" onClick={() => setState({ slug: channel.slug, step: step + 1 })}>
+        <button className="crt-action" type="button" onClick={() => setStep(current => current + 1)}>
           ▶ {crtActionLabels[channel.art]}
         </button>
       </div>

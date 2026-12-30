@@ -92,7 +92,14 @@ npm run typecheck
 npm run build
 ```
 
-Run `node scripts/study-qa.mjs` after the build to check the archive, timeline, filters, return navigation, media and case study links with Playwright.
+Run these checks after the build to exercise the archive, timeline, interactive demos, Channel 00, Playground, 404 TV, accessibility (`axe-core`), security headers, and no-JS routes with Playwright on Node 24:
+
+```sh
+npm run qa:study
+npm run qa:site
+```
+
+See [local chat verification](backend/README.md#local-verification) for `npm run qa:chat`. Pull requests and pushes to `main` run the same build, unit, backend, and Playwright suites through [CI](.github/workflows/ci.yml).
 
 To preview the static export, run `npx serve out` and open the URL shown in the terminal. For layout or interaction changes, follow the [visual QA checklist](DESIGN.md#visual-qa).
 
