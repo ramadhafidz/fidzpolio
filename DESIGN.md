@@ -139,6 +139,10 @@ The [terminal](src/components/SecretChannel.tsx) presents public portfolio data 
 
 Load the profile GIF only on request. Pressing the screen or its playback label toggles the GIF. Stop playback when the screen leaves the viewport or the visitor switches channels. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
+### Wrong channel
+
+On the [404 page](src/app/not-found.tsx), keep “Back to home” available beside the [pixel TV](src/components/ChannelTV.tsx). The mascot stands in for the zero in 404. CH − and CH + cycle through the six chapters in index order and the lost signal. The arrow keys work while either button has focus. Open the selected chapter only when the visitor activates the screen link. With reduced motion, change the picture immediately.
+
 ### Case studies
 
 Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled screenshot or video. On phones place the media directly below the project title. Use the same 1200 × 760 frame as Selected Work and preserve the entire image.
@@ -223,6 +227,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Follow all three Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
 - [ ] Activate each interactive mascot and test the email controls.
+- [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 
 ## Design references

@@ -1,15 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-
-const chapters = [
-  ['main', 'Intro'],
-  ['work', 'Work'],
-  ['experience', 'Experience'],
-  ['playground', 'Playground'],
-  ['about', 'About'],
-  ['contact', 'Contact'],
-];
+import { chapters } from '@/data/chapters';
 
 export function ChapterNav() {
   const [current, setCurrent] = useState(0);
