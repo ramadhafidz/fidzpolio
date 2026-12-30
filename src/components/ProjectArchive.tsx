@@ -46,8 +46,9 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
     }
     const destination = 'view' in changes ? current : 1;
     const href = archivePath(destination) + (next.size ? '?' + next : '');
-    if (destination !== page) router.replace(href, { scroll: false });
-    else window.history.replaceState(null, '', href);
+    // router.replace keeps useSearchParams in sync; replaceState left the
+    // filter params stale, so project links lost the active category/year.
+    router.replace(href, { scroll: false });
   }
 
   function pageHref(destination: number) {
