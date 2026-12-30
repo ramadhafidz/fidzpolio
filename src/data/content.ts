@@ -3,9 +3,10 @@ import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
 import { channelsPerPage } from './channels.ts';
+import { slugPattern } from './chat.ts';
 
 const text = z.string().trim().min(1);
-export const contentSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
+export const contentSlug = z.string().regex(slugPattern);
 const https = z.url({ protocol: /^https$/ });
 const asset = z.string().regex(/^\/(?:[\w-]+\/)*[\w-]+(?:\.[\w-]+)+$/, 'Use a local path such as /projects/example.png');
 const common = {
@@ -43,6 +44,7 @@ const channel = z.strictObject({
 
 type Entry = { slug: string; featured: boolean; order: number };
 export type Study = z.infer<typeof project> & Entry;
+export type Experience = z.infer<typeof experience> & Entry;
 export type Channel = z.infer<typeof channel> & Entry;
 export type ProjectLink = Pick<Study, 'slug' | 'title'>;
 

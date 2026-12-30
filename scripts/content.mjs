@@ -1,6 +1,7 @@
 import { writeFileSync } from 'node:fs';
 import { stringify } from 'yaml';
 import { contentSlug, loadPortfolio } from '../src/data/content.ts';
+import { validateKnowledge } from '../src/data/knowledge.ts';
 
 const [command, folder, slug] = process.argv.slice(2);
 const templates = {
@@ -23,13 +24,20 @@ try {
     writeFileSync(file, stringify(draft), { flag: 'wx' });
     console.log('Created draft', file);
   } else {
-    const { studies, experiences, experiments, selected, records, channels } = loadPortfolio();
+    const portfolio = loadPortfolio();
+    const { studies, experiences, experiments, selected, records, channels } = portfolio;
     for (const [name, all, picks] of [
       ['Projects', studies, selected], ['Experience', experiences, records], ['Playground', experiments, channels],
     ]) {
       console.log(name, '—', all.length, 'published · Homepage →', picks.map(item => item.slug).join(', '));
       const extra = all.filter(item => item.featured && !picks.includes(item));
       if (extra.length) console.warn('Outside homepage limit →', extra.map(item => item.slug).join(', '));
+    }
+    const chat = validateKnowledge(portfolio);
+    console.log('Chat knowledge —', chat.count, 'facts validated (projects, experience, playground)');
+    for (const warning of chat.warnings) console.warn('Warning:', warning);
+    if (chat.issues.length) {
+      throw new Error(chat.issues.join('\n'));
     }
   }
 } catch (error) {

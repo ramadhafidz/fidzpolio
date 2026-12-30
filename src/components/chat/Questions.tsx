@@ -16,13 +16,14 @@ export function Questions({ saved, connecting, suggestions, send, close }: Props
   const path = usePathname().replace(/\/$/, '');
   const { studies, knowledge } = useContext(ChatContentContext);
   const study = studies.find(item => path === `/work/${item.slug}`);
+  const featured = studies.find(item => item.slug === 'nixos-pulse') ?? studies[0];
   const starters = [
     ...(study ? [
       { text: `What’s the stack for ${study.title}?`, fact: study.slug + '.stack' },
       { text: `What’s the status of ${study.title}?`, fact: study.slug + '.status' },
     ] : [
       { text: 'What did you build in Laravel?', fact: 'clients' },
-      { text: 'What does nixos-pulse do?', fact: 'nixos-pulse' },
+      ...(featured ? [{ text: `What does ${featured.title} do?`, fact: featured.slug }] : []),
     ]),
     { text: 'Are you available for hire?', fact: 'availability' },
   ];

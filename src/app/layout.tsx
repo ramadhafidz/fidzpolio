@@ -40,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <DiscoveryProvider>
           <main id="main" className="site-main"><WorkSelection>{children}</WorkSelection></main>
           <Footer />
-          <Chat content={getChatContent(getPortfolio().studies)} />
+          <Chat content={getChatContent(getPortfolio())} />
         </DiscoveryProvider>
       </body>
     </html>

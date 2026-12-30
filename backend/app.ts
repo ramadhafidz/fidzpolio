@@ -3,6 +3,7 @@ import { Hono } from 'hono';
 import { bodyLimit } from 'hono/body-limit';
 import { historyLimit, nap, parseAnswer, questionLimit, record, type Answer } from '../src/data/chat.ts';
 import { guessLanguage, respond, type Model } from './answers.ts';
+import { studySlugs } from './catalog.ts';
 import { redact, type openStore } from './store.ts';
 
 const production = 'https://ramadhafidz.cv';
@@ -85,7 +86,7 @@ export function createApp(store: ReturnType<typeof openStore>, model: Model,
       c.header('X-Questions-Remaining', String(store.status(visitor).remaining));
       try {
         const result = await respond({ question, history }, model);
-        const reply = parseAnswer(result.reply);
+        const reply = parseAnswer(result.reply, studySlugs);
         if (!reply) throw new Error('Invalid answer');
         store.log(question, result.language, result.outcome);
         return c.json(reply);

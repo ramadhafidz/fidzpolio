@@ -6,10 +6,17 @@ backend/*.test.ts
 !backend/Dockerfile
 !src/
 !src/data/
+!src/data/channels.ts
 !src/data/chat.ts
 !src/data/knowledge.ts
 !src/data/content.ts
 !content/
 !content/projects/
 !content/projects/*.yaml
+!content/experience/
+!content/experience/*.yaml
+!content/playground/
+!content/playground/*.yaml
+!public/
+!public/**
 !src/data/site.ts

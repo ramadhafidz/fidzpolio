@@ -6,6 +6,7 @@ import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { parse, stringify } from 'yaml';
 import { loadPortfolio } from '../src/data/content.ts';
+import { buildKnowledge, getChatContent, validateKnowledge } from '../src/data/knowledge.ts';
 
 const base = { published: true, featured: true, order: 10, category: 'Test' };
 const project = {
@@ -92,6 +93,40 @@ test('invalid media, URLs and publication flags report the offending filename', 
     add('projects/example', { ...project, ...patch });
     assert.throws(load, /projects\/example.yaml/);
   }
+});
+
+test('chat knowledge syncs new published entries, skips drafts and catches invalid text', t => {
+  const { add, load } = fixture(t);
+  add('projects/new-app', { ...project, title: 'New App', featured: false, order: 20 });
+  add('projects/draft-app', { published: false, title: 'Hidden Draft' });
+  add('experience/new-role', {
+    ...base, title: 'Intern', category: 'Internship', year: 2026,
+    description: 'Built internal tools.', featured: false, order: 20,
+    link: { project: 'new-app', label: 'View New App' },
+  });
+  add('playground/new-tool', {
+    ...base, name: 'Pulse UI', category: 'Tools', year: 2026,
+    description: 'A small status widget.', featured: false, order: 20,
+  });
+  const portfolio = load();
+  const facts = buildKnowledge(portfolio);
+  assert.equal(facts['new-app'].en, 'New App — Sample project.');
+  assert.equal(facts['new-app.stack'].en, 'New App uses TypeScript.');
+  assert.deepEqual(facts['exp.new-role'].actions, [{ type: 'project', slug: 'new-app' }]);
+  assert.equal(facts['channel.new-tool'].en, 'Pulse UI (Tools, 2026): A small status widget.');
+  assert.equal(Object.hasOwn(facts, 'draft-app'), false);
+  const client = getChatContent(portfolio);
+  assert.ok(client.studies.some(study => study.slug === 'new-app'));
+  assert.ok(client.knowledge['new-app.stack']);
+  const ok = validateKnowledge(portfolio);
+  assert.deepEqual(ok.issues, []);
+  assert.ok(ok.warnings.some(message => message.includes('projects/new-app.yaml')));
+  assert.ok(ok.warnings.some(message => message.includes('playground/new-tool.yaml')));
+
+  // Markup or URLs in YAML fail chat validation before deployment.
+  add('projects/new-app', { ...project, title: 'New App', summary: 'See https://example.org for more.' });
+  const bad = validateKnowledge(load());
+  assert.ok(bad.issues.some(message => message.includes('"new-app"')));
 });
 
 test('the draft command cannot overwrite an entry or escape its collection', t => {

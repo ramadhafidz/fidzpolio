@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { knowledge } from './catalog.ts';
-import { moods, parseAnswer, slugs } from '../src/data/chat.ts';
+import { knowledge, studySlugs } from './catalog.ts';
+import { moods, parseAnswer } from '../src/data/chat.ts';
 import { createApp, verify } from './app.ts';
 import { createModel, respond, type Model } from './answers.ts';
 import { cooldownMs, dayMs, openStore } from './store.ts';
@@ -18,13 +18,14 @@ const headers = { Origin: origin, 'Content-Type': 'application/json', 'CF-Connec
 test('response parser keeps only the exact action and mood allowlists', () => {
   const actions = [
     ...['cv', 'email', 'github', 'linkedin', 'contact'].map(type => ({ type })),
-    ...slugs.map(slug => ({ type: 'project', slug })),
+    ...[...studySlugs].map(slug => ({ type: 'project', slug })),
   ];
-  for (const action of actions) assert.deepEqual(parseAnswer({ ...answer, actions: [action] })?.actions, [action]);
-  for (const mood of moods) assert.equal(parseAnswer({ ...answer, mood })?.mood, mood);
+  for (const action of actions) assert.deepEqual(parseAnswer({ ...answer, actions: [action] }, studySlugs)?.actions, [action]);
+  for (const mood of moods) assert.equal(parseAnswer({ ...answer, mood }, studySlugs)?.mood, mood);
   assert.deepEqual(parseAnswer({ ...answer, mood: 'invented', actions: [
-    { type: 'url' }, { type: 'email', href: 'bad' }, { type: 'project', slug: '../x' }, null,
-  ] }), answer);
+    { type: 'url' }, { type: 'email', href: 'bad' }, { type: 'project', slug: '../x' },
+    { type: 'project', slug: 'unpublished-project' }, null,
+  ] }, studySlugs), answer);
   assert.equal(parseAnswer(null), null);
   assert.equal(parseAnswer({}), null);
   for (const value of [{ answer: '' }, { extra: 'bad' }, { answer: 'one '.repeat(151) }, { answer: '<img>' },
