@@ -3,9 +3,9 @@ import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { loadProjects } from '../src/data/content.ts';
+import { loadPortfolio } from '../src/data/content.ts';
 
-const studies = loadProjects();
+const { studies, timeline } = loadPortfolio();
 
 const origin = 'http://localhost:3000';
 const root = resolve('out');
@@ -56,6 +56,29 @@ async function checkArchive(page, javaScriptEnabled) {
   assert.equal(await links.count(), studies.length);
 }
 
+async function checkTimeline(page, javaScriptEnabled) {
+  await page.goto(origin + '/experience/');
+  const rows = page.locator('.timeline-list li');
+  assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.id)),
+    timeline.map(({ slug }) => 'entry-' + slug));
+  assert.deepEqual(await rows.locator('time').allTextContents(),
+    timeline.flatMap(({ year }) => year ? [String(year)] : []));
+  assert.equal(await page.locator('.timeline-actions a[download]').count(), 1);
+  assert(await rows.locator('.timeline-copy').evaluateAll(items =>
+    items.every(item => item.clientWidth > 180 && item.scrollWidth <= item.clientWidth + 1)));
+  const entry = timeline.findLast(({ link }) => link && 'project' in link);
+  if (!entry || !javaScriptEnabled) return;
+
+  const id = 'entry-' + entry.slug;
+  await page.locator('#' + id + ' a').click();
+  await page.getByRole('link', { name: /Back to timeline/ }).click();
+  await page.waitForURL(url => url.pathname === '/experience/' && url.hash === '#' + id);
+  await page.waitForFunction(id => {
+    const rect = document.getElementById(id)?.querySelector('h2').getBoundingClientRect();
+    return rect && rect.top >= 60 && rect.top < innerHeight;
+  }, id);
+}
+
 async function check(browser, width, height, javaScriptEnabled = true) {
   const page = await browser.newPage({
     viewport: { width, height }, hasTouch: width <= 760, javaScriptEnabled,
@@ -72,6 +95,7 @@ async function check(browser, width, height, javaScriptEnabled = true) {
   });
 
   await checkArchive(page, javaScriptEnabled);
+  await checkTimeline(page, javaScriptEnabled);
   for (const { slug, media, demoUrl, repo } of studies) {
     console.log('Checking', width, slug);
     await page.goto(origin + '/work/' + slug + '/');

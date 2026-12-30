@@ -279,7 +279,7 @@ button { cursor: pointer; }
 /* Editorial spreads */
 .chapter-inner { padding-block: var(--section-space); }
 .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 11vw, 11rem); align-items: center; }
-.chapter h2, .site-footer h2, .case h1, .case-next, .archive h1 {
+.chapter h2, .site-footer h2, .case h1, .case-next, .archive h1, .timeline h1 {
   margin: 0; font-family: var(--f-display); font-size: clamp(3.4rem, 7vw, 6.5rem);
   font-weight: 900; font-stretch: 72%; line-height: 0.87; letter-spacing: -0.055em; text-transform: uppercase;
 }
@@ -401,7 +401,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .experience { background: var(--c-paper); }
 .experience .feature-grid, .playground .feature-grid { gap: clamp(2.25rem, 6vw, 6rem); align-items: start; }
 .experience h2 { font-size: min(6.4vw, 5.9rem); margin-bottom: 0; }
-.experience-intro .text-link { margin-top: 1.25rem; }
+.experience-actions { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin-top: 1.25rem; }
 .records { counter-reset: record; }
 .record {
   counter-increment: record; position: relative; border-top: 1px solid var(--c-line-strong);
@@ -741,7 +741,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   /* Leave room above the 3:2 monitor for the channel buttons on taller phones. */
   .crt { scroll-margin-top: clamp(calc(var(--brand-height) + 1rem), 100svh - 60vw - 9.5rem, calc(var(--brand-height) + 16.5rem)); }
   .play-index h2 { margin-bottom: 1rem; }
-  .experience-intro .text-link { margin-top: .75rem; }
+  .experience-actions { margin-top: .75rem; column-gap: 1.1rem; font-size: .9rem; }
   .chapter-inner { padding-block: var(--section-space); }
   .experience .feature-grid { gap: 2rem; }
 }

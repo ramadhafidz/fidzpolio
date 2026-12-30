@@ -77,7 +77,10 @@ export default function HomePage() {
             <div className="feature-grid">
               <div className="experience-intro">
                 <h2 id="experience-title">Experience.</h2>
-                <a className="text-link" href={cv} download>Download CV ↓</a>
+                <div className="experience-actions">
+                  <Link className="text-link" href="/experience/">View full timeline <span aria-hidden="true">↗</span></Link>
+                  <a className="text-link" href={cv} download>Download CV ↓</a>
+                </div>
               </div>
               <div className="records">
                 {records.map(({ slug, category, title, description, link }) => (

@@ -17,13 +17,28 @@ export function useWorkSelection() {
   return useContext(Selection)!;
 }
 
+export function TimelineProjectLink({ entry, project, children }: {
+  entry: string; project: string; children: ReactNode;
+}) {
+  return (
+    <Link href={'/work/' + project + '/?timeline=' + entry} prefetch={false}
+      onNavigate={() => history.replaceState(history.state, '', '#entry-' + entry)}>
+      {children}
+    </Link>
+  );
+}
+
 type NavigationProps = { next?: ProjectLink; children?: ReactNode };
 
 function CaseLink({ next, children, query }: NavigationProps & { query?: URLSearchParams }) {
-  // Carry the original archive item through subsequent "Next project" links.
+  // Carry the originating entry through subsequent "Next project" links.
+  const entry = query?.get('timeline');
   const origin = query?.get('archive');
   const params = new URLSearchParams();
-  if (origin && /^[a-z0-9-]+$/.test(origin)) {
+  if (entry && /^[a-z0-9-]+$/.test(entry)) {
+    if (!next) return <Link className="text-link" href={'/experience/#entry-' + entry}>← Back to timeline</Link>;
+    params.set('timeline', entry);
+  } else if (origin && /^[a-z0-9-]+$/.test(origin)) {
     for (const key of ['view', 'category', 'year']) {
       const value = query?.get(key);
       if (value) params.set(key, value);

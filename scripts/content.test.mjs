@@ -44,6 +44,20 @@ test('50 entries per collection keep homepage limits and sort by order then slug
   assert.deepEqual(channels.map(item => item.slug), ['item-2', 'item-49', 'item-3', 'item-4']);
 });
 
+test('timeline groups newest years first without reordering the homepage', t => {
+  const { add, load } = fixture(t);
+  const role = { ...base, title: 'Role', description: 'Work' };
+  add('experience/previous', { ...role, order: 1, year: 2022 });
+  add('experience/second', { ...role, year: 2025, featured: false });
+  add('experience/first', { ...role, year: 2025, featured: false });
+  add('experience/latest', { ...role, year: 2025, order: 2 });
+  add('experience/other', { ...role, order: 3, featured: false });
+  add('experience/draft', { published: false, year: 2026 });
+  const { timeline, records } = load();
+  assert.deepEqual(timeline.map(entry => entry.slug), ['latest', 'first', 'second', 'previous', 'other', 'job']);
+  assert.deepEqual(records.map(entry => entry.slug), ['previous', 'latest', 'job']);
+});
+
 test('drafts can be incomplete and cannot become public link targets', t => {
   const { add, load } = fixture(t);
   add('projects/draft', { published: false, featured: true, order: 0 });

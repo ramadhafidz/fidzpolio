@@ -96,6 +96,8 @@ export function loadPortfolio(root = process.cwd()) {
   }
   return {
     studies, experiences, experiments,
+    // Keep the editorial order within each year and for entries without dates.
+    timeline: experiences.toSorted((a, b) => (b.year ?? 0) - (a.year ?? 0)),
     selected: featured(studies, 3, 'projects'),
     records: featured(experiences, 3, 'experience'),
     channels: featured(experiments, 4, 'playground'),

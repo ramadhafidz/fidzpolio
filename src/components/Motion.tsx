@@ -144,6 +144,16 @@ function animateChapters(container: HTMLElement) {
   };
 }
 
+function drawTimelineStep(step: HTMLElement) {
+  const track = gsap.timeline({
+    scrollTrigger: { trigger: step, start: 'top 65%', end: 'bottom 65%', scrub: true },
+  });
+  track.fromTo(step.querySelector('svg'), { opacity: 0, scale: .72 },
+    { opacity: 1, scale: 1, duration: .09, ease: 'power2.out' }, 0);
+  track.fromTo(step.querySelector('.timeline-fill'), { scaleY: 0 },
+    { scaleY: 1, duration: 1, ease: 'none' }, 0);
+}
+
 export function Motion() {
   const progressRef = useRef<HTMLDivElement>(null);
 
@@ -151,6 +161,9 @@ export function Motion() {
     gsap.registerPlugin(ScrollTrigger, SplitText);
     const media = gsap.matchMedia();
 
+    if (location.hash.startsWith('#entry-')) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
     const chapters = document.querySelector<HTMLElement>('.chapters');
     if (chapters) {
       media.add({
@@ -196,6 +209,7 @@ export function Motion() {
         const main = document.getElementById('main');
         const footer = document.querySelector<HTMLElement>('.site-footer');
         if (footer) animateChapterMascot(footer);
+        main?.querySelectorAll<HTMLElement>('.timeline-step').forEach(drawTimelineStep);
         document.querySelectorAll<HTMLElement>('.site-footer h2, .address-label, .email-row button').forEach(revealSection);
         main?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
           if (!chapters?.contains(element)) revealSection(element);
