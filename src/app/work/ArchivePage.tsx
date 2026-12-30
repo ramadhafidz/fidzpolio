@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { Motion } from '@/components/Motion';
 import { ProjectArchive } from '@/components/ProjectArchive';
@@ -11,7 +12,7 @@ export function ArchivePage({ page }: { page: number }) {
   return (
     <section className="archive wrap" aria-labelledby="archive-title">
       <Motion />
-      <Link className="text-link" href="/#work">← Selected work</Link>
+      <Link className="text-link" href="/#work"><ActionIcon name="left" /> Selected work</Link>
       <h1 id="archive-title">All projects<span>.</span></h1>
       <ProjectArchive projects={projects} page={page} />
     </section>

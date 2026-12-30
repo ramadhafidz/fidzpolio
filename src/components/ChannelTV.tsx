@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { useState, type CSSProperties } from 'react';
 import { chapters } from '@/data/chapters';
 import { Mascot } from './Mascot';
@@ -70,7 +71,7 @@ export function ChannelTV() {
               <a href={'/#' + chapter[0]} className={styles.link}>
                 <span className={styles.caption}>CH 0{channel}</span>
                 <strong>{chapter[1]}</strong>
-                <span className={styles.open}>Open section <span aria-hidden="true">→</span></span>
+                <span className={styles.open}>Open section <ActionIcon name="right" /></span>
               </a>
             ) : <NoSignal />}
           </div>

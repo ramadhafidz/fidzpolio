@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { createContext, Suspense, useContext, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
@@ -37,7 +38,7 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
   const origin = query?.get('archive');
   const params = new URLSearchParams();
   if (entry && /^[a-z0-9-]+$/.test(entry)) {
-    if (!next) return <Link className="text-link" href={'/experience/#entry-' + entry}>← Back to timeline</Link>;
+    if (!next) return <Link className="text-link" href={'/experience/#entry-' + entry}><ActionIcon name="left" /> Back to timeline</Link>;
     params.set('timeline', entry);
   } else if (origin && /^[a-z0-9-]+$/.test(origin)) {
     for (const key of ['view', 'category', 'year']) {
@@ -48,7 +49,7 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
     const archivePage = Number.isSafeInteger(page) && page > 1 ? page : 1;
     if (!next) {
       const href = archivePath(archivePage) + (params.size ? '?' + params : '') + '#project-' + origin;
-      return <Link className="text-link" href={href}>← Back to archive</Link>;
+      return <Link className="text-link" href={href}><ActionIcon name="left" /> Back to archive</Link>;
     }
     if (archivePage > 1) params.set('page', String(archivePage));
     params.set('archive', origin);
@@ -57,7 +58,7 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
   return (
     <Link href={'/work/' + next.slug + '/' + (params.size ? '?' + params : '')}
       className="case-next" transitionTypes={['next-project']}>
-      <span className="mono">Next project</span> {next.title} →
+      <span className="mono">Next project</span> {next.title} <ActionIcon name="right" />
     </Link>
   );
 }
@@ -80,10 +81,10 @@ export function BackToWork({ slug }: { slug: string }) {
   return (
     <>
       <Link className="text-link back-index" href="/#work" onNavigate={() => select(slug)}>
-        ← Back to work
+        <ActionIcon name="left" /> Back to work
       </Link>
       <Link className="text-link back-preview" href={'/#project-' + slug} onNavigate={() => select(slug)}>
-        ← Back to work
+        <ActionIcon name="left" /> Back to work
       </Link>
     </>
   );

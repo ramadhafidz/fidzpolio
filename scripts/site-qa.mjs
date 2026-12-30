@@ -456,7 +456,9 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await page.reload();
     await waitSettled(page);
     await page.locator('.discovery a').waitFor();
-    await page.locator('.open-terminal').click();
+    const terminal = page.locator('.channel-footer').getByRole('button', { name: 'Open Terminal 00' });
+    assert((await terminal.boundingBox()).height >= 44);
+    await terminal.click();
     await input.waitFor();
     await input.fill('exit');
     await input.press('Enter');
@@ -495,7 +497,10 @@ async function checkPlaygroundAndGuide(browser) {
 
       // CRT screen action changes state and resets when switching away and back.
       const screen = page.locator('.crt-screen .crt-art');
-      const action = page.locator('button.crt-action');
+      const action = page.locator('.crt-controls button');
+      assert.equal(await action.count(), 1, 'Keep a single action below the CRT screen');
+      assert((await action.boundingBox()).height >= 44);
+      assert((await action.innerText()).trim(), 'The screen action needs a visible label');
       const before = await screen.innerHTML();
       await action.click();
       const after = await screen.innerHTML();
@@ -585,7 +590,9 @@ async function checkContactFooter(browser) {
     assert.equal(await page.evaluate(() => window.getSelection()?.toString()), email);
 
     assert.equal(await page.locator('.footer-links a[download]').getAttribute('href'), '/Hafidz-Ramadhan-CV.pdf');
-    assert.equal(await page.locator('.footer-links a[href="#main"]').count(), 1);
+    const footer = page.getByRole('navigation', { name: 'Footer' });
+    assert.equal(await footer.getByRole('link', { name: 'Back to top' }).getAttribute('href'), '#main');
+    assert(await footer.locator('a').evaluateAll(links => links.every(link => link.getBoundingClientRect().height >= 44)));
     assert.equal(await page.locator('.footer-links a[href^="https://"]').count(), 2);
     assert.deepEqual(errors, []);
   } finally {

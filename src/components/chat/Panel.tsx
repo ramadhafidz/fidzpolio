@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from 'react';
 import { dailyLimit, direct, historyLimit, parseAnswer, questionLimit, type Answer, type Mood } from '@/data/chat';
 import { Actions } from './Actions';
@@ -288,9 +289,7 @@ export default function Panel({ launcher, open, dismiss }: Props) {
             {pending ? <button key="stop" type="button" aria-label="Stop waiting and edit question" onClick={stop}>
               <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M1 1h14v14H1z" /></svg>
             </button> : <button key="send" type="submit" aria-label="Send question" disabled={!remaining || tooLong || !draft.trim()}>
-              <svg width="22" height="22" viewBox="0 0 22 22" fill="none" aria-hidden="true">
-                <path d="M11 19V3m-7 7 7-7 7 7" stroke="currentColor" strokeWidth="2" />
-              </svg>
+              <ActionIcon name="up" />
             </button>}
           </div>
           <div id="chat-note" className={styles.note} role="status">

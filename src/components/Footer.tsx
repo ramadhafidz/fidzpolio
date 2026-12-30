@@ -1,7 +1,9 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { useEffect, useRef, useState } from 'react';
 import { useDiscovery } from './Discovery';
+import { Mascot } from './Mascot';
 import { ChapterMascot } from './ChapterMascot';
 import { email, github, linkedin, cv } from '@/data/portfolio';
 import { site } from '@/data/site';
@@ -66,7 +68,7 @@ export function Footer() {
           <h2 id="contact-title">Got a<br /><em>weird idea?</em></h2>
           <div className="email-row">
             <a href={'mailto:' + email}>
-              <span className="address-label"><span ref={address}>{email}</span> <span aria-hidden="true">↗</span></span>
+              <span className="address-label"><span ref={address}>{email}</span> <ActionIcon name="external" /></span>
               <Envelope copied={copied} />
             </a>
             <button type="button" onClick={copy}>
@@ -81,13 +83,18 @@ export function Footer() {
             {state === 'manual' && 'Copy the selected address manually.'}
           </div>
         </div>
-        <div className="footer-links">
-          <strong>{site.owner}</strong>
-          <a href={github}>GitHub ↗</a>
-          <a href={linkedin}>LinkedIn ↗</a>
-          <a href={cv} download>Download CV ↓</a>
-          <a href="#main">Back to top ↑</a>
-        </div>
+        <nav className="footer-links" aria-label="Footer">
+          <strong>
+            <svg width="26" height="30" viewBox="338 1 70 80" fill="currentColor" aria-hidden="true"><Mascot pixel /></svg>
+            {site.owner}
+          </strong>
+          <div className="footer-profiles">
+            <a href={github}>GitHub <ActionIcon name="external" /></a>
+            <a href={linkedin}>LinkedIn <ActionIcon name="external" /></a>
+            <a href={cv} download>Download CV <ActionIcon name="download" /></a>
+          </div>
+          <a className="footer-top" href="#main">Back to top <ActionIcon name="up" /></a>
+        </nav>
       </div>
     </footer>
   );

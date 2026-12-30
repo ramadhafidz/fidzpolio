@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { useContext, useEffect, useRef, useState } from 'react';
 import { chapters, chapterTransition, wheelMedia } from '@/data/chapters';
 import { OpenChat } from './chat/Chat';
@@ -131,9 +132,7 @@ export function ChapterMenu({ current }: { current?: number }) {
         <button type="button" className="chapter-ask" aria-haspopup="dialog" onClick={ask}>
           <Marker />
           Ask my AI
-          <svg width="20" height="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path d="M4 0h16v16h-4V7h-3v3h-3v3H7v3H4v4H0v-4h3v-4h3V9h3V6h3V4H4Z" />
-          </svg>
+          <ActionIcon name="right" />
         </button>
       </nav>
       <button type="button" className="chapter-backdrop" tabIndex={-1} aria-label="Close menu" onClick={closeMenu} />

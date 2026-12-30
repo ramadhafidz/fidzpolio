@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import { archivePage, archivePath } from '@/data/archive';
 import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
@@ -45,9 +46,9 @@ export default async function WorkDetailPage({ params }: Props) {
       <Motion key={study.slug} />
       <CaseNavigation>
         {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
-          <Link className="text-link" href="/#experience">← Back to experience</Link>
+          <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
         ) : (
-          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}>← Back to archive</Link>
+          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}><ActionIcon name="left" /> Back to archive</Link>
         )}
       </CaseNavigation>
       <div className="feature-grid">
@@ -58,8 +59,8 @@ export default async function WorkDetailPage({ params }: Props) {
           <div className="mono">{study.stack}</div>
           {(study.demoUrl || study.repo) && (
             <div className="case-actions">
-              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo ↗</a>}
-              {study.repo && <a href={study.repo} className="text-link">View on GitHub ↗</a>}
+              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo <ActionIcon name="external" /></a>}
+              {study.repo && <a href={study.repo} className="text-link">View on GitHub <ActionIcon name="external" /></a>}
             </div>
           )}
         </div>

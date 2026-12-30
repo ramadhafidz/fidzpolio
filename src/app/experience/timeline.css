@@ -84,7 +84,5 @@
 }
 @media (hover: hover) and (pointer: fine) {
   .timeline-copy:has(a):hover h2, .timeline-copy a:hover, .timeline-years a:hover { color: var(--c-accent); }
-  .timeline-copy:hover a span { transform: translate(2px, -2px); }
   .timeline-copy:not(:focus-within) h2 { transition: color 160ms; }
-  .timeline-copy a span { transition: transform 180ms var(--ease-out); }
 }

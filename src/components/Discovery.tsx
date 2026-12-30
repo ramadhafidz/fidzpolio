@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 export type IdeaGlyph = 'lightbulb' | 'bug' | 'terminal' | 'check';
@@ -94,7 +95,7 @@ export function DiscoveryHint() {
   return (
     <div className="discovery mono" role="status">
       {unlocked ? <a href="#playground" onClick={openTerminal} aria-label="Channel 00 unlocked. Open the Playground terminal">
-        <span aria-hidden="true">&gt;_</span> CH 00 ↘
+        <span aria-hidden="true">&gt;_</span> CH 00 <ActionIcon name="down" />
       </a> : count > 0 && <span className="discovery-meter">
         <span className="sr-only">{count} of 4 signals found. Activate the word again.</span>
         {[1, 2, 3, 4].map(n => <i key={n} data-lit={n <= count} />)}

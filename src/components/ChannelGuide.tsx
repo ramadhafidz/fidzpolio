@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { useRef, useState } from 'react';
 import type { Channel } from '@/data/content';
@@ -23,7 +24,7 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
   return (
     <>
       <Link scroll={!selected || !!screen} className="text-link" href={selected && !screen ? channelHref(selected) : '/#playground'}>
-        ← Back to Playground
+        <ActionIcon name="left" /> Back to Playground
       </Link>
       <h1 id="guide-title">All channels<span>.</span></h1>
       <div className="guide-tools">
@@ -46,11 +47,11 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
               <h2>{entry.name}</h2>
               <Link scroll={false} className="text-link guide-tune" href={channelHref(entry.slug)}
                 aria-label={'Tune in to ' + entry.name} onNavigate={() => selectChannel(entry.slug)}>
-                Tune in <span aria-hidden="true">↗</span>
+                Tune in <ActionIcon name="right" />
               </Link>
               <div className="mono">{entry.category}{entry.year && ' / ' + entry.year}</div>
               <p>{entry.description}</p>
-              {entry.href ? <a className="text-link" href={entry.href}>{entry.link} ↗</a>
+              {entry.href ? <a className="text-link" href={entry.href}>{entry.link} <ActionIcon name="external" /></a>
                 : entry.status && <span className="mono">{entry.status}</span>}
             </div>
           </li>

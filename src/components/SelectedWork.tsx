@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { useEffect, useRef, useState, ViewTransition, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import type { Study } from '@/data/content';
@@ -72,11 +73,8 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
               }}
               onPointerLeave={cancelHover} onKeyDown={event => navigate(event, i)}
               onClick={event => choose(entry.slug, event.detail > 0)}>
-              <span className="mono">0{i + 1}</span>
               <span>{entry.title}<small>{entry.category}</small></span>
-              <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                <path d="M12 3h3v3h3v3h3v2h3v3h-3v2h-3v3h-3v3h-3v-4h3v-3h2v-1H0v-3h17v-1h-2V7h-3Z" />
-              </svg>
+              <ActionIcon name="right" />
             </button>
           ))}
         </div>
@@ -88,7 +86,7 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
             key={project.slug}>
             <h3>
               <Link href={'/work/' + project.slug + '/'} onNavigate={() => rememberProject(project.slug)}>
-                <span className="mono">0{i + 1}</span>{project.title}
+                {project.title} <ActionIcon name="right" />
               </Link>
             </h3>
             <div className="project-image">
@@ -98,19 +96,21 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
               </ViewTransition>
             </div>
             <div className="preview-copy">
-              <div className="mono preview-meta"><span>{project.category}</span><span>{project.stack}</span></div>
+              <ul className="preview-stack" aria-label="Technology stack">
+                {project.stack.split(/\s+\/\s+/).map(tool => <li key={tool}>{tool}</li>)}
+              </ul>
               <p>{project.summary}</p>
               <Link className="button" href={'/work/' + project.slug + '/'}
                 onNavigate={() => rememberProject(project.slug)}
                 aria-label={'Read case study for ' + project.title}>
-                Read case study <span aria-hidden="true">↗</span>
+                Read case study <ActionIcon name="right" />
               </Link>
             </div>
           </article>
         ))}
       </div>
       <Link className="text-link archive-link" href="/work/" data-entry>
-        View all projects ({total}) <span aria-hidden="true">↗</span>
+        View all projects ({total}) <ActionIcon name="right" />
       </Link>
     </div>
   );

@@ -1,26 +1,22 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import { useState } from 'react';
 import { Signature } from './Signature';
 import frame from './Preview.module.css';
 import styles from './Workflow.module.css';
-
-const approvalSteps = [
-  { status: 'In review', badge: '2', cta: 'Approve document', short: 'Approve', icon: '→' },
-  { status: 'Approved', badge: '✓', cta: 'Reset demo', short: 'Reset', icon: '↺' },
-];
 
 const zoomLevels = [85, 100, 115];
 
 export function WorkflowPreview({ title }: { title: string }) {
   const [approved, setApproved] = useState(false);
   const [zoomIndex, setZoomIndex] = useState(1);
-  const current = approvalSteps[Number(approved)];
+  const action = approved ? 'Reset demo' : 'Approve document';
   const zoom = zoomLevels[zoomIndex];
 
   return (
     <div className={`${frame.stage} ${frame.violetDots}`}>
       <div className={styles.approveWindow}>
         <div className={styles.approveBar}>
-          <span className={styles.approveMark}>✓</span>
+          <span className={styles.approveMark}><ActionIcon name="check" /></span>
           <strong>{title}</strong>
           <span className={styles.approveCrumb}>Inbox / Review document</span>
           <span className={styles.demo}>Demo</span>
@@ -49,19 +45,23 @@ export function WorkflowPreview({ title }: { title: string }) {
           <div className={styles.approveSide}>
             <span className={styles.reqCode}>REQUEST / 012</span>
             <div className={styles.sideTitle}>Document<br />approval</div>
-            <div className={styles.checkRow}>
-              <span className={styles.circleOk}>✓</span>
-              <span>Submitted</span>
+            <div className={styles.steps}>
+              <div className={styles.checkRow}>
+                <span className={styles.completed}><ActionIcon name="check" /></span>
+                Submitted
+              </div>
+              <div className={styles.checkRow}>
+                <span className={approved ? styles.completed : styles.pending}>
+                  {approved && <ActionIcon name="check" />}
+                </span>
+                <span role="status">{approved ? 'Approved' : 'In review'}</span>
+              </div>
             </div>
-            <div className={styles.checkRow}>
-              <span aria-hidden="true" className={approved ? styles.circleOk : styles.circleWait}>{current.badge}</span>
-              <span role="status">{current.status}</span>
-            </div>
-            <button type="button" className={`${styles.approveBtn} ${approved ? styles.approveBtnDone : ''}`}
-              aria-label={current.cta} onClick={() => setApproved(value => !value)}>
-              <span className={styles.longLabel}>{current.cta}</span>
-              <span className={styles.shortLabel}>{current.short}</span>
-              <span aria-hidden="true">{current.icon}</span>
+            <button type="button" className={styles.approveBtn} aria-label={action}
+              onClick={() => setApproved(value => !value)}>
+              <ActionIcon name={approved ? 'reset' : 'check'} />
+              <span className={styles.longLabel}>{action}</span>
+              <span className={styles.shortLabel}>{approved ? 'Reset' : 'Approve'}</span>
             </button>
           </div>
         </div>

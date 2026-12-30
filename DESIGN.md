@@ -1,6 +1,6 @@
 # fidzpolio design system
 
-**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, numbered lists, and fine rules guide readers through the work. Screenshots and short videos introduce each project, and the mascot responds to visitors as they move between sections.
+**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, clear labels, and fine rules guide readers through the work. Screenshots and short videos introduce each project, and the mascot responds to visitors as they move between sections.
 
 [Identity](#identity) · [Color](#color) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Motion](#motion) · [Visual QA](#visual-qa)
 
@@ -69,7 +69,7 @@ Scale the artwork to 134%, rotate it −14.5°, and skew it −18° along the x-
 
 ## Layout
 
-Center the page with `.wrap`. Align the wordmark, headings, and rules to the same left edge. Start each homepage section with its heading. Use flat surfaces, square corners, 1px row dividers, and a 3px double rule above the footer links.
+Center the page with `.wrap`. Align the wordmark, headings, and rules to the same left edge. Start each homepage section with its heading. Use flat surfaces, square corners, 1px row dividers, and a single rule above the footer links. Group GitHub, LinkedIn and the CV between the mascot signature and an outlined “Back to top” button. At 900px and below, move the three links to a second row.
 
 | Constraint | CSS token | Value |
 | --- | --- | --- |
@@ -100,7 +100,7 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary and interactive preview. Link to the case study for screenshots or video. |
-| Experience | Pair “View full timeline” and a CV download with up to three numbered records. Use a full-width link when a row has a public destination. |
+| Experience | Pair “View full timeline” and a CV download with up to three records. Introduce each category with a small violet square. Use a full-width link when a row has a public destination. |
 | Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the screen action paired with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
 | About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
 | [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
@@ -119,14 +119,14 @@ Keep the [header](src/components/SiteHeader.tsx) transparent while Intro is acti
 
 Use up to three published, featured [projects](content/projects/) sorted by `order`. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
-- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and announce the selected title in a polite status region. Keep the selection stable while a demo control has keyboard focus. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
-- **At 760px and below, or with JavaScript disabled**, show all selected previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
+- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and announce the selected title in a polite status region. Keep the selection stable while a demo control has keyboard focus. Mark the selection with a violet title and pixel arrow. Keep the category under the project title and list technologies below the preview with violet square separators. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
+- **At 760px and below, or with JavaScript disabled**, show all selected previews as separate entries with linked titles. Give each project a fragment so visitors can return to the same preview.
 
 Keep [interactive previews](src/components/previews/) at least 16.5rem tall, with controls at least 44px in each direction. Adapt labels and decorative details to the preview width. Keep all actions available at 320px, mark simulated data, and keep keyboard focus visible. Announce changes to status, zoom and system readings separately. Escape closes the desktop launcher and restores focus to its toggle. With scripting disabled, the illustrations are inert and the case study links remain available.
 
 ### Playground channels
 
-Keep the controls in a two-column grid with no outer border or background. Draw the dividers on the buttons so the lines appear with their labels. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
+Keep the controls in a two-column grid with no outer border or background. Separate the outlined buttons with an 8px gap. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
 
 ### Channel 00
 
@@ -139,11 +139,11 @@ Keep the first visit free of hints. After the first activation of the purple her
 | fixes | A pixel check appears in the launcher and on the monitor. |
 | ideas | The Contact envelope carries a bulb. Successful email copying still takes priority. The four squares become a link to Channel 00. |
 
-Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from the monitor controls.
+Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from “Terminal 00” beside “All channels”.
 
 The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
 
-Use the [monitor controls](src/components/ChannelFrame.tsx) to step through each interactive illustration. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
+Pair the channel indicator with a single lime [monitor button](src/components/ChannelFrame.tsx). Label it with the action for the current illustration and let the screen trigger the same action. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Wrong channel
 
@@ -172,9 +172,11 @@ Let visitors expand screenshots, zoom and pan, then close with Escape. Keep the 
 | Control | Default | Interaction |
 | --- | --- | --- |
 | Primary action | One per group, 48px minimum height, ink fill, 16px icon | Lift 2px over 180ms on hover. Use violet outside the hero. |
-| Hero action | Cream text and arrow on ink | Switch to lime with ink text and arrow on hover, keyboard focus, or press. |
-| Text link | 44px minimum height, 1px violet underline | Turn the text violet and sweep a 2px underline from the left over 180ms on hover. |
+| Hero action | Cream text and lime arrow on ink | Switch to lime with ink text and arrow on hover, keyboard focus, or press. |
+| Text link | 44px minimum height, accent icon | On hover, use the section accent for text and sweep in a 2px underline over 180ms. |
 | Keyboard focus | 2px outline with a 4px offset | Show immediately. Use violet on cream and lime in the footer. |
+
+Use the shared 16px [pixel icons](src/components/ActionIcon.tsx) for actions. Point along the scroll direction for section jumps, right for internal pages, and diagonally up for external links. Use the download tray for CV links.
 
 Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
 
@@ -182,7 +184,7 @@ On screens wider than 760px with a fine pointer and hover, use the [pixel cursor
 
 ### AI chat
 
-Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask my AI” label, 24px mascot and three dots within the width of the wordmark. On phones, the final mascot in the wordmark opens the same chat as “Ask my AI” in the menu. Give the mascot a 44 × 44px target beside the home link. Return focus to the mascot or the menu button on dismissal. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.
+Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask my AI” label, 24px mascot and three dots within the width of the wordmark. On phones, the final mascot in the wordmark opens the same chat as “Ask my AI” in the menu. Give the mascot a 44 × 44px target beside the home link. Return focus to the mascot or the menu button on dismissal. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with numbered question rows and the pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.
 
 On desktop, reveal the floating panel from the bubble in pixel steps over 690ms. A second layer follows 35ms later, leaving a lime edge. Reverse the steps on close over 425ms.
 

@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useLayoutEffect, useRef, ViewTransition } from 'react';
@@ -118,9 +119,7 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
                   {category}{year && ' / ' + year}
                   <span className="archive-stack">{stack}</span>
                 </span>
-                <svg className="archive-arrow" width="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path d="M4 0h16v16h-4V7h-2v2h-2v2h-2v2H8v2H6v2H4v2H0v-4h2v-2h2v-2h2V9h2V7h2V5h2V4H4z" />
-                </svg>
+                <ActionIcon name="right" />
               </Link>
             </li>
           );
@@ -128,9 +127,9 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
       </ul>
       {pages > 1 && (
         <nav className="archive-pages" aria-label="Project pages">
-          {current > 1 && <Link prefetch={false} href={pageHref(current - 1)} rel="prev">← Previous</Link>}
+          {current > 1 && <Link prefetch={false} href={pageHref(current - 1)} rel="prev"><ActionIcon name="left" /> Previous</Link>}
           <span className="mono" aria-current="page">Page {current} / {pages}</span>
-          {current < pages && <Link prefetch={false} href={pageHref(current + 1)} rel="next">Next →</Link>}
+          {current < pages && <Link prefetch={false} href={pageHref(current + 1)} rel="next">Next <ActionIcon name="right" /></Link>}
         </nav>
       )}
     </>

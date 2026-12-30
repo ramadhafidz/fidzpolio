@@ -1,5 +1,6 @@
 'use client';
 
+import { ActionIcon } from '@/components/ActionIcon';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import { channelHref, channelNumber, channelsPerPage } from '@/data/channels';
@@ -26,6 +27,7 @@ export function CRT({ channels, projects }: Props) {
   const visible = channels.slice(start, start + channelsPerPage);
   const [animate, setAnimate] = useState(false);
   const controls = useRef<HTMLDivElement>(null);
+  const terminal = useRef<HTMLButtonElement>(null);
   const monitor = useRef<HTMLDivElement>(null);
   const channel = channels[index];
   const focusChannel = useRef(false);
@@ -41,7 +43,7 @@ export function CRT({ channels, projects }: Props) {
     }
     if (!focusMonitor.current) return;
     focusMonitor.current = false;
-    const target = monitor.current?.querySelector<HTMLElement>('#channel-command, .open-terminal')
+    const target = monitor.current?.querySelector<HTMLElement>('#channel-command') ?? terminal.current
       ?? controls.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
     target?.focus();
   }, [special, index]);
@@ -77,6 +79,9 @@ export function CRT({ channels, projects }: Props) {
   function openTerminal(event: React.MouseEvent<HTMLButtonElement>) {
     focusMonitor.current = event.detail === 0;
     setSpecial('terminal');
+    if (event.detail && matchMedia('(max-width: 760px)').matches) {
+      monitor.current?.scrollIntoView({ block: 'nearest' });
+    }
   }
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, i: number) {
@@ -120,15 +125,21 @@ export function CRT({ channels, projects }: Props) {
             {pages > 1 && (
               <div className="channel-pages mono" role="group" aria-label="Channel pages">
                 <button aria-label="Previous channel page" onClick={event => tune(pageStart(-1), event.detail > 0)}>
-                  <svg width="12" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 6h3V4h3V2h3V0h3v14H9v-2H6v-2H3V8H0z" /></svg>
+                  <ActionIcon name="left" />
                 </button>
                 <span aria-live="polite">{channelNumber(page)} / {channelNumber(pages - 1)}</span>
                 <button aria-label="Next channel page" onClick={event => tune(pageStart(1), event.detail > 0)}>
-                  <svg width="12" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M12 6H9V4H6V2H3V0H0v14h3v-2h3v-2h3V8h3z" /></svg>
+                  <ActionIcon name="right" />
                 </button>
               </div>
             )}
-            <Link className="text-link" href="/playground/">All channels <span aria-hidden="true">↗</span></Link>
+            <Link className="text-link" href="/playground/">All channels <ActionIcon name="right" /></Link>
+            {unlocked && !special && (
+              <button type="button" className="open-terminal" aria-label="Open Terminal 00"
+                aria-controls="play-monitor" ref={terminal} onClick={openTerminal}>
+                <ActionIcon name="terminal" /> Terminal 00
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -136,15 +147,12 @@ export function CRT({ channels, projects }: Props) {
         {special === 'terminal' && <SecretChannel projects={projects} exit={exit} />}
         {special === 'preview' && <SignalPreview fixed={glyph === 'check'} exit={exit} />}
         {!special && <>
-          <ChannelFrame channel={channel} index={index} animate={animate}>
-            {unlocked && <button type="button" className="open-terminal" aria-label="Open Channel 00 terminal"
-              onClick={openTerminal}>&gt;_ CH 00</button>}
-          </ChannelFrame>
+          <ChannelFrame channel={channel} index={index} animate={animate} />
           <div id="channel-preview" aria-live="polite" aria-atomic="true">
             {visible.map((entry, i) => (
               <div key={entry.slug} className="channel-copy" data-active={index === start + i}>
                 <h3>{entry.name}</h3>
-                {entry.href ? <a className="text-link" href={entry.href}>{entry.link} ↗</a>
+                {entry.href ? <a className="text-link" href={entry.href}>{entry.link} <ActionIcon name="external" /></a>
                   : entry.status && <span className="mono">{entry.status}</span>}
                 <p>{entry.description}</p>
               </div>

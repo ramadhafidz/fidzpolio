@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
 import { ChapterMascot } from '@/components/ChapterMascot';
@@ -51,16 +52,9 @@ export default function HomePage() {
                 <div className="hero__cta">
                   <a className="button" href="#work">
                     Explore my work
-                    <svg className="button__icon" viewBox="0 0 16 16" fill="none" aria-hidden="true" focusable="false">
-                      <path d="M8 2.5v10m0 0 4-4m-4 4-4-4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
-                    </svg>
+                    <ActionIcon name="down" />
                   </a>
-                  <a className="text-link" href={cv} download>
-                    <span>Download CV <span aria-hidden="true">↓</span></span>
-                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                      <path d="M7 1h2v6h2V5h2v2h-2v2H9v2H7V9H5V7H3V5h2v2h2zM1 11h2v2h10v-2h2v4H1z" />
-                    </svg>
-                  </a>
+                  <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                 </div>
               </div>
               <DiscoveryHint />
@@ -83,19 +77,19 @@ export default function HomePage() {
               <div className="experience-intro">
                 <h2 id="experience-title">Experience.</h2>
                 <div className="experience-actions">
-                  <Link className="text-link" href="/experience/">View full timeline <span aria-hidden="true">↗</span></Link>
-                  <a className="text-link" href={cv} download>Download CV ↓</a>
+                  <Link className="text-link" href="/experience/">View full timeline <ActionIcon name="right" /></Link>
+                  <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                 </div>
               </div>
               <div className="records">
                 {records.map(({ slug, category, title, description, link }) => (
                   <article className="record" data-entry key={slug}>
-                    <span className="mono">{category}</span>
+                    <span className="record-category">{category}</span>
                     <h3>{title}</h3>
                     <p>{description}</p>
                     {link && (
                       <Link href={'project' in link ? '/work/' + link.project + '/' : link.href}>
-                        {link.label} <span aria-hidden="true">↗</span>
+                        {link.label} <ActionIcon name={'project' in link ? 'right' : 'external'} />
                       </Link>
                     )}
                   </article>
@@ -134,8 +128,8 @@ export default function HomePage() {
                     Universitas Sultan Ageng Tirtayasa
                   </div>
                   <div className="bio-actions">
-                    <a className="button" href="#contact">Let’s talk <span aria-hidden="true">↓</span></a>
-                    <a className="text-link" href={cv} download>Download CV ↓</a>
+                    <a className="button" href="#contact">Let’s talk <ActionIcon name="down" /></a>
+                    <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                   </div>
                 </div>
               </div>

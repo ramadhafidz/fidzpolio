@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ProjectLink } from '@/data/content';
@@ -23,7 +24,7 @@ function Output({ command, projects }: { command: string; projects: ProjectLink[
       return <p>Web · Laravel, PHP, TypeScript, React, Next.js<br />Tools · Go, Python, MCP<br />Systems · NixOS, Debian, Docker</p>;
     case 'projects':
       return <div className={styles.projects}>{projects.map(study =>
-        <Link key={study.slug} href={`/work/${study.slug}/`} onNavigate={rememberMonitor}>{study.title} ↗</Link>
+        <Link key={study.slug} href={`/work/${study.slug}/`} onNavigate={rememberMonitor}>{study.title} <ActionIcon name="right" /></Link>
       )}</div>;
     case 'neofetch':
       return <div className={styles.profile}>
@@ -91,8 +92,8 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
           </form>
         </div>
         <div className="crt-controls mono">
-          <span>CH 00</span><span className="crt-grille" />
-          <button type="button" onClick={exit}>Exit terminal ×</button>
+          <span>CH 00</span>
+          <button type="button" onClick={exit}><ActionIcon name="left" /> Exit terminal</button>
         </div>
       </div>
       <div className={styles.shortcuts} role="group" aria-label="Run a command">
@@ -114,12 +115,12 @@ export function SignalPreview({ fixed, exit }: Props & { fixed: boolean }) {
           <strong>{fixed ? 'Patch applied' : 'Signal detected'} · {fixed ? 3 : 2}/4</strong>
         </div>
         <div className="crt-controls mono">
-          <span>CH ??</span><span className="crt-grille" />
-          <button type="button" onClick={exit}>Back to channels</button>
+          <span>CH ??</span>
+          <button type="button" onClick={exit}><ActionIcon name="left" /> Back to channels</button>
         </div>
       </div>
       <div className="channel-copy">
-        <h3>Hidden signal</h3><a className="text-link" href="#main">Back to Intro ↑</a>
+        <h3>Hidden signal</h3><a className="text-link" href="#main">Back to Intro <ActionIcon name="up" /></a>
         <p>Keep switching the purple word in the intro to unlock a secret channel.</p>
       </div>
     </>

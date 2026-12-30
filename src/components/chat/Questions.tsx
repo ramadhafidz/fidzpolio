@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import { usePathname } from 'next/navigation';
 import { useContext, useLayoutEffect, useRef, useState } from 'react';
 import { ChatContentContext } from './ChatContent';
@@ -51,10 +52,11 @@ export function Questions({ saved, connecting, suggestions, send, close }: Props
               onClick={() => saved ? setSelected(active ? undefined : index) : send(text)}>
               <span className="mono" aria-hidden="true">0{index + 1}</span>
               {text}
-              <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
-                {saved ? <path d={active ? 'M1 7h14v2H1z' : 'M1 7h6V1h2v6h6v2H9v6H7V9H1z'} />
-                  : <path d="M3 1h12v12h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-2h2v-2h2V9h2V7h2V5h2V3H3Z" />}
-              </svg>
+              {saved ? (
+                <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true" fill="currentColor">
+                  <path d={active ? 'M1 7h14v2H1z' : 'M1 7h6V1h2v6h6v2H9v6H7V9H1z'} />
+                </svg>
+              ) : <ActionIcon name="right" />}
             </button>
             {fact && <div className={styles.saved}>
               <p>{fact.en}</p>

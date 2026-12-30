@@ -176,7 +176,7 @@
   background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 50% 50%, 0 50%);
 }
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-.actions a { background: var(--c-fg); color: var(--c-bg); font-size: 0.875rem; padding: 0.5rem 0.875rem; }
+.actions a { gap: .375rem; background: var(--c-fg); color: var(--c-bg); font-size: 0.875rem; padding: 0.5rem 0.875rem; }
 .direct {
   flex: none; padding: 1rem var(--pad) max(1rem, env(safe-area-inset-bottom));
   border-top: 1px solid var(--c-line);
@@ -419,7 +419,7 @@
   .composer button:enabled svg { animation: arrive 160ms var(--ease-out); }
   .choices svg, .header button svg, .composer button svg { transition: transform 160ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .choices button:enabled:not([aria-expanded]):hover svg { transform: translate(2px, -2px); }
+    .choices button:enabled:not([aria-expanded]):hover svg { transform: translateX(3px); }
     .choices button[aria-expanded=false]:hover svg { transform: rotate(90deg); }
     .composer button[type=submit]:enabled:hover svg { transform: translateY(-2px); }
     .header button:hover svg { transform: rotate(90deg); }

@@ -1,6 +1,7 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { ActionIcon } from '@/components/ActionIcon';
+import { useState } from 'react';
 import type { Channel } from '@/data/content';
 import { channelNumber } from '@/data/channels';
 import { crtActionLabels, CRTArt } from './CRTArt';
@@ -10,10 +11,9 @@ type Props = {
   channel: Channel;
   index: number;
   animate?: boolean;
-  children?: ReactNode;
 };
 
-export function ChannelFrame({ channel, index, animate, children }: Props) {
+export function ChannelFrame({ channel, index, animate }: Props) {
   const [slug, setSlug] = useState(channel.slug);
   const [step, setStep] = useState(0);
   if (slug !== channel.slug) {
@@ -29,10 +29,8 @@ export function ChannelFrame({ channel, index, animate, children }: Props) {
       </div>
       <div className="crt-controls mono">
         <span>CH {channelNumber(index)}</span>
-        <span className="crt-grille" />
-        {children}
         <button className="crt-action" type="button" onClick={() => setStep(current => current + 1)}>
-          ▶ {crtActionLabels[channel.art]}
+          <ActionIcon name="play" /> {crtActionLabels[channel.art]}
         </button>
       </div>
     </div>

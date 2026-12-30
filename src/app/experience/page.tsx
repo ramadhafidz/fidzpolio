@@ -1,3 +1,4 @@
+import { ActionIcon } from '@/components/ActionIcon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Motion } from '@/components/Motion';
@@ -20,20 +21,20 @@ export default function ExperiencePage() {
     <section className="timeline wrap" aria-labelledby="timeline-title">
       <Motion />
       <div className="timeline-actions">
-        <Link className="text-link" href="/#experience">← Back to home</Link>
-        <a className="text-link" href={cv} download>Download CV ↓</a>
+        <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to home</Link>
+        <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
       </div>
       <h1 id="timeline-title">Experience<span>.</span></h1>
       {groups.length > 1 && (
         <nav className="timeline-years mono" aria-label="Jump to year">
           {groups.map(({ year, slug }) => (
-            <a key={slug} href={'#entry-' + slug}>{year ?? 'More experience'} ↓</a>
+            <a key={slug} href={'#entry-' + slug}>{year ?? 'More experience'} <ActionIcon name="down" /></a>
           ))}
         </nav>
       )}
       <ol className="timeline-list">
         {timeline.map(({ slug, category, title, description, link, year }, i) => {
-          const label = link && <>{link.label} <span aria-hidden="true">↗</span></>;
+          const label = link && <>{link.label} <ActionIcon name={'project' in link ? 'right' : 'external'} /></>;
           return (
             <li key={slug} id={'entry-' + slug}>
               <div className="timeline-index">
