@@ -5,6 +5,7 @@ WORKDIR /app
 COPY package*.json ./
 RUN npm ci --ignore-scripts --no-audit --no-fund && npm cache clean --force
 COPY content/ ./content/
+COPY public/ ./public/
 COPY scripts/content.mjs ./scripts/content.mjs
 COPY src/data/ ./src/data/
 RUN node --experimental-strip-types scripts/content.mjs catalog
