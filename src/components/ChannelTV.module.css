@@ -178,13 +178,13 @@
   .controls button:active { transform: translateY(.9cqw); box-shadow: none; }
   .noise { animation: static-burst 520ms steps(4, end); }
   .signal { animation: tune 240ms steps(2, end); }
-  .signal[data-tuning=true] { animation-delay: 120ms; animation-fill-mode: backwards; }
-  .static { animation: reception 360ms linear; }
-  .static canvas { animation: snow 360ms steps(1, end); }
-  .static::after { animation: tracking 300ms steps(10, end); }
+  .signal[data-tuning=true] { animation-delay: calc(var(--static-duration) * .4); animation-fill-mode: backwards; }
+  .static { animation: reception var(--static-duration) linear; }
+  .static canvas { animation: snow calc(var(--static-duration) / 2) steps(1, end) 2; }
+  .static::after { animation: tracking calc(var(--static-duration) / 2) steps(12, end) 2; }
 }
 @keyframes reception {
-  0%, 38% { opacity: 1; }
+  0%, 40% { opacity: 1; }
   62% { opacity: .45; }
   73% { opacity: .55; }
   100% { opacity: 0; }

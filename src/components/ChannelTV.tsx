@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, type CSSProperties } from 'react';
 import { chapters } from '@/data/chapters';
 import { Mascot } from './Mascot';
-import { useTVSound } from './useTVSound';
+import { staticDurationMs, useTVSound } from './useTVSound';
 import styles from './ChannelTV.module.css';
 
 // Shift a single oversized grain texture in steps, like successive fields of TV snow.
@@ -81,7 +81,8 @@ export function ChannelTV() {
             <button type="button" aria-label="Next channel" onClick={() => tune(1)}>CH +</button>
           </div>
         </div>
-        <div className={styles.screen} aria-live="polite" aria-atomic="true">
+        <div className={styles.screen} aria-live="polite" aria-atomic="true"
+          style={{ '--static-duration': staticDurationMs + 'ms' } as CSSProperties}>
           <div key={channel} className={styles.signal} data-tuning={channel !== null}>
             {chapter ? (
               <a href={'/#' + chapter[0]} className={styles.link}>
