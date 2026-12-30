@@ -1,10 +1,11 @@
 'use client';
 
 import { useLayoutEffect, useRef } from 'react';
+import Lenis from 'lenis';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
-import { chapterTransition } from '@/data/chapters';
+import { chapterTransition, wheelMedia } from '@/data/chapters';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
@@ -17,13 +18,13 @@ function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
 }
 
 // A stepped edge uncovers the preview in the same direction as the field.
-function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number) {
+function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number, ease = 'power2.out') {
   const edge = (offset: number) => [0, 6, 12, 6, 18, 12, 6, 0, 6, 12].map((x, i) =>
     `${offset + x}% ${i * 10}%, ${offset + x}% ${(i + 1) * 10}%`,
   ).join(', ');
   const mask = (offset: number) => `polygon(0 0, ${edge(offset)}, 0 100%)`;
   timeline.fromTo(art, { clipPath: mask(-18) }, {
-    clipPath: mask(100), duration, ease: 'power2.out',
+    clipPath: mask(100), duration, ease,
   }, at);
 }
 
@@ -37,7 +38,7 @@ function revealSection(element: HTMLElement) {
   // Keep a returning preview visible while the shared artwork settles.
   if (element.matches('.project-preview, .work-chapter [data-reveal]') &&
       (location.hash === '#work' || location.hash === '#' + element.id)) return;
-  const cover = element.querySelector('.project-preview:first-child .art');
+  const cover = element.querySelector('.project-preview:first-of-type .art');
   if (cover) {
     revealPixels(cover, gsap.timeline({
       scrollTrigger: { trigger: cover, start: 'top 90%', once: true },
@@ -53,7 +54,34 @@ function revealSection(element: HTMLElement) {
   );
 }
 
-function animateChapters(container: HTMLElement) {
+function smoothWheel() {
+  const scroll = new Lenis({
+    autoRaf: true,
+    wheelMultiplier: 0.55,
+    lerp: 0.065,
+    prevent: node => node.matches('dialog, [role="log"], .chapter-menu nav, select, textarea'),
+    virtualScroll({ event, deltaY }) {
+      if (event.type !== 'wheel' || event.ctrlKey || event.defaultPrevented) return false;
+      // Drop the previous destination immediately when the wheel reverses.
+      if (deltaY * scroll.velocity < 0) scroll.reset();
+      return true;
+    },
+  });
+  scroll.on('scroll', () => ScrollTrigger.update());
+
+  // Native focus, fragment and history jumps take priority over a pending glide.
+  const interrupt = () => {
+    if (scroll.isScrolling === 'smooth') scroll.reset();
+  };
+  const events = ['pointerdown', 'keydown', 'popstate', 'resize'];
+  events.forEach(event => window.addEventListener(event, interrupt, true));
+  return () => {
+    events.forEach(event => window.removeEventListener(event, interrupt, true));
+    scroll.destroy();
+  };
+}
+
+function animateChapters(container: HTMLElement, weighted: boolean) {
   const panels = Array.from(container.querySelectorAll<HTMLElement>('.chapter'));
   container.classList.add('is-horizontal');
 
@@ -61,17 +89,21 @@ function animateChapters(container: HTMLElement) {
   const step = () => (container.offsetHeight - innerHeight) / (panels.length - 1);
   const sequence = gsap.timeline({
     scrollTrigger: {
-      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.72,
+      // Wheel motion is already smoothed before it reaches the timeline.
+      trigger: container, start: 'top top', end: 'bottom bottom', scrub: weighted ? 0.18 : 0.72,
       invalidateOnRefresh: true,
     },
   });
+  // Flatten the peak speed and keep the first small movement visible.
+  const sine = gsap.parseEase('sine.inOut');
+  const glide = (t: number) => 0.3 * t + 0.7 * sine(t);
   gsap.set(panels, { xPercent: (i) => i * 100 });
   panels.forEach((panel, index) => {
     if (!index) return;
-    const transition = chapterTransition(index, panels.length - 1);
+    const transition = chapterTransition(index, panels.length - 1, weighted);
     const start = index - 1 + transition.start;
     sequence.to(panels, {
-      xPercent: (i) => (i - index) * 100, duration: transition.end - transition.start, ease: 'sine.inOut',
+      xPercent: (i) => (i - index) * 100, duration: transition.end - transition.start, ease: weighted ? glide : sine,
     }, start);
     // Let the title lead, with the artwork settling as the panel stops.
     const heading = panel.querySelector('h2');
@@ -82,8 +114,9 @@ function animateChapters(container: HTMLElement) {
       else revealTitle(heading, sequence, start + 0.23);
     }
     animateChapterMascot(panel, sequence, start);
-    const cover = panel.querySelector('.project-preview:first-child .art');
-    if (cover) revealPixels(cover, sequence, start + 0.42, 0.45);
+    const cover = panel.querySelector('.project-preview:first-of-type .art');
+    // The preview sits in the right column. Let its edge enter the viewport first.
+    if (cover) revealPixels(cover, sequence, start + 0.52, 0.38, 'sine.inOut');
     const art = panel.querySelectorAll('.crt');
     if (art.length) sequence.from(art, {
       rotation: 6, y: 48, opacity: 0, scale: 0.95, transformOrigin: 'right bottom',
@@ -169,11 +202,12 @@ export function Motion() {
     if (chapters) {
       media.add({
         motion: '(prefers-reduced-motion: no-preference)',
+        weighted: wheelMedia,
         stacked: '(max-width: 760px)',
         wide: '(min-width: 960px) and (min-height: 680px)',
       }, ({ conditions }) => {
         if (!conditions?.motion) return;
-        if (conditions.wide) return animateChapters(chapters);
+        if (conditions.wide) return animateChapters(chapters, conditions.weighted);
         if (location.hash === '#play-monitor') {
           document.getElementById('play-monitor')?.scrollIntoView({ behavior: 'instant' });
         }
@@ -200,6 +234,7 @@ export function Motion() {
       });
     }
 
+    media.add(wheelMedia, smoothWheel);
     media.add('(prefers-reduced-motion: no-preference)', () => {
       // Filtering or changing layout moves the footer without resizing the window.
       const archive = document.querySelector('.archive, .channel-guide');

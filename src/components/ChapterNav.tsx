@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { chapters, chapterTransition } from '@/data/chapters';
+import { chapters, chapterTransition, wheelMedia } from '@/data/chapters';
 
 export function ChapterNav() {
   const [current, setCurrent] = useState(0);
@@ -10,6 +10,7 @@ export function ChapterNav() {
   useEffect(() => {
     const details = menu.current!;
     const container = details.closest('.chapters')!;
+    const wheel = matchMedia(wheelMedia);
     const targets = chapters.map(([id]) => document.getElementById(id)!);
     let offsets: number[] = [];
     let active = -1;
@@ -26,7 +27,7 @@ export function ChapterNav() {
       offsets = tops.map((top, i) => {
         if (!horizontal || i === targets.length - 1) return top - innerHeight * 0.35;
         if (!i) return 0;
-        const { start, end } = chapterTransition(i, targets.length - 2);
+        const { start, end } = chapterTransition(i, targets.length - 2, wheel.matches);
         return tops[i - 1] + (top - tops[i - 1]) * ((start + end) / 2);
       });
       if (horizontal) details.open = false;
@@ -45,6 +46,7 @@ export function ChapterNav() {
     observer.observe(container);
     container.querySelectorAll('.chapter').forEach(panel => observer.observe(panel));
     measure();
+    wheel.addEventListener('change', measure);
     window.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', measure);
     document.addEventListener('pointerdown', closeOutside);
@@ -52,6 +54,7 @@ export function ChapterNav() {
     document.addEventListener('keydown', escape);
     return () => {
       observer.disconnect();
+      wheel.removeEventListener('change', measure);
       window.removeEventListener('scroll', update);
       window.removeEventListener('resize', measure);
       document.removeEventListener('pointerdown', closeOutside);

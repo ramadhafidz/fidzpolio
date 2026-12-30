@@ -192,7 +192,7 @@ Keep the face round while idle, listening or asleep. Lower the antenna when asle
 
 ## Motion
 
-Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep fragment links, focus navigation, and reverse scrolling in sync. Avoid scroll locking, forced snapping, and parallax.
+Use [Motion](src/components/Motion.tsx) with the native document scrollbar. On fine pointers, Lenis eases vertical wheel and trackpad input with `wheelMultiplier: 0.55` and `lerp: 0.065`. Reverse direction immediately. Let keyboard navigation, history and clicks interrupt the glide. Leave touch, reduced motion and nested controls native. Avoid scroll locking, forced snapping, and parallax.
 
 ### Timing and transitions
 
@@ -208,7 +208,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 
 ### Panel sequence
 
-Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for native scroll distance and `scrub: 0.72` for a heavier glide. Reserve 6% of a step on each side of interior anchors for reading. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
+Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, use a short `0.18` scrub and reserve 2.5% of a step on each side of interior anchors. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
 Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 

@@ -155,8 +155,14 @@ async function checkChapterThresholds(browser) {
         // A partial wheel gesture should move the panel without skipping Intro.
         const step = await page.locator('#work').evaluate(el => el.getBoundingClientRect().top);
         assert(step >= height * 1.75 && step <= height * 2.25, 'Unexpected chapter scroll distance');
+        const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
         await page.mouse.wheel(0, 600);
-        await page.waitForFunction(() => document.querySelector('.work-chapter').getBoundingClientRect().left < innerWidth * .8);
+        await page.waitForFunction(() => document.querySelector('.work-chapter').getBoundingClientRect().left < innerWidth * .9);
+        if (weighted) {
+          await page.waitForFunction(() => !document.documentElement.classList.contains('lenis-smooth'));
+          const travel = await page.evaluate(() => scrollY);
+          assert(travel >= 300 && travel <= 360, `Unexpected wheel travel: ${travel}`);
+        }
         assert.equal(await page.locator('.chapter-nav [aria-current]').getAttribute('href'), '#main');
         await page.mouse.wheel(0, -600);
         await page.waitForFunction(() => scrollY === 0 && Math.abs(document.querySelector('.hero').getBoundingClientRect().left) < 1);
