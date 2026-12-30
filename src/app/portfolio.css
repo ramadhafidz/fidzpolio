@@ -279,7 +279,7 @@ button { cursor: pointer; }
 /* Editorial spreads */
 .chapter-inner { padding-block: var(--section-space); }
 .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 11vw, 11rem); align-items: center; }
-.chapter h2, .site-footer h2, .case h1, .case-next {
+.chapter h2, .site-footer h2, .case h1, .case-next, .archive h1 {
   margin: 0; font-family: var(--f-display); font-size: clamp(3.4rem, 7vw, 6.5rem);
   font-weight: 900; font-stretch: 72%; line-height: 0.87; letter-spacing: -0.055em; text-transform: uppercase;
 }
@@ -287,6 +287,7 @@ button { cursor: pointer; }
 .chapter h2 { margin-bottom: clamp(1.6rem, 4vh, 3rem); }
 .work-chapter .feature-grid { grid-template-columns: 0.9fr 1.1fr; gap: clamp(3rem, 7vw, 7rem); }
 .work-index { min-width: 0; }
+.archive-link { justify-self: start; }
 .project-option {
   width: 100%; background: none; border: none; color: var(--c-fg); padding: 1.15rem 0;
   border-top: 1px solid var(--c-line-strong); text-align: left; display: grid;
@@ -307,7 +308,9 @@ button { cursor: pointer; }
 .project-preview { display: block; min-width: 0; scroll-margin-top: calc(var(--brand-height) + 1rem); }
 .project-preview h3, .back-preview { display: none; }
 @media (min-width: 761px) and (scripting: enabled) {
-  #project-preview { display: grid; min-width: 0; }
+  .work-chapter .feature-grid { row-gap: .6rem; grid-template-rows: 1fr auto; }
+  .work-index { align-self: end; }
+  #project-preview { display: grid; min-width: 0; grid-area: 1 / 2 / 3; }
   .project-preview { grid-area: 1 / 1; }
   .project-preview[data-selected=false] { visibility: hidden; pointer-events: none; interactivity: inert; }
   .project-preview[data-selected=true] { z-index: 1; }
@@ -669,7 +672,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   min-height: 0; align-self: start; padding-top: clamp(1.25rem, 5vh, 5rem);
 }
 .is-horizontal .work-chapter .feature-grid { align-items: stretch; }
-.is-horizontal .work-index { display: grid; grid-template-rows: auto 1fr; }
+.is-horizontal .work-index { display: grid; grid-template-rows: auto 1fr; align-self: stretch; }
 .is-horizontal .project-list { display: grid; grid-auto-rows: 1fr; }
 .is-horizontal .work-index h2 { max-width: 9ch; }
 .is-horizontal .chapter:not(.about-chapter, .experience) h2 { font-size: min(7vw, 10vh, 6.5rem); }
@@ -789,8 +792,8 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 @media (min-width: 761px) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
   html, body { cursor: url("/cursors/arrow.svg") 2 1, auto; }
   :where(input, textarea, video, [contenteditable]) { cursor: auto; }
-  a[href], button:enabled, .chapter-menu summary { cursor: url("/cursors/hand.svg") 10 2, pointer; }
-  .project-preview .art, a.case-next { cursor: url("/cursors/open.svg") 21 2, pointer; }
+  a[href], button:enabled, .chapter-menu summary, .archive select { cursor: url("/cursors/hand.svg") 10 2, pointer; }
+  .project-preview .art, a.case-next, a.archive-project { cursor: url("/cursors/open.svg") 21 2, pointer; }
   a.project-expand { cursor: url("/cursors/zoom.svg") 10 10, zoom-in; }
   .hero__idea:enabled, .mascot-play:enabled { cursor: url("/cursors/spark.svg") 11 10, pointer; }
 }

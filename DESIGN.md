@@ -143,6 +143,12 @@ Load the profile GIF only on request. Pressing the screen or its playback label 
 
 On the [404 page](src/app/not-found.tsx), keep “Back to home” available beside the [pixel TV](src/components/ChannelTV.tsx). The mascot stands in for the zero in 404. CH − and CH + cycle through the six chapters in index order and the lost signal. The arrow keys work while either button has focus. Open the selected chapter only when the visitor activates the screen link. On each channel change, show 750ms of monochrome static and a rolling horizontal band while the new picture settles. Play a soft burst of static only when switching channels. The speaker button stops it immediately and remembers the mute setting in this browser. Keep the page silent on load. With reduced motion, change the picture immediately.
 
+### Project archive
+
+End Selected Work with “View all projects” and the total published count. Keep the [archive](src/components/ProjectArchive.tsx) vertical. Use a two-column grid of full posters, switching to one column at 700px. List view uses compact thumbnails and fine rules. Keep project numbers stable as filters change. Derive categories and years from published entries and omit the year control until a year is available.
+
+Start muted video previews only on request and stop them when they leave the viewport. Share the poster transition with the case study. Preserve the layout, filters and originating project on return, including after “Next project.” With scripting disabled, show all case study links in a grid.
+
 ### Case studies
 
 Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled screenshot or video. On phones place the media directly below the project title. Use the same 1200 × 760 frame as Selected Work and preserve the entire image.
@@ -224,6 +230,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
 - [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile GIF. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
+- [ ] Switch archive layouts, combine and clear filters, then return to the same item with browser Back and “Back to archive.” Check the scroll indicator and Contact after filtering.
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Follow the Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
 - [ ] Activate each interactive mascot and test the email controls.

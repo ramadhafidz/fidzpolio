@@ -5,9 +5,13 @@ import { useRef, useState, ViewTransition } from 'react';
 import type { Study } from '@/data/content';
 import { mediaLabel } from '@/data/portfolio';
 
-type Props = Pick<Study, 'slug' | 'media'> & { detail?: boolean };
+type Props = Pick<Study, 'slug' | 'media'> & {
+  detail?: boolean;
+  previewing?: boolean;
+  onPreviewEnd?: () => void;
+};
 
-export function ProjectMedia({ slug, media, detail }: Props) {
+export function ProjectMedia({ slug, media, detail, previewing, onPreviewEnd }: Props) {
   const [zoomed, setZoomed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { image, video, alt, captions } = media;
@@ -18,7 +22,10 @@ export function ProjectMedia({ slug, media, detail }: Props) {
       <ViewTransition name={'work-' + slug} default="none" share="project"
         enter={{ 'next-project': 'project-next', default: 'none' }}>
         <span className="art">
-          {!detail ? poster : video ? (
+          {previewing && video ? (
+            <video src={video} poster={image} autoPlay muted playsInline aria-hidden="true"
+              onEnded={onPreviewEnd} onError={onPreviewEnd} />
+          ) : !detail ? poster : video ? (
             <video src={video} poster={image} aria-label={alt} controls playsInline preload="none">
               {captions && <track kind="captions" srcLang="en" label="English" src={captions} />}
               <a href={video}>Open video</a>

@@ -12,6 +12,50 @@ const root = resolve('out');
 const output = '.shots/projects';
 mkdirSync(output, { recursive: true });
 
+async function checkArchive(page, javaScriptEnabled) {
+  await page.goto(origin + '/work/?view=list');
+  const layout = javaScriptEnabled ? 'list' : 'grid';
+  await page.locator('.archive-results[data-layout=' + layout + ']').waitFor();
+  const links = page.locator('.archive-project');
+  assert.deepEqual(await links.evaluateAll(items => items.map(link => link.pathname)),
+    studies.map(({ slug }) => '/work/' + slug + '/'));
+  assert.equal(await page.locator('.archive-tools').isVisible(), javaScriptEnabled);
+  if (!javaScriptEnabled) return;
+
+  const filter = page.getByLabel('Filter by category');
+  const years = [...new Set(studies.flatMap(p => p.year ? [String(p.year)] : []))].sort().reverse();
+  assert.deepEqual(await page.getByLabel('Filter by year').locator('option:not([value=""])').allTextContents(), years);
+  const last = studies.at(-1);
+  await links.last().click();
+  await page.locator('.case').waitFor();
+  await page.goBack();
+  await page.locator('[data-layout=list]').waitFor();
+  await page.waitForFunction(slug => {
+    const rect = document.getElementById('project-' + slug)?.getBoundingClientRect();
+    return rect && rect.top >= 0 && rect.top < innerHeight;
+  }, last.slug);
+
+  const project = studies.find(p => p.media.video) ?? last;
+  await filter.selectOption(project.category);
+  await page.waitForURL(url => url.searchParams.get('category') === project.category);
+  const item = page.locator('#project-' + project.slug);
+  if (project.media.video) {
+    await item.locator('button').click();
+    await page.waitForFunction(() => document.querySelector('.archive video')?.currentTime > 0);
+    await item.locator('button').click();
+    await item.locator('video').waitFor({ state: 'detached' });
+  }
+  await item.locator('a').press('Enter');
+  await page.getByRole('link', { name: /Back to archive/ }).click();
+  await page.locator('[data-layout=list]').waitFor();
+  assert.equal(await filter.inputValue(), project.category);
+  assert.equal(await links.count(), studies.filter(p => p.category === project.category).length);
+  await page.getByRole('button', { name: /Clear filters/ }).click();
+  await page.getByRole('button', { name: 'Grid' }).click();
+  await page.locator('[data-layout=grid]').waitFor();
+  assert.equal(await links.count(), studies.length);
+}
+
 async function check(browser, width, height, javaScriptEnabled = true) {
   const page = await browser.newPage({
     viewport: { width, height }, hasTouch: width <= 760, javaScriptEnabled,
@@ -27,6 +71,7 @@ async function check(browser, width, height, javaScriptEnabled = true) {
     return route.fulfill({ path });
   });
 
+  await checkArchive(page, javaScriptEnabled);
   for (const { slug, media, demoUrl, repo } of studies) {
     console.log('Checking', width, slug);
     await page.goto(origin + '/work/' + slug + '/');

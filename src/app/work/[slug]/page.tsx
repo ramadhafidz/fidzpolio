@@ -1,4 +1,4 @@
-import { BackToWork } from '@/components/WorkSelection';
+import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
 import type { Metadata } from 'next';
 import Link from 'next/link';
@@ -36,13 +36,16 @@ export default async function WorkDetailPage({ params }: Props) {
   const next = studies[(index + 1) % studies.length];
   const onHome = selected.some(project => project.slug === study.slug);
   const inExperience = records.some(({ link }) => link && 'project' in link && link.project === study.slug);
-  const section = inExperience ? 'experience' : 'work';
   return (
     <article className="case wrap">
       <Motion key={study.slug} />
-      {onHome ? <BackToWork slug={study.slug} /> : (
-        <Link className="text-link" href={'/#' + section}>← Back to {section}</Link>
-      )}
+      <CaseNavigation>
+        {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
+          <Link className="text-link" href="/#experience">← Back to experience</Link>
+        ) : (
+          <Link className="text-link" href={'/work/#project-' + study.slug}>← Back to archive</Link>
+        )}
+      </CaseNavigation>
       <div className="feature-grid">
         <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
@@ -68,9 +71,7 @@ export default async function WorkDetailPage({ params }: Props) {
           <p>{body}</p>
         </section>
       ))}
-      {studies.length > 1 && <Link href={'/work/' + next.slug + '/'} className="case-next" transitionTypes={['next-project']} data-reveal>
-        <span className="mono">Next project</span> {next.title} →
-      </Link>}
+      {studies.length > 1 && <CaseNavigation next={{ slug: next.slug, title: next.title }} />}
     </article>
   );
 }

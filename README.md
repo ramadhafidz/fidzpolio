@@ -58,7 +58,9 @@ Use lowercase letters, numbers and hyphens in the filename. Keep the name stable
 | `order` | Lower numbers come first. Use 10, 20, 30 to leave room for additions. Ties sort by filename. This order also controls “Next project.” |
 | `year` | Optional four-digit year. Leave unknown dates out. |
 
-Keep at least one published, featured entry in each collection. The homepage shows up to three projects, three experience records and four channels. To replace a choice, clear its `featured` flag and feature the new entry. All published projects get a case study, sitemap entry and terminal link. Additional experiences and experiments stay in the collection until featured. There are no public archive pages yet.
+Keep at least one published, featured entry in each collection. The homepage shows up to three projects, three experience records and four channels. To replace a choice, clear its `featured` flag and feature the new entry. Additional experiences and experiments stay in the collection until featured.
+
+Every published project appears in the [project archive](src/app/work/page.tsx) at `/work/`, with its own case study, sitemap entry and terminal link. Set `featured: false` to add a project without changing Selected Work. The homepage count and filter options update on build. Reuse the same spelling and capitalization for each category. The year filter appears as soon as one published project has a year. Undated projects stay visible under “All years.”
 
 - **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `media.image` to the local screenshot or poster. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
 - **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
@@ -79,7 +81,7 @@ npm run typecheck
 npm run build
 ```
 
-Run `node scripts/study-qa.mjs` after the build to check project media, links and keyboard navigation with Playwright.
+Run `node scripts/study-qa.mjs` after the build to check the archive, filters, return navigation, media and case study links with Playwright.
 
 To preview the static export, run `npx serve out` and open the URL shown in the terminal. For layout or interaction changes, follow the [visual QA checklist](DESIGN.md#visual-qa).
 

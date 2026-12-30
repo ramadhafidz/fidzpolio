@@ -9,7 +9,7 @@ import { useWorkSelection } from './WorkSelection';
 
 type Preview = Pick<Study, 'slug' | 'title' | 'category' | 'stack' | 'summary' | 'media'>;
 
-export function SelectedWork({ selected }: { selected: Preview[] }) {
+export function SelectedWork({ selected, total }: { selected: Preview[]; total: number }) {
   const [slug, select] = useWorkSelection();
   const index = Math.max(0, selected.findIndex(entry => entry.slug === slug));
   const options = useRef<HTMLDivElement>(null);
@@ -94,6 +94,9 @@ export function SelectedWork({ selected }: { selected: Preview[] }) {
           </Link>
         ))}
       </div>
+      <Link className="text-link archive-link" href="/work/" data-entry>
+        View all projects ({total}) <span aria-hidden="true">↗</span>
+      </Link>
     </div>
   );
 }

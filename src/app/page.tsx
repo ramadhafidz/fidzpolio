@@ -66,7 +66,7 @@ export default function HomePage() {
         <div id="work" className="chapter-anchor" />
         <section className="chapter work-chapter" aria-labelledby="work-title">
           <div className="wrap chapter-inner" data-reveal>
-            <SelectedWork selected={previews} />
+            <SelectedWork selected={previews} total={studies.length} />
           </div>
         </section>
 

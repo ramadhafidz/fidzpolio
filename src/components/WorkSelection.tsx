@@ -1,7 +1,9 @@
 'use client';
 
-import { createContext, useContext, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useContext, useState, type ReactNode } from 'react';
 import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import type { ProjectLink } from '@/data/content';
 
 // Keep the preview selected across App Router navigations, including browser Back.
 const Selection = createContext<[string, (slug: string) => void] | null>(null);
@@ -13,6 +15,45 @@ export function WorkSelection({ children }: { children: ReactNode }) {
 
 export function useWorkSelection() {
   return useContext(Selection)!;
+}
+
+type NavigationProps = { next?: ProjectLink; children?: ReactNode };
+
+function CaseLink({ next, children, query }: NavigationProps & { query?: URLSearchParams }) {
+  // Carry the original archive item through subsequent "Next project" links.
+  const origin = query?.get('archive');
+  const params = new URLSearchParams();
+  if (origin && /^[a-z0-9-]+$/.test(origin)) {
+    for (const key of ['view', 'category', 'year']) {
+      const value = query?.get(key);
+      if (value) params.set(key, value);
+    }
+    if (!next) {
+      const href = '/work/' + (params.size ? '?' + params : '') + '#project-' + origin;
+      return <Link className="text-link" href={href}>← Back to archive</Link>;
+    }
+    params.set('archive', origin);
+  }
+  if (!next) return children;
+  return (
+    <Link href={'/work/' + next.slug + '/' + (params.size ? '?' + params : '')}
+      className="case-next" transitionTypes={['next-project']} data-reveal>
+      <span className="mono">Next project</span> {next.title} →
+    </Link>
+  );
+}
+
+function ContextualLink(props: NavigationProps) {
+  const query = useSearchParams();
+  return <CaseLink {...props} query={query} />;
+}
+
+export function CaseNavigation(props: NavigationProps) {
+  return (
+    <Suspense fallback={<CaseLink {...props} />}>
+      <ContextualLink {...props} />
+    </Suspense>
+  );
 }
 
 export function BackToWork({ slug }: { slug: string }) {
