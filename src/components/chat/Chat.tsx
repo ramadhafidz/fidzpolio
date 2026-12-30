@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { useDiscovery } from '../Discovery';
 import { Mascot, pixelateMascot } from '../Mascot';
@@ -11,6 +11,7 @@ import styles from './Launcher.module.css';
 const Panel = dynamic(() => import('./Panel'));
 
 type Saved = ChatContent['knowledge'];
+export const OpenChat = createContext<(returnTo: HTMLElement) => void>(() => {});
 const RegisterAnswers = createContext<(answers: Saved | null) => void>(() => {});
 
 // Page-specific answers travel with the static study. The launcher and
@@ -28,17 +29,28 @@ export function Chat({ content, children }: { content: ChatContent; children: Re
   const [study, register] = useState<Saved | null>(null);
   return (
     <RegisterAnswers value={register}>
-      {children}
-      <Launcher content={study ? { ...content, knowledge: { ...content.knowledge, ...study } } : content} />
+      <Launcher content={study ? { ...content, knowledge: { ...content.knowledge, ...study } } : content}>
+        {children}
+      </Launcher>
     </RegisterAnswers>
   );
 }
 
-function Launcher({ content }: { content: ChatContent }) {
+function Launcher({ content, children }: { content: ChatContent; children: ReactNode }) {
   const { glyph } = useDiscovery();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
+  const returnFocus = useRef<HTMLElement | null>(null);
+  const launch = useCallback((returnTo: HTMLElement) => {
+    const control = button.current;
+    if (!control) return;
+    returnFocus.current = returnTo;
+    control.toggleAttribute('data-pixel', !!control.querySelector('[data-lid][rx="0"]'));
+    setLoaded(true);
+    setOpen(true);
+  }, []);
+
   useEffect(() => {
     const control = button.current;
     if (!control || open) return;
@@ -79,21 +91,13 @@ function Launcher({ content }: { content: ChatContent }) {
 
   return (
     <>
+      <OpenChat value={launch}>{children}</OpenChat>
       <button ref={button} type="button" className={styles.launcher} aria-haspopup="dialog"
         aria-label="Ask my AI about Hafidz" aria-expanded={open}
-        onClick={event => {
-          const control = event.currentTarget;
-          control.toggleAttribute('data-pixel', !!control.querySelector('[data-lid][rx="0"]'));
-          setLoaded(true);
-          setOpen(true);
-        }}>
-        <svg className={`${styles.bubble} ${styles.wide}`} viewBox="0 0 156 54" preserveAspectRatio="none" aria-hidden="true">
+        onClick={event => launch(event.currentTarget)}>
+        <svg className={styles.bubble} viewBox="0 0 156 54" preserveAspectRatio="none" aria-hidden="true">
           <path fill="currentColor" stroke="var(--ink)" strokeWidth="2"
             d="M9 1H147V5H151V9H155V35H151V39H147V43H39V48H33V53H23V43H9V39H5V35H1V9H5V5H9Z" />
-        </svg>
-        <svg className={`${styles.bubble} ${styles.compact}`} viewBox="0 0 60 38" preserveAspectRatio="none" aria-hidden="true">
-          <path fill="currentColor" stroke="var(--ink)" strokeWidth="2"
-            d="M7 1H53V4H56V7H59V25H56V28H53V31H26V34H23V37H16V31H7V28H4V25H1V7H4V4H7Z" />
         </svg>
         <svg data-icon="" className={styles.mascot} viewBox="336 -3 74 88" fill="currentColor" aria-hidden="true">
           <g className={glyph === 'bug' ? styles.puzzled : undefined}>
@@ -107,7 +111,7 @@ function Launcher({ content }: { content: ChatContent }) {
             <path fill="var(--cream)" d="M349 5h6v6h-6zM329 64h6v6h-6z" />
           </g>
         </svg>
-        <span><span className={styles.wide}>Ask my </span>AI</span>
+        <span>Ask my AI</span>
         <svg className={styles.dots} viewBox="0 0 16 14" fill="currentColor" aria-hidden="true">
           {[0, 6, 12].map(x => <rect key={x} x={x} y="6" width="4" height="4" />)}
         </svg>
@@ -116,7 +120,8 @@ function Launcher({ content }: { content: ChatContent }) {
         <ChatContentContext value={content}>
           <Panel launcher={button} open={open} dismiss={() => {
             setOpen(false);
-            button.current?.focus({ preventScroll: true });
+            const target = returnFocus.current;
+            (target?.getClientRects().length ? target : button.current)?.focus({ preventScroll: true });
           }} />
         </ChatContentContext>
       )}

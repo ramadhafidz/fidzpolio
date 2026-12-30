@@ -99,9 +99,14 @@ async function check(browser, width, height, motion = 'no-preference') {
     assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height);
     if (name === 'closed') {
       assert.ok(box.width >= 44 && box.height >= 44);
-      if (phone) assert.equal(box.width, 60);
-      else assert.ok(box.width <= (await page.locator('.brand').boundingBox()).width);
-      assert.equal((await launcher.innerText()).trim(), phone ? 'AI' : 'ASK MY AI');
+      if (phone) {
+        const brand = await page.locator('.brand').boundingBox();
+        const icon = await launcher.locator('[data-icon]').boundingBox();
+        assert.ok(Math.abs(box.x - brand.x - brand.width) < 1);
+        assert.ok(Math.abs(icon.x - box.x) < 1 && icon.width > 16);
+        assert.ok(icon.x + icon.width / 2 < width / 2);
+      } else assert.ok(box.width <= (await page.locator('.brand').boundingBox()).width);
+      assert.equal((await launcher.innerText()).trim(), phone ? '' : 'ASK MY AI');
     } else {
       if (phone) assert.deepEqual(box, { x: 0, y: 0, width, height });
       else assert.ok(box.width < width && box.height < height);
@@ -188,6 +193,18 @@ async function check(browser, width, height, motion = 'no-preference') {
   await page.locator('dialog').waitFor({ state: 'hidden' });
   await launcher.locator('[data-icon] [data-tip][rx="9"]').waitFor();
   assert.ok(await launcher.evaluate(el => document.activeElement === el));
+  if (phone) {
+    const menu = page.locator('.chapter-menu');
+    const toggle = menu.locator('summary');
+    await toggle.tap();
+    await menu.getByRole('button', { name: 'Ask my AI' }).tap();
+    await panel.getByText('13 questions left today').waitFor();
+    assert.equal(await menu.evaluate(el => el.open), false);
+    assert.equal(await input.inputValue(), 'Keep this draft');
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({ state: 'hidden' });
+    assert.ok(await toggle.evaluate(el => document.activeElement === el));
+  }
   down = true;
   await page.reload();
   await page.waitForTimeout(1900);

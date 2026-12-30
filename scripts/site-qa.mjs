@@ -151,11 +151,18 @@ async function checkChapterThresholds(browser) {
         assert(!(await menu.evaluate(el => el.open)), 'Menu did not close on Escape');
         assert(await summary.evaluate(el => document.activeElement === el), 'Escape did not return focus to Menu');
         await summary.click();
-        const cta = await page.locator('.hero__cta a[href="#work"]').boundingBox();
-        if (width <= 760) await page.touchscreen.tap(cta.x + 12, cta.y + 12);
-        else await page.mouse.click(cta.x + 12, cta.y + 12);
-        assert(!(await menu.evaluate(el => el.open)), 'Menu did not close on outside click');
-        assert.equal(new URL(page.url()).hash, '', 'Outside click activated a link behind the menu');
+        if (width <= 760) {
+          assert.deepEqual(await menu.locator('nav').boundingBox(), { x: 0, y: 0, width, height });
+          const rows = await menu.getByRole('link').evaluateAll(links => links.map(link => link.offsetTop));
+          assert.deepEqual(rows, rows.toSorted((a, b) => a - b), 'Section order changed');
+          await summary.tap();
+          assert(!(await menu.evaluate(el => el.open)), 'Close icon did not close the menu');
+        } else {
+          const cta = await page.locator('.hero__cta a[href="#work"]').boundingBox();
+          await page.mouse.click(cta.x + 12, cta.y + 12);
+          assert(!(await menu.evaluate(el => el.open)), 'Menu did not close on outside click');
+          assert.equal(new URL(page.url()).hash, '', 'Outside click activated a link behind the menu');
+        }
         await summary.click();
         await menu.getByRole('link', { name: /Work/ }).click();
         assert(!(await menu.evaluate(el => el.open)), 'Menu did not close after picking a link');
@@ -245,7 +252,7 @@ async function checkMobileHeader(browser) {
       await waitSettled(page);
       const scrollTo = y => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
       const checkHeader = visible => page.waitForFunction(show =>
-        ['.brand', '.chapter-menu summary', '[aria-haspopup="dialog"]'].every(selector => {
+        ['.brand', '.chapter-menu summary', '[aria-haspopup="dialog"][aria-expanded]'].every(selector => {
           const rect = document.querySelector(selector).getBoundingClientRect();
           return show ? rect.top >= 0 : rect.bottom <= 0;
         }), visible);
@@ -275,6 +282,24 @@ async function checkMobileHeader(browser) {
       await antenna.waitFor();
       const edge = await page.locator('.site-header').evaluate(el => parseFloat(getComputedStyle(el, '::before').height));
       assert((await antenna.boundingBox()).y >= edge, 'Returning header covers the Playground antenna');
+      const menu = page.locator('.chapter-menu');
+      await menu.locator('summary').tap();
+      await menu.locator('[href="#playground"][aria-current]').waitFor();
+      assert(await menu.locator('nav').evaluate(el => el.scrollWidth <= el.clientWidth), 'Active Playground clips');
+      const ask = menu.getByRole('button', { name: 'Ask my AI' });
+      await ask.waitFor();
+      const box = await ask.boundingBox();
+      assert(box.height >= 44 && box.y + box.height <= height, 'AI button should fit above the bottom edge');
+      await ask.tap();
+      await page.locator('dialog[open]').waitFor();
+      assert(!(await menu.evaluate(el => el.open)));
+      await page.keyboard.press('Escape');
+      assert(await menu.locator('summary').evaluate(el => document.activeElement === el));
+      await page.goto(origin + '/work/' + studies[0].slug + '/');
+      await menu.locator('summary').tap();
+      await ask.waitFor();
+      await menu.locator('a[href="/#work"]').tap();
+      await page.waitForURL(origin + '/#work');
       assert.deepEqual(errors, []);
     } finally {
       await page.close();

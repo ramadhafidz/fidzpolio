@@ -2,6 +2,7 @@
 
 import { useEffect } from 'react';
 import { usePathname } from 'next/navigation';
+import { ChapterMenu } from './ChapterNav';
 import { BrandLockup } from './BrandLockup';
 
 export function SiteHeader() {
@@ -39,5 +40,10 @@ export function SiteHeader() {
     };
   }, [path]);
 
-  return <header className="site-header"><BrandLockup /></header>;
+  return (
+    <header className="site-header">
+      <BrandLockup />
+      {path !== '/' && <ChapterMenu key={path} />}
+    </header>
+  );
 }

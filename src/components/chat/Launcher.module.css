@@ -26,7 +26,6 @@
   color: var(--c-lime);
   filter: drop-shadow(0 2px var(--ink));
 }
-.compact { display: none; }
 .mascot { width: 1.5rem; --c-bg: var(--c-lime); overflow: visible; }
 .dots { width: 0.875rem; }
 .sparks, .signal { opacity: 0; transform-origin: center; transform-box: fill-box; }
@@ -76,14 +75,18 @@
 @keyframes blink { 94% { transform: scaleY(0.15); } 97% { transform: none; } }
 @keyframes ping { 35% { transform: translateY(-4px); } }
 @media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
-  .launcher { translate: 0 var(--header-y, 0px); width: 3.75rem; min-width: 44px; padding-inline: 0; gap: 0.25rem; }
-  .wide, .dots { display: none; }
-  .compact {
-    display: block;
-    top: 4px;
-    height: 38px;
+  /* Align the icon with the last glyph in the 420 × 102 wordmark. */
+  .launcher {
+    left: calc(var(--gutter) + var(--brand-text-width)); right: auto;
+    translate: 0 var(--header-y, 0px); width: 44px; padding: 0;
+    justify-content: flex-start; mix-blend-mode: difference;
   }
-  .mascot { width: 1.25rem; }
+  .launcher > span, .bubble, .dots { display: none; }
+  .launcher .mascot {
+    width: calc(var(--brand-width) * 74 / 420);
+    translate: 0 calc(var(--brand-width) * -10 / 420);
+    color: white; --c-bg: black; --c-accent: var(--c-lime);
+  }
 }
 @media (scripting: none) { .launcher { display: none; } }
 .puzzled { transform: rotate(-14deg); transform-origin: 370px 52px; }

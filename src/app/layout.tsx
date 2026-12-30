@@ -37,9 +37,9 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-scroll-behavior="smooth" className={[archivo.variable, generalSans.variable, azeretMono.variable].join(' ')}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
-        <SiteHeader />
         <DiscoveryProvider>
           <Chat content={getChatContent(portfolio, chat.knowledge)}>
+            <SiteHeader />
             <main id="main" className="site-main"><WorkSelection>{children}</WorkSelection></main>
             <Footer />
           </Chat>
