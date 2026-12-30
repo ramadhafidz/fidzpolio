@@ -152,6 +152,15 @@ async function checkChapterThresholds(browser) {
         await menu.getByRole('link', { name: /Work/ }).click();
         assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close after picking a link');
       } else if (expectedHorizontal && width === 1440) {
+        // A partial wheel gesture should move the panel without skipping Intro.
+        const step = await page.locator('#work').evaluate(el => el.getBoundingClientRect().top);
+        assert(step >= height * 1.75 && step <= height * 2.25, 'Unexpected chapter scroll distance');
+        await page.mouse.wheel(0, 600);
+        await page.waitForFunction(() => document.querySelector('.work-chapter').getBoundingClientRect().left < innerWidth * .8);
+        assert.equal(await page.locator('.chapter-nav [aria-current]').getAttribute('href'), '#main');
+        await page.mouse.wheel(0, -600);
+        await page.waitForFunction(() => scrollY === 0 && Math.abs(document.querySelector('.hero').getBoundingClientRect().left) < 1);
+
         // Tabbing to a control inside an offscreen panel brings it into view.
         await page.locator('.chapters a[href="#contact"]').first().focus();
         await page.waitForFunction(() => {

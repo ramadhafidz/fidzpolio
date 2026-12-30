@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { chapters } from '@/data/chapters';
+import { chapters, chapterTransition } from '@/data/chapters';
 
 export function ChapterNav() {
   const [current, setCurrent] = useState(0);
@@ -22,11 +22,12 @@ export function ChapterNav() {
     const measure = () => {
       const horizontal = container.classList.contains('is-horizontal');
       const tops = targets.map(target => target.getBoundingClientRect().top + window.scrollY);
-      // The opening transition has no reading pause at its start.
+      // Contact follows the horizontal sequence in normal document flow.
       offsets = tops.map((top, i) => {
         if (!horizontal || i === targets.length - 1) return top - innerHeight * 0.35;
         if (!i) return 0;
-        return tops[i - 1] + (top - tops[i - 1]) * (i === 1 ? 0.45 : 0.5);
+        const { start, end } = chapterTransition(i, targets.length - 2);
+        return tops[i - 1] + (top - tops[i - 1]) * ((start + end) / 2);
       });
       if (horizontal) details.open = false;
       update();

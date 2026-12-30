@@ -639,7 +639,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .chapters { --nav-space: clamp(3.5rem, 8vh, 5rem); }
 .chapters.is-horizontal {
   position: relative; display: grid; grid-template: 100% / minmax(0, 1fr);
-  --chapter-step: 125vh;
+  --chapter-step: clamp(180vh, 115vw, 220vh);
   height: calc(100vh + 4 * var(--chapter-step)); overflow: clip;
 }
 .is-horizontal > .chapter {

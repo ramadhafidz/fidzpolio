@@ -4,6 +4,7 @@ import { useLayoutEffect, useRef } from 'react';
 import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { chapterTransition } from '@/data/chapters';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
@@ -60,17 +61,17 @@ function animateChapters(container: HTMLElement) {
   const step = () => (container.offsetHeight - innerHeight) / (panels.length - 1);
   const sequence = gsap.timeline({
     scrollTrigger: {
-      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.36,
+      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.72,
       invalidateOnRefresh: true,
     },
   });
   gsap.set(panels, { xPercent: (i) => i * 100 });
   panels.forEach((panel, index) => {
     if (!index) return;
-    const start = index - 1 + (index === 1 ? 0 : 0.1);
-    const end = index === panels.length - 1 ? index : index - 0.1;
+    const transition = chapterTransition(index, panels.length - 1);
+    const start = index - 1 + transition.start;
     sequence.to(panels, {
-      xPercent: (i) => (i - index) * 100, duration: end - start, ease: 'sine.inOut',
+      xPercent: (i) => (i - index) * 100, duration: transition.end - transition.start, ease: 'sine.inOut',
     }, start);
     // Let the title lead, with the artwork settling as the panel stops.
     const heading = panel.querySelector('h2');

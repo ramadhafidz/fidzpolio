@@ -208,7 +208,7 @@ Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep frag
 
 ### Panel sequence
 
-Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `125vh` of native scroll distance through `--chapter-step` and use `scrub: 0.36`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
+Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for native scroll distance and `scrub: 0.72` for a heavier glide. Reserve 6% of a step on each side of interior anchors for reading. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
 Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
