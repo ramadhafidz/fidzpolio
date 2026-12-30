@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
 import { ChapterMascot } from '@/components/ChapterMascot';
+import { DiscoveryHint } from '@/components/Discovery';
 import { HeroIdea } from '@/components/HeroIdea';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
@@ -53,6 +54,7 @@ export default function HomePage() {
                 </div>
               </div>
             </div>
+            <DiscoveryHint />
           </div>
         </section>
 

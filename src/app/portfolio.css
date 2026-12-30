@@ -132,6 +132,18 @@ button.hero__idea {
   padding: 0; border: 0; background: transparent; text-align: inherit; color: var(--c-accent);
   text-transform: none; opacity: 1;
 }
+.discovery { position: absolute; top: var(--brand-height); right: 0; z-index: 3; }
+.discovery-meter, .discovery a { display: flex; align-items: center; gap: .35rem; }
+.discovery-meter { padding: .5rem; background: var(--cream); }
+.discovery-meter i { width: .55rem; height: .55rem; border: 1px solid var(--violet); }
+.discovery-meter i[data-lit=true] { background: var(--violet); }
+.discovery a { min-height: 44px; padding: 0 .75rem; color: var(--cream); background: var(--ink); }
+.discovery a span { color: var(--c-lime); }
+.discovery a:is(:hover, :focus-visible, :active) { background: var(--violet); }
+@media (prefers-reduced-motion: no-preference) {
+  .discovery a, .discovery i[data-lit=true] { animation: signal-in 200ms var(--ease-out); }
+  @keyframes signal-in { from { opacity: 0; transform: translateY(-5px); } }
+}
 .hero__idea:disabled { cursor: default; }
 .hero__word-mask:has(:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 2px; }
 .hero__idea:focus-visible { outline: none; }
@@ -427,6 +439,10 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   --c-muted: #cecbd8; color: var(--cream); background: var(--ink);
 }
 .playground { --rule: color-mix(in srgb, var(--cream) 36%, var(--ink)); }
+.chapters:not(.is-horizontal) .playground::before {
+  content: ""; display: block; position: sticky; top: 0; z-index: 2; pointer-events: none;
+  height: var(--brand-height); margin-bottom: calc(-1 * var(--brand-height)); background: var(--ink);
+}
 .playground :focus-visible { outline-color: var(--c-lime); }
 .play-index h2 { max-width: 12ch; }
 .channels {
@@ -445,7 +461,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .experiment[aria-pressed=true] { color: var(--ink); background: var(--c-lime); }
 .experiment[aria-pressed=true] svg { color: inherit; }
 .experiment:focus-visible { position: relative; z-index: 1; }
-.crt { min-width: 0; }
+.crt { min-width: 0; scroll-margin-top: calc(var(--brand-height) + 1rem); }
 .crt-frame { position: relative; padding: .65rem .65rem 0; border: 1px solid var(--rule); background: #1d1c23; }
 .crt-screen {
   position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 3/2; container-type: inline-size;
@@ -471,9 +487,18 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   display: block; padding: 0; min-height: 44px; background: none; border: none;
   color: var(--c-lime); font: inherit; text-transform: inherit; letter-spacing: inherit;
 }
-.crt-controls button::after { content: ""; position: absolute; inset: 0; }
-.crt-frame:has(button:focus-visible) { outline: 2px solid var(--c-lime); outline-offset: 4px; }
-.crt-controls button:focus-visible { outline: none; }
+.crt-controls .open-terminal { position: relative; z-index: 1; color: var(--cream); }
+.crt-controls:has(.open-terminal) { gap: .625rem; }
+.crt-controls .open-terminal:focus-visible { outline: 2px solid var(--c-lime); outline-offset: -2px; }
+.crt-controls .play-gif::after { content: ""; position: absolute; inset: 0; }
+.crt-frame:has(.play-gif:focus-visible) { outline: 2px solid var(--c-lime); outline-offset: 4px; }
+.crt-controls .play-gif:focus-visible { outline: none; }
+.crt-frame + .channel-copy { margin-top: 1rem; }
+@media (max-width: 380px) {
+  .crt-controls:has(.open-terminal) { gap: .4rem; font-size: .6rem; }
+  .crt-controls:has(.open-terminal) .crt-grille { display: none; }
+  .crt-controls .open-terminal { margin-inline: auto; }
+}
 #channel-preview { display: grid; margin-top: 1rem; }
 .channel-copy { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: center; align-content: start; }
 .channel-copy h3 { font-size: clamp(1.55rem, 2.3vw, 2rem); }
@@ -716,6 +741,8 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .footer-links a { justify-self: start; }
   .footer-links a:nth-of-type(even) { justify-self: end; }
   .playground .feature-grid { gap: 1.4rem; }
+  /* Leave room above the 3:2 monitor for the channel buttons on taller phones. */
+  .crt { scroll-margin-top: clamp(calc(var(--brand-height) + 1rem), 100svh - 60vw - 9.5rem, calc(var(--brand-height) + 16.5rem)); }
   .play-index h2 { margin-bottom: 1rem; }
   .experience-intro .text-link { margin-top: .75rem; }
   .chapter-inner { padding-block: var(--section-space); }

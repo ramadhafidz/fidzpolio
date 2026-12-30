@@ -1,11 +1,13 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
+import { useDiscovery } from './Discovery';
 import { ChapterMascot } from './ChapterMascot';
 import { email, github, linkedin, cv } from '@/data/portfolio';
 import { site } from '@/data/site';
 
 function Envelope({ copied }: { copied: boolean }) {
+  const { glyph } = useDiscovery();
   return (
     <svg className="contact-envelope" aria-hidden="true" viewBox="0 0 128 112" fill="currentColor">
       <g className="envelope-stars">
@@ -16,9 +18,12 @@ function Envelope({ copied }: { copied: boolean }) {
         <path fill="var(--c-accent-on-dark)" d="M16 48h8v-6h8v-6h8v-6h8v-6h8v-2h16v2h8v6h8v6h8v6h8v6h8v54H16z" />
         <g className="envelope-letter">
           <path fill="var(--cream)" stroke="var(--ink)" strokeWidth="2" d="M30 20h68v62H30z" />
-          <path fill={copied ? 'var(--ink)' : 'var(--violet)'} d={copied
+          {!copied && glyph === 'lightbulb' ? <g fill="var(--violet)" data-bulb="">
+            <path fillRule="evenodd" d="M56 32h16v4h4v4h3v11h-4v4h-4v4H57v-4h-4v-4h-4V40h3v-4h4zm2 5v3h-4v9h4v4h4v-8h4v8h4v-4h4v-9h-4v-3z" />
+            <path d="M58 61h12v3H58zm3 5h6v2h-6zM62 25h4v5h-4zM43 43h4v4h-4zm38 0h4v4h-4zM47 31h4v4h-4zm30 0h4v4h-4z" />
+          </g> : <path fill={copied ? 'var(--ink)' : 'var(--violet)'} d={copied
             ? 'M47 45h6v5h5v5h4v-5h5v-5h5v-5h5v-5h6v8h-5v5h-5v5h-5v5h-5v5h-7v-5h-5v-5h-4z'
-            : 'M48 39h4v-4h8v4h8v-4h8v4h4v12h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4h-4z'} />
+            : 'M48 39h4v-4h8v4h8v-4h8v4h4v12h-4v4h-4v4h-4v4h-8v-4h-4v-4h-4v-4h-4z'} />}
         </g>
         <path d="M16 46h8v6h8v6h8v6h8v6h8v6h16v-6h8v-6h8v-6h8v-6h8v-6h8v56H16z" />
         <path fill="var(--ink)" d="M16 46h8v6h8v6h8v6h8v6h8v6h16v-6h8v-6h8v-6h8v-6h8v-6h8v4h-6v6h-8v6h-8v6h-8v6h-8v6H54v-6h-8v-6h-8v-6h-8v-6h-8v-6h-6z" />

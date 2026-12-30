@@ -3,12 +3,14 @@
 import dynamic from 'next/dynamic';
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
+import { useDiscovery } from '../Discovery';
 import { Mascot, pixelateMascot } from '../Mascot';
 import styles from './Launcher.module.css';
 
 const Panel = dynamic(() => import('./Panel'));
 
 export function Chat() {
+  const { glyph } = useDiscovery();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const button = useRef<HTMLButtonElement>(null);
@@ -69,7 +71,11 @@ export function Chat() {
             d="M7 1H53V4H56V7H59V25H56V28H53V31H26V34H23V37H16V31H7V28H4V25H1V7H4V4H7Z" />
         </svg>
         <svg data-icon="" className={styles.mascot} viewBox="336 -3 74 88" fill="currentColor" aria-hidden="true">
-          <Mascot />
+          <g className={glyph === 'bug' ? styles.puzzled : undefined}>
+            <Mascot />
+          </g>
+          {glyph === 'bug' && <path fill="var(--violet)" d="M335 0h20v5h4v10h-5v5h-5v5h-7v-9h5v-5h5V6h-11v5h-6zm7 28h7v7h-7z" />}
+          {glyph === 'check' && <path fill="var(--violet)" d="M327 12h7v6h6v-6h6V6h6V0h7v10h-6v6h-6v6h-6v6h-8v-6h-6z" />}
           <circle className={styles.signal} cx="396" cy="12" r="12" fill="none" stroke="var(--c-accent-on-dark)" strokeWidth="4" />
           <g className={styles.sparks} fill="var(--c-lime)">
             <path d="M331 21h8v8h-8zM408 58h7v7h-7z" />

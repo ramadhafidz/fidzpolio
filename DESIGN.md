@@ -122,6 +122,21 @@ The first three entries in [portfolio data](src/data/portfolio.ts) determine the
 
 Keep the four controls in a two-by-two grid. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
 
+### Channel 00
+
+Keep the first visit free of hints. After the first activation of the purple hero word, show four small squares below the chat launcher. Fill one per step. Keep the word’s hit area stable during the wipe.
+
+| Word | Reaction |
+| --- | --- |
+| bugs | The chat mascot looks puzzled and the Experience badge shows a question mark. |
+| hacks | The Playground monitor picks up a terminal signal. |
+| fixes | A pixel check appears in the launcher and on the monitor. |
+| ideas | The Contact envelope carries a bulb. Successful email copying still takes priority. The four squares become a link to Channel 00. |
+
+Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from the monitor controls.
+
+The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+
 Load the profile GIF only on request. Pressing the screen or its playback label toggles the GIF. Stop playback when the screen leaves the viewport or the visitor switches channels. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Case studies
@@ -201,6 +216,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
 - [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
+- [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile GIF. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Follow all three Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.

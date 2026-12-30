@@ -1,8 +1,10 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Image from 'next/image';
 import { github } from '@/data/portfolio';
+import { useDiscovery } from './Discovery';
+import { SecretChannel, SignalPreview } from './SecretChannel';
 import { CRTArt } from './CRTArt';
 
 const channels = [
@@ -33,6 +35,7 @@ const channels = [
 ];
 
 export function CRT() {
+  const { screen: special, glyph, unlocked, tune: setSpecial } = useDiscovery();
   const [index, setIndex] = useState(0);
   const [play, setPlay] = useState(false);
   const [animate, setAnimate] = useState(false);
@@ -40,6 +43,17 @@ export function CRT() {
   const monitor = useRef<HTMLDivElement>(null);
   const screen = useRef<HTMLDivElement>(null);
   const channel = channels[index];
+  const focusMonitor = useRef(false);
+
+  // Only transfer focus when the visitor used a monitor control. Unlocking from
+  // the hero must never pull focus (or the page) down to Playground.
+  useLayoutEffect(() => {
+    if (!focusMonitor.current) return;
+    focusMonitor.current = false;
+    const target = monitor.current?.querySelector<HTMLElement>('#channel-command, .open-terminal')
+      ?? controls.current?.querySelectorAll('button')[index];
+    target?.focus();
+  }, [special, index]);
 
   useEffect(() => {
     if (!play || !screen.current) return;
@@ -51,7 +65,8 @@ export function CRT() {
   }, [play]);
 
   function tune(next: number, pointer: boolean) {
-    if (next !== index) {
+    if (next !== index || special) {
+      setSpecial(null);
       setPlay(false);
       setAnimate(pointer);
       setIndex(next);
@@ -68,6 +83,17 @@ export function CRT() {
         if (target > margin) window.scrollBy({ top: target - margin, behavior: pointer ? 'auto' : 'instant' });
       }
     }
+  }
+
+  function exit() {
+    focusMonitor.current = true;
+    tune(index, false);
+  }
+
+  function openTerminal(event: React.MouseEvent<HTMLButtonElement>) {
+    focusMonitor.current = event.detail === 0;
+    setPlay(false);
+    setSpecial('terminal');
   }
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, i: number) {
@@ -89,8 +115,8 @@ export function CRT() {
         <h2 id="play-title">Built out of curiosity.</h2>
         <div className="channels" role="group" aria-label="Playground channels" ref={controls}>
           {channels.map((entry, i) => (
-            <button key={entry.name} className="experiment" data-entry aria-pressed={index === i}
-              aria-controls="channel-preview" onClick={event => tune(i, event.detail > 0)}
+            <button key={entry.name} className="experiment" data-entry aria-pressed={!special && index === i}
+              aria-controls="play-monitor" onClick={event => tune(i, event.detail > 0)}
               onKeyDown={event => navigate(event, i)}>
               <svg viewBox="0 0 20 20" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={entry.icon} /></svg>
               {entry.name}
@@ -98,30 +124,36 @@ export function CRT() {
           ))}
         </div>
       </div>
-      <div className="crt" ref={monitor}>
-        <div className="crt-frame" ref={screen}>
-          <div className="crt-screen" data-animate={animate} key={channel.name}>
-            {play ? <Image src="/crt-profile.gif" alt="Animated GitHub profile banner" width={1536} height={1024} unoptimized />
-              : <CRTArt channel={index} label={channel.category} />}
-          </div>
-          <div className="crt-controls mono">
-            <span aria-hidden="true">CH 0{index + 1}</span>
-            <span className="crt-grille" />
-            {index === 0 ? <button type="button" onClick={() => setPlay(!play)}>
-              {play ? '■ Stop preview' : '▶ Play profile GIF'}
-            </button> : <span>Concept art</span>}
-          </div>
-        </div>
-        <div id="channel-preview" aria-live="polite" aria-atomic="true">
-          {channels.map((entry, i) => (
-            <div key={entry.name} className="channel-copy" data-active={index === i}>
-              <h3>{entry.name}</h3>
-              {entry.href ? <a className="text-link" href={entry.href}>{entry.link} ↗</a>
-                : <span className="mono">{entry.status}</span>}
-              <p>{entry.description}</p>
+      <div className="crt" id="play-monitor" ref={monitor}>
+        {special === 'terminal' && <SecretChannel exit={exit} />}
+        {special === 'preview' && <SignalPreview fixed={glyph === 'check'} exit={exit} />}
+        {!special && <>
+          <div className="crt-frame" ref={screen}>
+            <div className="crt-screen" data-animate={animate} key={channel.name}>
+              {play ? <Image src="/crt-profile.gif" alt="Animated GitHub profile banner" width={1536} height={1024} unoptimized />
+                : <CRTArt channel={index} label={channel.category} />}
             </div>
-          ))}
-        </div>
+            <div className="crt-controls mono">
+              <span aria-hidden="true">CH 0{index + 1}</span>
+              <span className="crt-grille" />
+              {unlocked && <button type="button" className="open-terminal" aria-label="Open Channel 00 terminal"
+                onClick={openTerminal}>&gt;_ CH 00</button>}
+              {index === 0 ? <button className="play-gif" type="button" onClick={() => setPlay(!play)}>
+                {play ? '■ Stop preview' : '▶ Play profile GIF'}
+              </button> : <span>Concept art</span>}
+            </div>
+          </div>
+          <div id="channel-preview" aria-live="polite" aria-atomic="true">
+            {channels.map((entry, i) => (
+              <div key={entry.name} className="channel-copy" data-active={index === i}>
+                <h3>{entry.name}</h3>
+                {entry.href ? <a className="text-link" href={entry.href}>{entry.link} ↗</a>
+                  : <span className="mono">{entry.status}</span>}
+                <p>{entry.description}</p>
+              </div>
+            ))}
+          </div>
+        </>}
       </div>
     </div>
   );

@@ -86,3 +86,9 @@
   .mascot { width: 1.25rem; }
 }
 @media (scripting: none) { .launcher { display: none; } }
+.puzzled { transform: rotate(-14deg); transform-origin: 370px 52px; }
+.puzzled [data-lid] { transform-box: fill-box; transform-origin: center; transform: scaleY(.48); }
+@media (prefers-reduced-motion: no-preference) {
+  .puzzled { animation: puzzled 360ms var(--ease-out); }
+  @keyframes puzzled { from { transform: rotate(0); } 50% { transform: rotate(-22deg); } }
+}

@@ -1,10 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import { useDiscovery, type IdeaGlyph } from './Discovery';
 
 const noop = () => () => {};
-
-export type IdeaGlyph = 'lightbulb' | 'bug' | 'terminal' | 'check';
 
 const states: { word: string; glyph: IdeaGlyph; offsetX: number; paths: string[] }[] = [
   {
@@ -58,8 +57,9 @@ const states: { word: string; glyph: IdeaGlyph; offsetX: number; paths: string[]
 
 export function HeroIdea() {
   const ready = useSyncExternalStore(noop, () => true, () => false);
-  const [index, setIndex] = useState(0);
-  const targetIndex = useRef(0);
+  const { glyph, discover } = useDiscovery();
+  const [index, setIndex] = useState(() => Math.max(0, states.findIndex(state => state.glyph === glyph)));
+  const targetIndex = useRef(index);
   const swapTimer = useRef(0);
   const pop = useRef<Animation | null>(null);
   const current = states[index];
@@ -73,15 +73,16 @@ export function HeroIdea() {
     const next = (targetIndex.current + 1) % states.length;
     targetIndex.current = next;
     const entry = states[next];
+    discover(entry.glyph);
     window.clearTimeout(swapTimer.current);
     pop.current?.cancel();
 
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced) {
       setIndex(next);
-      pop.current = button.animate([{ opacity: 0.55 }, { opacity: 1 }], 180);
     } else {
-      pop.current = button.animate([
+      // The button stays clickable throughout the wipe, even on rapid taps.
+      pop.current = button.querySelector('svg')!.animate([
         { clipPath: 'inset(-12% -12% -12% -12%)', scale: '1', translate: '0 0' },
         { clipPath: 'inset(-12% -12% 100% -12%)', scale: '0.94', translate: '0 0.03em', offset: 0.32 },
         { clipPath: 'inset(-12% -12% 100% -12%)', scale: '0.94', translate: '0 -0.02em', offset: 0.42 },

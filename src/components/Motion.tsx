@@ -102,7 +102,8 @@ function animateChapters(container: HTMLElement) {
     { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
   // Stacked project URLs share the Work panel in horizontal mode.
   const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
-  const initialAnchor = target?.matches('.project-preview') ? document.getElementById('work') : target;
+  const initialAnchor = target?.matches('.project-preview') ? document.getElementById('work')
+    : target?.id === 'play-monitor' ? document.getElementById('playground') : target;
   // The return transition captures its destination before the next animation frame.
   if (initialAnchor?.matches('.chapter-anchor, #contact')) {
     initialAnchor.scrollIntoView({ behavior: 'instant' });

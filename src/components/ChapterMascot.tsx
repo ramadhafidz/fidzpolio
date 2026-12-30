@@ -1,3 +1,6 @@
+'use client';
+
+import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
 
 type Action = 'chase' | 'stamp' | 'launch' | 'wink' | 'mail';
@@ -9,6 +12,8 @@ const labels = {
 };
 
 export function ChapterMascot({ action }: { action: Action }) {
+  const { glyph } = useDiscovery();
+  const puzzled = action === 'stamp' && glyph === 'bug';
   const interactive = action !== 'chase' && action !== 'mail';
   return (
     <div className="mascot-origin" aria-hidden={!interactive}>
@@ -24,13 +29,18 @@ export function ChapterMascot({ action }: { action: Action }) {
               <path data-trail="" d="M397 61h31v4h-31z" />
             </g>
           )}
-          <g data-bounce=""><Mascot pixel={action === 'launch'} /></g>
+          <g data-bounce="">
+            <g transform={puzzled ? 'rotate(-13 370 51)' : undefined}>
+              <Mascot pixel={action === 'launch'} />
+            </g>
+          </g>
           {action === 'stamp' && (
             <>
               <g data-sticker="" transform="translate(3 3)">
                 <g data-badge="">
                   <circle cx="395" cy="70" r="17" fill="var(--c-lime)" stroke="currentColor" strokeWidth="2" />
-                  <path d="M386 69l6 6 12-12" stroke="currentColor" strokeWidth="4" fill="none" />
+                  {puzzled ? <path d="M388 60h13v3h3v7h-4v3h-3v2h-5v-5h4v-3h3v-3h-7v3h-4zm4 17h5v4h-5z" />
+                    : <path d="M386 69l6 6 12-12" stroke="currentColor" strokeWidth="4" fill="none" />}
                 </g>
               </g>
               <g data-sparks="" fill="var(--c-accent)">
