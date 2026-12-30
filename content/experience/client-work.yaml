@@ -8,5 +8,5 @@ description: I used Laravel to build document approvals for ApproveIt and integr
 link:
   project: approveit
   label: View ApproveIt
-chatDescription: Hafidz used Laravel to build document approvals for ApproveIt and integrate payments for Roblox top-ups in Aveiblox.
-descriptionId: Hafidz membuat aplikasi Laravel untuk persetujuan dokumen (ApproveIt) dan isi ulang Roblox dengan integrasi pembayaran (Aveiblox).
+chatDescription: Hafidz used Laravel to build document approvals for ApproveIt and integrate payments for Roblox top-ups in Aveiblox. Both are client projects running on the clients' own servers, not on Hafidz's home server.
+descriptionId: Hafidz membuat aplikasi Laravel untuk persetujuan dokumen (ApproveIt) dan isi ulang Roblox dengan integrasi pembayaran (Aveiblox). Keduanya proyek klien yang berjalan di server klien masing-masing, bukan di server rumah Hafidz.

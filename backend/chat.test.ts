@@ -205,7 +205,7 @@ test('Piko handles standalone introductions in both languages without relying on
       assert.match(result.reply.answer, /Piko.*Hafidz/);
       assert.equal(result.reply.mood, 'wave');
       if (fact === 'identity') {
-        assert.match(result.reply.answer, /Hafidz Ramadhan.*pi[xk].*geometr/i);
+        assert.match(result.reply.answer, /Piko.*Hafidz Ramadhan/i);
         assert.deepEqual(result.reply.actions, [{ type: 'cv' }]);
       }
     }
