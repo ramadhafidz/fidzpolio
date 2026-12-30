@@ -147,7 +147,10 @@
 .pdfLinesShort i:nth-child(2) { width: 85%; }
 .pdfLinesShort i:nth-child(3) { width: 60%; }
 .sigSvg { width: 58%; height: auto; margin-top: auto; color: #7c3aed; }
-.sigApproved { color: #16a34a; }
+.sigGuide { color: #c4b5fd; opacity: .55; stroke-dasharray: 2 5; }
+.sigInk { stroke-dasharray: 1; stroke-dashoffset: 0; }
+.sigHidden { stroke-dashoffset: 1; opacity: 0; }
+.sigApproved { color: #16a34a; opacity: 1; }
 .approveSide {
   display: flex;
   flex-direction: column;
@@ -487,15 +490,30 @@
   .pdfSheet, .approveBtn, .lumaModal, .lumaItem, .arCube, .meterBars i {
     transition: transform 200ms var(--ease-out), background-color 160ms, color 160ms;
   }
+  .sigInk {
+    transition: stroke-dashoffset 520ms var(--ease-out), opacity 180ms var(--ease-out), color 220ms var(--ease-out);
+  }
+  .sigHidden {
+    transition: stroke-dashoffset 180ms var(--ease-out), opacity 140ms var(--ease-out);
+  }
   .stage[data-state=done] .pdfSheet { transform: translateY(-2px); }
   .stage[data-locked=true] .arCube { transform: translateY(-4px) scale(1.04); }
   @media (hover: hover) and (pointer: fine) {
+    .root[data-interactive=false]:hover .sigInk { animation: sign-draw 520ms var(--ease-out); }
     .root[data-interactive=false]:hover .pdfSheet { transform: translateY(-3px); }
     .root[data-interactive=false]:hover .approveBtn { background: #a3e635; color: var(--ink); }
     .root[data-interactive=false]:hover .lumaModal { transform: translate(-50%, -2px); }
     .root[data-interactive=false]:hover .meterBars i[data-on=true] { background: #c4b5fd; }
     .root[data-interactive=false]:hover .arCube { transform: translateY(-4px); }
   }
+}
+@keyframes sign-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sigInk { transition: opacity 160ms ease, color 160ms ease; }
+  .sigHidden { stroke-dashoffset: 0; opacity: 0; }
 }
 @media (hover: hover) and (pointer: fine) {
   .root[data-interactive=true] button:hover { filter: brightness(1.06); }

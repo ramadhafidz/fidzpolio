@@ -218,7 +218,13 @@ function WorkflowPreview({ title, interactive }: { title: string; interactive: b
               <div className={styles.pdfLines}><i /><i /><i /><i /></div>
               <div className={styles.pdfLinesShort}><i /><i /><i /></div>
               <svg className={styles.sigSvg} viewBox="0 0 120 26" fill="none" aria-hidden="true">
-                <path className={approved ? styles.sigApproved : undefined}
+                {interactive && (
+                  <path className={styles.sigGuide}
+                    d="M4 22c10-16 18-20 18-10s-6 10 4 4 14-14 14-6-2 10 10 4 16-4 40-3"
+                    stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+                )}
+                <path className={`${styles.sigInk} ${interactive && !approved ? styles.sigHidden : ''} ${approved ? styles.sigApproved : ''}`}
+                  pathLength="1"
                   d="M4 22c10-16 18-20 18-10s-6 10 4 4 14-14 14-6-2 10 10 4 16-4 40-3"
                   stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
               </svg>
