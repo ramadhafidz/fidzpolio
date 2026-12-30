@@ -90,7 +90,7 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
   const sequence = gsap.timeline({
     scrollTrigger: {
       // Wheel motion is already smoothed before it reaches the timeline.
-      trigger: container, start: 'top top', end: 'bottom bottom', scrub: weighted ? 0.18 : 0.72,
+      trigger: container, start: 'top top', end: 'bottom bottom', scrub: weighted ? true : 0.72,
       invalidateOnRefresh: true,
     },
   });
@@ -134,6 +134,12 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
   sequence.fromTo(container.querySelectorAll('.hero__word-mask'),
     { translate: '0em 0px' },
     { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
+  const syncPosition = () => {
+    sequence.scrollTrigger?.update();
+    // Only the touch timeline has a trailing tween to finish on instant jumps.
+    const scrub = sequence.scrollTrigger?.getTween();
+    if (scrub) scrub.progress(1);
+  };
   // Stacked project URLs share the Work panel in horizontal mode.
   const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
   const initialAnchor = target?.matches('.project-preview') ? document.getElementById('work')
@@ -142,8 +148,7 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
   if (initialAnchor?.matches('.chapter-anchor, #contact')) {
     initialAnchor.scrollIntoView({ behavior: 'instant' });
     sequence.scrollTrigger?.refresh();
-    sequence.scrollTrigger?.update();
-    sequence.scrollTrigger?.getTween()?.progress(1);
+    syncPosition();
   }
   const initialFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
   let distance = step();
@@ -166,8 +171,7 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
     if (rect.left >= 0 && rect.right <= window.innerWidth) return;
     const top = container.getBoundingClientRect().top + window.scrollY + step() * index;
     window.scrollTo({ top, behavior: 'instant' });
-    sequence.scrollTrigger?.update();
-    sequence.scrollTrigger?.getTween()?.progress(1);
+    syncPosition();
   };
   container.addEventListener('focusin', onFocus);
   return () => {

@@ -203,6 +203,36 @@ async function checkChapterThresholds(browser) {
   console.log('Passed responsive chapter thresholds & navigation');
 }
 
+async function checkPlaygroundScroll(browser) {
+  const { page, errors } = await openPage(browser, { width: 1920, height: 1080 });
+  try {
+    await page.goto(origin + '/#playground');
+    await page.locator('.chapters.is-horizontal').waitFor();
+    await waitSettled(page);
+    await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().left) < 1);
+    const start = await page.evaluate(() => scrollY);
+    const step = await page.locator('#about').evaluate(el => el.getBoundingClientRect().top);
+    const move = async fraction => {
+      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start + step * fraction);
+      await waitSettled(page);
+    };
+    // Sample both sides of the 2.5% reading pause independently of wheel hardware.
+    await move(0.02);
+    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1, 'Playground lost its reading pause');
+    await move(0.04);
+    const play = await page.locator('.playground').boundingBox();
+    const about = await page.locator('.about-chapter').boundingBox();
+    assert(play.x < -5, 'Playground did not move toward About after the pause');
+    assert(Math.abs(play.x + play.width - about.x) < 1, 'Playground and About moved out of sync');
+    await move(0);
+    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Playground reading pause and transition to About');
+}
+
 async function checkMobileHeader(browser) {
   for (const [width, height, reducedMotion] of [[390, 844, 'no-preference'], [320, 568, 'reduce']]) {
     const { page, errors } = await openPage(browser, {
@@ -638,6 +668,7 @@ const engine = { chromium, firefox, webkit }[process.argv[2] || 'chromium'];
 const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
+  await checkPlaygroundScroll(browser);
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');

@@ -210,7 +210,7 @@ Use [Motion](src/components/Motion.tsx) with the native document scrollbar. On f
 
 ### Panel sequence
 
-Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, use a short `0.18` scrub and reserve 2.5% of a step on each side of interior anchors. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
+Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, track the document position directly with `scrub: true`. Reserve 2.5% of a step on each side of interior anchors for a short reading pause. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
 Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
