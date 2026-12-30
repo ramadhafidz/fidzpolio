@@ -251,6 +251,8 @@ async function checkMobileHeader(browser) {
       await page.locator('.discovery a').waitFor();
       await waitSettled(page);
       const scrollTo = y => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
+      const headerBackground = () => page.locator('.site-header').evaluate(el => getComputedStyle(el, '::before').backgroundColor);
+      assert.equal(await headerBackground(), 'rgba(0, 0, 0, 0)', 'The hero pixel field should reach behind the header');
       const checkHeader = visible => page.waitForFunction(show =>
         ['.brand', '.chapter-menu summary', '[aria-haspopup="dialog"][aria-expanded]'].every(selector => {
           const rect = document.querySelector(selector).getBoundingClientRect();
@@ -286,6 +288,7 @@ async function checkMobileHeader(browser) {
       await checkHeader(false);
       await scrollTo(play);
       await checkHeader(true);
+      assert.notEqual(await headerBackground(), 'rgba(0, 0, 0, 0)', 'The Playground header needs its solid background');
       const antenna = page.locator('.playground .chapter-mascot [data-tip]');
       await antenna.waitFor();
       const edge = await page.locator('.site-header').evaluate(el => parseFloat(getComputedStyle(el, '::before').height));

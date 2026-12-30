@@ -113,7 +113,7 @@ On vertically scrolling tablets and desktops, use a borderless Menu disclosure i
 
 On phones, keep the wordmark on the left and a two-line menu button on the right across all pages. Turn the lines into a close icon and reveal a full-screen ink menu with a stepped edge. Center the numbered sections vertically, use two columns in short landscape layouts and keep the lime “Ask my AI” speech bubble above the bottom safe area. Section links on secondary pages lead back to the homepage.
 
-Give the [header](src/components/SiteHeader.tsx) a solid background with a [stepped edge](src/styles/header-edge.svg) up to 8px deep. On phones, slide the wordmark, menu icon and background out together after 24px of downward travel, keeping them visible for the first 32px of the page. Bring them back after 10px of upward travel. Keep them visible while the menu or chat is open or a header control has keyboard focus. Skip the slide with reduced motion.
+Keep the [header](src/components/SiteHeader.tsx) transparent while Intro is active so the pixel field reaches the top of the hero. In vertical mode, give the other sections a solid background with a [stepped edge](src/styles/header-edge.svg) up to 8px deep. On phones, slide the wordmark, menu icon and background out together after 24px of downward travel, keeping them visible for the first 32px of the page. Bring them back after 10px of upward travel. Keep them visible while the menu or chat is open or a header control has keyboard focus. Skip the slide with reduced motion.
 
 ### Project selection
 

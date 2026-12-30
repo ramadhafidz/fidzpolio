@@ -77,6 +77,9 @@ img, svg, canvas { display: block; max-width: 100%; }
   mask: url('../styles/header-edge.svg') top left / 128px 100% repeat-x;
 }
 body:has(.chapters:not(.is-horizontal)) .site-header::before { content: ""; }
+@media (scripting: enabled) {
+  body:has(.chapter-menu [href="#main"][aria-current]) .site-header::before { background: transparent; }
+}
 body:has(.chapter-menu [aria-current]:is([href="#playground"], [href="#contact"]), .channel-guide) .site-header::before {
   background: var(--ink);
 }
