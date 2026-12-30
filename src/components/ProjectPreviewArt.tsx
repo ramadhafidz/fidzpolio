@@ -12,39 +12,41 @@ type Props = {
 };
 
 const approvalSteps = [
-  { label: 'Submitted', status: 'In review', cta: 'Approve document →' },
-  { label: 'Reviewed', status: 'Ready to sign', cta: 'Sign & approve ✓' },
-  { label: 'Approved', status: 'Signed & archived', cta: 'Reset demo ↺' },
+  { status: 'In review', badge: '2', cta: 'Approve document →' },
+  { status: 'Approved', badge: '✓', cta: 'Reset demo ↺' },
 ];
 
 const terminalChecks = [
   {
     id: 'ready',
-    tab: 'readiness',
+    label: 'readiness',
+    cmd: 'rebuild_readiness',
     verdict: 'GO',
     tone: 'ok',
     rows: [
-      ['Memory', '12 GiB free'],
+      ['Memory', '12 GiB available'],
       ['Disk', '64 GiB free'],
-      ['Failed units', '0'],
+      ['Failed services', '0'],
     ],
-    cmd: '--max-jobs 4 --cores 2',
+    flags: '--max-jobs 4  --cores 2',
   },
   {
-    id: 'units',
-    tab: 'services',
+    id: 'services',
+    label: 'services',
+    cmd: 'failed_services',
     verdict: 'OK',
     tone: 'ok',
     rows: [
       ['Active units', 'healthy'],
       ['Journal body', 'omitted'],
-      ['Write access', 'read-only'],
+      ['Access mode', 'read-only'],
     ],
-    cmd: 'scope: unit names only',
+    flags: '--unit-names-only',
   },
   {
-    id: 'flake',
-    tab: 'flakes',
+    id: 'flakes',
+    label: 'flakes',
+    cmd: 'flake_inputs',
     verdict: 'SYNC',
     tone: 'accent',
     rows: [
@@ -52,54 +54,194 @@ const terminalChecks = [
       ['Inputs', 'pinned'],
       ['Eval mode', 'read-only'],
     ],
-    cmd: 'check before rebuild',
+    flags: '--no-write-lock-file',
   },
 ] as const;
 
-const launcherApps = ['Terminal', 'Browser', 'Settings'];
+const launcherItems = [
+  { id: 'terminal', name: 'Terminal', color: 'lime' },
+  { id: 'files', name: 'Files', color: 'gold' },
+  { id: 'settings', name: 'Settings', color: 'lavender' },
+] as const;
 
-const serverNodes = [
-  { id: 'docker', label: 'Docker', state: 'UP', note: 'Isolated subnets · read-only root' },
-  { id: 'backup', label: 'Backup', state: 'SYNC', note: 'Encrypted snapshots · sample' },
-  { id: 'tailscale', label: 'Tailscale', state: 'PRIV', note: 'Private mesh · no open ports' },
-];
+const serverViews = [
+  {
+    name: 'Backup drive',
+    usage: '18 / 32 GiB',
+    filled: 18,
+    rows: [
+      ['SSD health', 'Healthy'],
+      ['Last backup', 'Today, 04:00'],
+      ['Scheduled tasks', '3 active'],
+    ],
+  },
+  {
+    name: 'Docker volumes',
+    usage: '12 / 32 GiB',
+    filled: 12,
+    rows: [
+      ['Containers', 'Isolated'],
+      ['Root filesystem', 'Read-only'],
+      ['Network', 'Private'],
+    ],
+  },
+  {
+    name: 'Snapshot pool',
+    usage: '22 / 32 GiB',
+    filled: 22,
+    rows: [
+      ['Encryption', 'Enabled'],
+      ['Retention', '30 days'],
+      ['Restore check', 'Sample'],
+    ],
+  },
+] as const;
+
+const zoomLevels = [85, 100, 115];
+
+function LumaBackdrop() {
+  return (
+    <svg className={styles.lumaScene} viewBox="0 0 320 202" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      {/* Sunset sky gradient bands */}
+      <rect width="320" height="202" fill="#7c3aed" />
+      <rect y="0" width="320" height="44" fill="#6d28d9" />
+      <rect y="64" width="320" height="72" fill="#9f75f6" opacity=".48" />
+      <rect y="136" width="320" height="66" fill="#8b5cf6" />
+
+      {/* Cream pixel clouds */}
+      <path fill="#f4efe6" d="
+        M40 42h18v-6h16v6h22v5H12v-5h28z
+        M259 26h26v6h25v5h-68v-5h17z
+        M252 60h46v3h-46z
+        M0 74h30v-6h14v-7h12v7h8v14H0z
+      " />
+      <rect x="0" y="76" width="31" height="6" fill="#7c3aed" />
+
+      {/* Pixel sun glowing behind launcher */}
+      <path fill="#fcd34d" d="
+        M200 50h30v6h10v8h6v30h-6v8h-10v6h-30v-6h-10v-8h-6V64h6v-8h10z
+      " />
+
+      {/* Distant purple pixel ridges */}
+      <path fill="#5b21b6" d="
+        M0 98h14v12h12v8h18v6h40v12H0z
+        M240 100h16v-8h18v-8h26v14h20v38H240z
+      " />
+      <path fill="#4c1d95" d="
+        M0 118h36v8h48v-8h16v18H0z
+        M220 120h28v-8h34v12h38v12H220z
+      " />
+
+      {/* Lake shimmering pixel reflections */}
+      <rect y="136" width="320" height="4" fill="#6d28d9" opacity=".35" />
+      <path fill="#fde68a" d="
+        M183 139h65v2h-65z
+        M198 145h33v2h-33z
+        M192 151h44v4h-44z
+        M208 161h16v2h-16z
+        M196 168h38v2h-38z
+      " />
+      <path fill="#c4b5fd" opacity=".55" d="
+        M16 149h8v5h-8z
+        M28 143h3v2h-3z
+        M297 159h4v1h-4z
+      " />
+
+      {/* Pixel pine silhouettes & dark shoreline */}
+      <path fill="#101014" d="
+        M0 102h3v-21h6v6h5v16h7v10h12v23H0z
+        M314 102h6v34h-12v-14h-6v-10h12z
+        M0 132h128v4H0z
+        M244 132h76v4h-76z
+        M0 170h18v2h10v6h20v8h78v6h44v-6h18v8h36v8H0z
+        M256 170h64v32H214v-16h42z
+        M56 170h2v-6h3v-7h3v-5h3v5h3v7h3v6h4v12H52v-12z
+        M255 166h2v-5h3v-6h3v6h3v5h3v8h-17v-8z
+        M16 172h4v-6h12v6h10v8H16z
+      " />
+      <rect y="190" width="320" height="12" fill="#101014" />
+    </svg>
+  );
+}
+
+function LauncherIcon({ id, color }: { id: 'terminal' | 'files' | 'settings'; color: string }) {
+  return (
+    <span className={`${styles.appIcon} ${styles['icon_' + color]}`} aria-hidden="true">
+      {id === 'terminal' && (
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 4h2v2h2v2H5v2H3V8h2V6H3zm5 6h5v1.8H8z" /></svg>
+      )}
+      {id === 'files' && (
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 3h5v2h7v8H2zm2 4v4h8V7z" /></svg>
+      )}
+      {id === 'settings' && (
+        <svg viewBox="0 0 16 16" fill="currentColor"><path d="M7 1h2v2h2l1-1 2 2-1 1v2h2v2h-2v2l1 1-2 2-1-1H9v2H7v-2H5l-1 1-2-2 1-1V9H1V7h2V5L2 4l2-2 1 1h2zm1 4a3 3 0 1 0 0 6 3 3 0 0 0 0-6z" /></svg>
+      )}
+    </span>
+  );
+}
 
 function WorkflowPreview({ title, interactive }: { title: string; interactive: boolean }) {
   const [step, setStep] = useState(0);
+  const [zoomIndex, setZoomIndex] = useState(1);
+  const approved = step === 1;
   const current = approvalSteps[step];
-  const approved = step === 2;
+  const zoom = zoomLevels[zoomIndex];
 
   return (
     <div className={`${styles.stage} ${styles.violetDots}`} data-state={approved ? 'done' : 'active'}>
-      <div className={styles.windowLight}>
-        <div className={styles.chromeLight}>
-          <span className={styles.badgeViolet}>✓</span>
+      <div className={styles.approveWindow}>
+        <div className={styles.approveBar}>
+          <span className={styles.approveMark}>✓</span>
           <strong>{title}</strong>
-          <span className={styles.monoDim}>Review / 012</span>
+          <span className={styles.approveCrumb}>Inbox / Review document</span>
+          <span className={styles.avatar}>JD</span>
         </div>
-        <div className={styles.workflowBody}>
-          <div className={styles.doc}>
-            <span className={styles.docMark} />
-            <span className={styles.docTitle}>proposal.pdf</span>
-            <span className={styles.docLines}><i /><i /><i /></span>
-            <span className={`${styles.signature} ${approved ? styles.signed : ''}`} />
+        <div className={styles.approveBody}>
+          <div className={styles.pdfPane}>
+            <div className={styles.pdfTop}>
+              <span>proposal.pdf</span>
+              <span className={styles.pdfZoom}>
+                {interactive ? (
+                  <>
+                    <button type="button" aria-label="Zoom out preview" disabled={zoomIndex === 0}
+                      onClick={() => setZoomIndex(v => Math.max(0, v - 1))}>−</button>
+                    <span>{zoom}%</span>
+                    <button type="button" aria-label="Zoom in preview" disabled={zoomIndex === zoomLevels.length - 1}
+                      onClick={() => setZoomIndex(v => Math.min(zoomLevels.length - 1, v + 1))}>+</button>
+                  </>
+                ) : <span>− 100% +</span>}
+              </span>
+            </div>
+            <div className={styles.pdfSheet} style={{ transform: `scale(${zoom / 100})` }}>
+              <span className={styles.pdfLogo} aria-hidden="true" />
+              <div className={styles.pdfHeading}>Project proposal</div>
+              <div className={styles.pdfLines}><i /><i /><i /><i /></div>
+              <div className={styles.pdfLinesShort}><i /><i /><i /></div>
+              <svg className={styles.sigSvg} viewBox="0 0 120 26" fill="none" aria-hidden="true">
+                <path className={approved ? styles.sigApproved : undefined}
+                  d="M4 22c10-16 18-20 18-10s-6 10 4 4 14-14 14-6-2 10 10 4 16-4 40-3"
+                  stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+            </div>
           </div>
-          <div className={styles.workflowSide}>
-            <span className={styles.monoTiny}>STATUS · {current.status}</span>
-            <div className={styles.stepRow}>
-              {approvalSteps.map((entry, index) => (
-                <span key={entry.label} className={index <= step ? styles.stepOn : styles.stepOff}>
-                  {index < step || approved ? '✓' : index + 1} {entry.label}
-                </span>
-              ))}
+          <div className={styles.approveSide}>
+            <span className={styles.reqCode}>REQUEST / 012</span>
+            <div className={styles.sideTitle}>Document<br />approval</div>
+            <div className={styles.checkRow}>
+              <span className={styles.circleOk}>✓</span>
+              <span>Submitted</span>
+            </div>
+            <div className={styles.checkRow}>
+              <span className={approved ? styles.circleOk : styles.circleWait}>{current.badge}</span>
+              <span>{current.status}</span>
             </div>
             {interactive ? (
-              <button type="button" className={`${styles.workflowBtn} ${approved ? styles.workflowDone : ''}`}
-                onClick={() => setStep(value => (value + 1) % approvalSteps.length)}>
+              <button type="button" className={`${styles.approveBtn} ${approved ? styles.approveBtnDone : ''}`}
+                onClick={() => setStep(v => (v + 1) % approvalSteps.length)}>
                 {current.cta}
               </button>
             ) : (
-              <span className={styles.workflowBtn}>{current.cta}</span>
+              <span className={styles.approveBtn}>{current.cta}</span>
             )}
           </div>
         </div>
@@ -113,34 +255,40 @@ function TerminalPreview({ title, interactive }: { title: string; interactive: b
   const check = terminalChecks[active];
 
   return (
-    <div className={`${styles.stage} ${styles.inkStage}`}>
-      <div className={styles.windowDark}>
-        <div className={styles.chromeDark}>
-          <span className={styles.dots}><i /><i /><i /></span>
-          <span>{title} / MCP</span>
+    <div className={`${styles.stage} ${styles.pulseStage}`}>
+      <div className={styles.pulseWindow}>
+        <div className={styles.pulseBar}>
+          <span className={styles.winDots}><i /><i /><i /></span>
+          <span className={styles.pulseTitle}>{title} / MCP</span>
+          <span className={styles.barSpacer} aria-hidden="true" />
         </div>
-        {interactive && (
-          <div className={styles.tabRow} role="group" aria-label={title + ' checks'}>
-            {terminalChecks.map((entry, index) => (
-              <button key={entry.id} type="button" aria-pressed={active === index}
-                onClick={() => setActive(index)}>
-                {entry.tab}
-              </button>
+        <div className={styles.pulseBody}>
+          <div className={styles.pulseCmd}><span>›</span> {check.cmd}</div>
+          <div className={styles.pulseRows}>
+            {check.rows.map(([key, value]) => (
+              <div className={styles.pulseRow} key={key}>
+                <span>{key}</span>
+                <b>{value}</b>
+              </div>
             ))}
           </div>
-        )}
-        <div className={styles.termBody}>
-          <div className={styles.termCmd}>&gt; {check.tab}</div>
-          {check.rows.map(([key, value]) => (
-            <div className={styles.termRow} key={key}>
-              <span>{key}</span>
-              <b>{value}</b>
-            </div>
-          ))}
-          <div className={styles.termFooter}>
-            <span className={check.tone === 'ok' ? styles.verdictLime : styles.verdictViolet}>{check.verdict}</span>
-            <span>{check.cmd}</span>
-            <i className={styles.cursor} />
+          <div className={styles.pulseRule} />
+          <div className={styles.pulseVerdict}>
+            <span className={check.tone === 'ok' ? styles.goLime : styles.goViolet}>{check.verdict}</span>
+            <span>{check.flags}</span>
+          </div>
+          <div className={styles.pulseBottom}>
+            <div className={styles.pulsePrompt}><span>›</span><i className={styles.pulseCursor} /></div>
+            {interactive && (
+              <div className={styles.pulseChips} role="group" aria-label={title + ' checks'}>
+                {terminalChecks.map((entry, index) => (
+                  <button key={entry.id} type="button" aria-pressed={active === index}
+                    onClick={() => setActive(index)}>
+                    {entry.label}
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         </div>
       </div>
@@ -149,74 +297,93 @@ function TerminalPreview({ title, interactive }: { title: string; interactive: b
 }
 
 function DesktopPreview({ title, interactive }: { title: string; interactive: boolean }) {
-  const [open, setOpen] = useState(false);
   const [picked, setPicked] = useState(0);
+  const [open, setOpen] = useState(true);
 
   return (
-    <div className={`${styles.stage} ${styles.desktopStage}`} data-open={open}>
-      <div className={styles.notchWrap}>
-        <div className={styles.notch}>
-          <span className={styles.notchBrand}>✦ {title}</span>
-          <span className={styles.notchClock}>18:42</span>
+    <div className={`${styles.stage} ${styles.lumaStage}`} data-open={open}>
+      <LumaBackdrop />
+      {interactive ? (
+        <button type="button" className={styles.lumaNotch} aria-pressed={open}
+          aria-label={`Toggle ${title} launcher`} onClick={() => setOpen(v => !v)}>
+          <span className={styles.notchStar}>✦</span>
+          <span>{title}</span>
+          <span className={styles.notchWave} aria-hidden="true" />
+          <span className={styles.notchTime}>18:42</span>
+        </button>
+      ) : (
+        <div className={styles.lumaNotch}>
+          <span className={styles.notchStar}>✦</span>
+          <span>{title}</span>
+          <span className={styles.notchWave} aria-hidden="true" />
+          <span className={styles.notchTime}>18:42</span>
         </div>
-        {open && interactive && (
-          <div className={styles.notchMenu} role="group" aria-label={title + ' launcher'}>
-            {launcherApps.map((app, index) => (
-              <button key={app} type="button" aria-pressed={picked === index}
-                onClick={() => setPicked(index)}>
-                {app}
-              </button>
+      )}
+      {open && (
+        <div className={styles.lumaModal}>
+          <div className={styles.lumaSearch}>
+            <span aria-hidden="true">⌕</span>
+            <span>{interactive ? `Open: ${launcherItems[picked].name}` : 'Search apps'}</span>
+          </div>
+          <div className={styles.lumaList} role={interactive ? 'group' : undefined}
+            aria-label={interactive ? title + ' apps' : undefined}>
+            {launcherItems.map((item, index) => (
+              interactive ? (
+                <button key={item.id} type="button" className={styles.lumaItem}
+                  aria-pressed={picked === index} onClick={() => setPicked(index)}>
+                  <LauncherIcon id={item.id} color={item.color} />
+                  <span>{item.name}</span>
+                </button>
+              ) : (
+                <div key={item.id} className={styles.lumaItem} data-on={picked === index}>
+                  <LauncherIcon id={item.id} color={item.color} />
+                  <span>{item.name}</span>
+                </div>
+              )
             ))}
           </div>
-        )}
-      </div>
-      <div className={styles.landscape} aria-hidden="true">
-        <span className={styles.hillBack} />
-        <span className={styles.hillFront} />
-      </div>
-      <div className={styles.desktopFooter}>
-        {interactive ? (
-          <button type="button" className={styles.keycap} aria-pressed={open}
-            onClick={() => setOpen(value => !value)}>
-            {open ? `Open: ${launcherApps[picked]} ×` : 'Meta + Space ↵'}
-          </button>
-        ) : (
-          <span className={styles.keycap}>Meta + Space</span>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
 
 function ServerPreview({ title, interactive }: { title: string; interactive: boolean }) {
-  const [selected, setSelected] = useState(0);
-  const node = serverNodes[selected];
+  const [viewIndex, setViewIndex] = useState(0);
+  const view = serverViews[viewIndex];
 
   return (
-    <div className={`${styles.stage} ${styles.limeStage}`}>
-      <div className={styles.windowDark}>
-        <div className={styles.chromeDark}>
-          <span className={styles.statusDot} />
-          <span>{title} · sample</span>
+    <div className={`${styles.stage} ${styles.limeDots}`}>
+      <div className={styles.serverWindow}>
+        <div className={styles.serverBar}>
+          <strong>{title}</strong>
+          <span className={styles.onlinePill}><i /> ONLINE</span>
         </div>
-        <div className={styles.serverGrid}>
-          {serverNodes.map((entry, index) => (
-            interactive ? (
-              <button key={entry.id} type="button" className={styles.serverCard}
-                aria-pressed={selected === index} onClick={() => setSelected(index)}>
-                <span>{entry.label}</span>
-                <b>{entry.state}</b>
-              </button>
-            ) : (
-              <div key={entry.id} className={styles.serverCard} data-on={selected === index}>
-                <span>{entry.label}</span>
-                <b>{entry.state}</b>
-              </div>
-            )
+        <div className={styles.serverHeadingRow}>
+          <div className={styles.serverHeading}>Storage overview</div>
+          {interactive && (
+            <button type="button" className={styles.serverCycle}
+              onClick={() => setViewIndex(v => (v + 1) % serverViews.length)}>
+              Switch ↻
+            </button>
+          )}
+        </div>
+        <div className={styles.driveMeta}>
+          <span>{view.name}</span>
+          <b>{view.usage}</b>
+        </div>
+        <div className={styles.meterBars} aria-hidden="true">
+          {Array.from({ length: 32 }, (_, i) => (
+            <i key={i} data-on={i < view.filled} />
           ))}
         </div>
-        <div className={styles.serverNote}>
-          <span>{node.label}:</span> {node.note}
+        <div className={styles.serverRows}>
+          {view.rows.map(([label, value]) => (
+            <div className={styles.serverRow} key={label}>
+              <span>{label}</span>
+              <b>{value}</b>
+            </div>
+          ))}
         </div>
       </div>
     </div>
@@ -232,11 +399,12 @@ function CodeTreePreview({ title, interactive }: { title: string; interactive: b
   const [index, setIndex] = useState(0);
 
   return (
-    <div className={`${styles.stage} ${styles.inkStage}`}>
-      <div className={styles.windowDark}>
-        <div className={styles.chromeDark}>
-          <span className={styles.badgeLime}>/</span>
-          <span>{title}</span>
+    <div className={`${styles.stage} ${styles.pulseStage}`}>
+      <div className={styles.pulseWindow}>
+        <div className={styles.pulseBar}>
+          <span className={styles.winDots}><i /><i /><i /></span>
+          <span className={styles.pulseTitle}>{title}</span>
+          <span className={styles.barSpacer} aria-hidden="true" />
         </div>
         <div className={styles.treeBody}>
           {files.map(([name, desc], i) => (
@@ -263,9 +431,9 @@ function ArMarkerPreview({ title, interactive }: { title: string; interactive: b
   const [locked, setLocked] = useState(false);
 
   return (
-    <div className={`${styles.stage} ${styles.inkStage}`} data-locked={locked}>
+    <div className={`${styles.stage} ${styles.pulseStage}`} data-locked={locked}>
       <div className={styles.arWrap}>
-        <span className={styles.monoTiny}>{title} · reticle</span>
+        <span className={styles.pulseTitle}>{title} · reticle</span>
         <svg viewBox="0 0 120 76" className={styles.arSvg} fill="currentColor" aria-hidden="true">
           <path d="M22 20v-8h8m60 0h8v8m0 36v8h-8m-60 0h-8v-8" fill="none" stroke="currentColor" strokeWidth="2" />
           <path d="M36 56l24-10 24 10-24 10Z" fill="var(--c-accent-on-dark)" />
@@ -276,9 +444,9 @@ function ArMarkerPreview({ title, interactive }: { title: string; interactive: b
           </g>
         </svg>
         {interactive && (
-          <button type="button" className={styles.keycap} aria-pressed={locked}
-            onClick={() => setLocked(value => !value)}>
-            {locked ? 'Target locked ✓' : 'Pulse marker ◈'}
+          <button type="button" className={styles.serverCycle} aria-pressed={locked}
+            onClick={() => setLocked(v => !v)}>
+            {locked ? 'Locked ✓' : 'Pulse marker ◈'}
           </button>
         )}
       </div>
