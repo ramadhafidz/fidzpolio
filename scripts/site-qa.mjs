@@ -259,6 +259,12 @@ async function checkMobileHeader(browser) {
       const title = await page.locator('.hero__title').boundingBox();
       const hint = await page.locator('.discovery a').boundingBox();
       assert(hint.y > title.y && hint.y < title.y + title.height, 'Channel 00 should sit beside the headline');
+      const intro = await page.locator('.hero__aside p').boundingBox();
+      const [work, cv] = await page.locator('.hero__cta a').evaluateAll(links =>
+        links.map(link => link.getBoundingClientRect().toJSON()));
+      assert(Math.abs(title.x - intro.x) < 1 && Math.abs(title.x - work.x) < 1, 'Mobile hero should align left');
+      assert(Math.abs(work.y - cv.y) < 1 && work.x + work.width < cv.x, 'Hero actions should share a row');
+      assert(work.height >= 44 && cv.height >= 44 && cv.x + cv.width <= width, 'Hero actions should fit and be tappable');
       await scrollTo(120);
       await checkHeader(false);
       await scrollTo(117);
@@ -275,6 +281,8 @@ async function checkMobileHeader(browser) {
 
       const play = await page.locator('.playground').evaluate(el => el.getBoundingClientRect().top + scrollY);
       await scrollTo(play + 100);
+      // The header can already be hidden after closing the menu. Let this scroll register before reversing.
+      await waitSettled(page);
       await checkHeader(false);
       await scrollTo(play);
       await checkHeader(true);

@@ -87,7 +87,7 @@ Use `.feature-grid` for two equal columns by default. Selected Work gives the pr
 | At least 960px wide and 680px tall, with motion enabled | Native scrolling moves the five homepage panels horizontally. Contact follows vertically. |
 | Either dimension below that threshold, or reduced motion enabled | Keep the homepage sections in vertical document order. |
 | Above 760px wide | Place the hero heading at bottom left and the introduction and actions at bottom right. Keep vertical grid lines in the hero only. |
-| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and leave room for the fixed controls between project previews. |
+| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and leave room for the fixed controls between project previews. Align the introduction and primary action with the left edge of the headline. Pair the CV link with a violet pixel download icon. |
 | 480px wide or less | Reduce the wordmark width from `9rem` to `7.25rem` and allow footer links to wrap. |
 
 Treat scrolling direction and column count independently. At 768px wide, for example, sections scroll vertically while the project index and preview remain side by side.

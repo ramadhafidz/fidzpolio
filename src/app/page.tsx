@@ -47,7 +47,7 @@ export default function HomePage() {
                 </span>
               </h1>
               <div className="hero__aside">
-                <p>I’m Hafidz Ramadhan, a software developer from Indonesia. I build web apps and the tools I wish I had on Linux.</p>
+                <p>I’m <span>Hafidz Ramadhan</span>, a software developer from Indonesia. I build web apps and the tools I wish I had on Linux.</p>
                 <div className="hero__cta">
                   <a className="button" href="#work">
                     Explore my work
@@ -55,7 +55,12 @@ export default function HomePage() {
                       <path d="M8 2.5v10m0 0 4-4m-4 4-4-4" stroke="currentColor" strokeWidth="1.25" strokeLinecap="round" strokeLinejoin="round" />
                     </svg>
                   </a>
-                  <a className="text-link" href={cv} download>Download CV ↓</a>
+                  <a className="text-link" href={cv} download>
+                    <span>Download CV <span aria-hidden="true">↓</span></span>
+                    <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+                      <path d="M7 1h2v6h2V5h2v2h-2v2H9v2H7V9H5V7H3V5h2v2h2zM1 11h2v2h10v-2h2v4H1z" />
+                    </svg>
+                  </a>
                 </div>
               </div>
               <DiscoveryHint />
