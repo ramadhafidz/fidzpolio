@@ -237,10 +237,14 @@ export default function Panel({ launcher, open, dismiss }: Props) {
           {intro && (
             <div className={styles.intro}>
               <p>Curious about <span className="sr-only">my work?</span>
-                <svg viewBox="0 0 62 12" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-                  <path d="M0 3h9v1h1v6H8V5H6v5H4V5H2v5H0zM11 3h2v5h3V3h2v8h-1v1h-6v-1h5v-1h-4V9h-1z" />
-                  <path d="M22 3h2v5h2V5h2v3h2V3h2v6h-1v1h-8V9h-1zM34 3h5v1h1v5h-1v1h-5V9h-1V4h1zM35 5v3h3V5z" />
-                  <path d="M41 3h6v2h-4v5h-2zM48 0h2v5h1V4h1V3h2v2h-1v1h-1v1h1v1h1v2h-2V9h-1V8h-1v2h-2z" />
+                {/* Step the baseline up by letter so horizontal strokes stay level when skewed. */}
+                <svg viewBox="0 0 62 15" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+                  <path d="M0 6.75h9v1h1v6H8v-5H6v5H4v-5H2v5H0z" />
+                  <path d="M11 6h2v5h3V6h2v8h-1v1h-6v-1h5v-1h-4v-1h-1z" />
+                  <path d="M22 5.25h2v5h2v-3h2v3h2v-5h2v6h-1v1h-8v-1h-1z" />
+                  <path d="M34 4.5h5v1h1v5h-1v1h-5v-1h-1v-5h1zM35 6.5v3h3v-3z" />
+                  <path d="M41 4h6v2h-4v5h-2z" />
+                  <path d="M48 .5h2v5h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v2h-2z" />
                   <path d="M56 0h5v1h1v4h-1v1h-2v1h-2V5h1V4h2V2h-3v1h-2V1h1zM57 8h2v2h-2z" />
                 </svg>
               </p>

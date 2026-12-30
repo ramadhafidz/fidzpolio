@@ -122,12 +122,9 @@
 }
 .intro svg {
   width: 5.5em;
-  margin: 0.09em 0 0 0.12em;
+  margin: -0.09em 0 0 0.12em;
   color: var(--c-accent);
-  transform: rotate(-4deg) skewX(-12deg);
-  stroke: var(--cream);
-  stroke-width: 0.65;
-  paint-order: stroke fill;
+  transform: skewX(-9deg);
 }
 .intro > span { color: var(--c-muted); font-size: 0.9375rem; }
 .choices {
