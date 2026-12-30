@@ -55,7 +55,8 @@ jobs:
 
   browser-qa:
     name: Browser QA (Playwright)
-    runs-on: ubuntu-latest
+    # Playwright 1.59 cannot install Chromium deps on ubuntu26.04 runners.
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     needs: [site, backend]
     steps:
