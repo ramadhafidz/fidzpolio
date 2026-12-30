@@ -1,7 +1,6 @@
 import { usePathname } from 'next/navigation';
-import { useLayoutEffect, useRef, useState } from 'react';
-import { knowledge } from '@/data/knowledge';
-import { studies } from '@/data/portfolio';
+import { useContext, useLayoutEffect, useRef, useState } from 'react';
+import { ChatContentContext } from './ChatContent';
 import { Actions } from './Actions';
 import styles from './Panel.module.css';
 
@@ -15,6 +14,7 @@ type Props = {
 
 export function Questions({ saved, connecting, suggestions, send, close }: Props) {
   const path = usePathname().replace(/\/$/, '');
+  const { studies, knowledge } = useContext(ChatContentContext);
   const study = studies.find(item => path === `/work/${item.slug}`);
   const starters = [
     ...(study ? [
@@ -26,7 +26,8 @@ export function Questions({ saved, connecting, suggestions, send, close }: Props
     ]),
     { text: 'Are you available for hire?', fact: 'availability' },
   ];
-  const questions = suggestions && !saved ? suggestions : starters.map(item => item.text);
+  const available = starters.filter(item => knowledge[item.fact]);
+  const questions = suggestions && !saved ? suggestions : available.map(item => item.text);
   const [selected, setSelected] = useState<number>();
   const expanded = useRef<HTMLDivElement>(null);
 
@@ -42,7 +43,7 @@ export function Questions({ saved, connecting, suggestions, send, close }: Props
     <section className={styles.choices} aria-label={saved ? 'Saved answers' : 'Suggested questions'}>
       {questions.map((text, index) => {
         const active = saved && selected === index;
-        const fact = active ? knowledge[starters[index].fact] : undefined;
+        const fact = active ? knowledge[available[index].fact] : undefined;
         return (
           <div key={text} ref={active ? expanded : undefined}>
             <button type="button" disabled={connecting} aria-expanded={saved ? active : undefined}

@@ -421,7 +421,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .record a:focus-visible { outline: none; }
 .record:focus-within h3 { color: var(--c-accent); }
 @media (hover: hover) and (pointer: fine) {
-  .record:hover h3, .record:hover a { color: var(--c-accent); }
+  .record:has(a):hover h3, .record:hover a { color: var(--c-accent); }
   .record:hover a span { transform: translate(2px, -2px); }
   .record:not(:focus-within) h3, .record a:not(:focus-visible) { transition: color 160ms; }
   .record a span { transition: transform 180ms var(--ease-out); }
@@ -670,7 +670,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 }
 .is-horizontal .work-chapter .feature-grid { align-items: stretch; }
 .is-horizontal .work-index { display: grid; grid-template-rows: auto 1fr; }
-.is-horizontal .project-list { display: grid; grid-template-rows: repeat(3, 1fr); }
+.is-horizontal .project-list { display: grid; grid-auto-rows: 1fr; }
 .is-horizontal .work-index h2 { max-width: 9ch; }
 .is-horizontal .chapter:not(.about-chapter, .experience) h2 { font-size: min(7vw, 10vh, 6.5rem); }
 /* Give the mascot the space above the selector, independently of the screen height. */

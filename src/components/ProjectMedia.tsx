@@ -2,7 +2,8 @@
 
 import Image from 'next/image';
 import { useRef, useState, ViewTransition } from 'react';
-import { mediaLabel, type Study } from '@/data/portfolio';
+import type { Study } from '@/data/content';
+import { mediaLabel } from '@/data/portfolio';
 
 type Props = Pick<Study, 'slug' | 'media'> & { detail?: boolean };
 

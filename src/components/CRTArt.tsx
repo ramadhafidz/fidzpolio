@@ -1,3 +1,5 @@
+import type { Channel } from '@/data/content';
+
 const accent = 'var(--c-accent-on-dark)';
 const ink = 'var(--ink)';
 
@@ -29,27 +31,27 @@ function ARMarker() {
 }
 
 // These are illustrations. The only recording is the opt-in profile GIF.
-export function CRTArt({ channel, label }: { channel: number; label: string }) {
+export function CRTArt({ art, name, label }: { art: Channel['art']; name: string; label: string }) {
   return (
     <div className="crt-art" aria-hidden="true">
       <span>{label}</span>
       <svg viewBox="0 0 120 80" fill="currentColor">
-        {channel === 0 && <>
+        {art === 'profile' && <>
           <path d="M86 22h3v3h3v3h3v3h3v3h3v3h3v3h3v3h3v3h-3v3h-3v3h-3v3h-3v3h-3v3h-3v3h-3v3h-3v-6h3v-3h3v-3h3v-3h3v-3h3v-3h3v-3h-3v-3h-3v-3h-3v-3h-3v-3h-3v-3h-3z" />
           <path d="M73 38h6v6h-6zM82 8h3v3h-3zm6 0h3v3h-3zm6 0h3v3h-3z" fill={accent} />
           <path d="M100 8h13v3h-13z" />
         </>}
-        {channel === 1 && <>
+        {art === 'files' && <>
           <path d="M75 20h14l4 5h18v24H75Z" fill={accent} />
           <path d="M71 29h40v24H71z" />
           <path d="M77 36h3v2h2v2h2v3h-2v2h-2v2h-3v-3h2v-5h-2zm10 8h9v3h-9z" fill={ink} />
           <path d="M10 23v28h6m-6-17h6" stroke="currentColor" fill="none" />
         </>}
-        {channel === 2 && <Desktop />}
-        {channel === 3 && <ARMarker />}
+        {art === 'desktop' && <Desktop />}
+        {art === 'ar' && <ARMarker />}
       </svg>
-      {channel === 0 && <><strong>HELLO<br />WORLD<span>_</span></strong><span>~/profile $ ./render</span></>}
-      {channel === 1 && <><b>ghiffarios/<br />flake.nix<br />home.nix</b><span>~/system $ tree</span></>}
+      {art === 'profile' && <><strong>HELLO<br />WORLD<span>_</span></strong><span>~/profile $ ./render</span></>}
+      {art === 'files' && <><b>{name}/<br />flake.nix<br />home.nix</b><span>~/system $ tree</span></>}
     </div>
   );
 }

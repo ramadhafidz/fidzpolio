@@ -2,11 +2,14 @@
 
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import Link from 'next/link';
-import { mediaLabel, selected } from '@/data/portfolio';
+import type { Study } from '@/data/content';
+import { mediaLabel } from '@/data/portfolio';
 import { ProjectMedia } from './ProjectMedia';
 import { useWorkSelection } from './WorkSelection';
 
-export function SelectedWork() {
+type Preview = Pick<Study, 'slug' | 'title' | 'category' | 'stack' | 'summary' | 'media'>;
+
+export function SelectedWork({ selected }: { selected: Preview[] }) {
   const [slug, select] = useWorkSelection();
   const index = Math.max(0, selected.findIndex(entry => entry.slug === slug));
   const options = useRef<HTMLDivElement>(null);
@@ -22,7 +25,7 @@ export function SelectedWork() {
     const linked = selected.find(entry => location.hash === '#project-' + entry.slug);
     if (linked) select(linked.slug);
     return cancelHover;
-  }, [select]);
+  }, [select, selected]);
 
   function rememberProject(next: string) {
     cancelHover();

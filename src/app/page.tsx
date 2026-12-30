@@ -5,6 +5,7 @@ import { DiscoveryHint } from '@/components/Discovery';
 import { HeroIdea } from '@/components/HeroIdea';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
+import { getPortfolio } from '@/data/getPortfolio';
 import { cv } from '@/data/portfolio';
 import type { Metadata } from 'next';
 import { LedgerField } from '@/components/LedgerField';
@@ -18,6 +19,10 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
+  const { studies, selected, records, channels } = getPortfolio();
+  const projectLinks = studies.map(({ slug, title }) => ({ slug, title }));
+  const previews = selected.map(({ slug, title, category, stack, summary, media }) =>
+    ({ slug, title, category, stack, summary, media }));
   return (
     <>
       <Motion />
@@ -61,7 +66,7 @@ export default function HomePage() {
         <div id="work" className="chapter-anchor" />
         <section className="chapter work-chapter" aria-labelledby="work-title">
           <div className="wrap chapter-inner" data-reveal>
-            <SelectedWork />
+            <SelectedWork selected={previews} />
           </div>
         </section>
 
@@ -75,26 +80,18 @@ export default function HomePage() {
                 <a className="text-link" href={cv} download>Download CV ↓</a>
               </div>
               <div className="records">
-                <article className="record" data-entry>
-                  <span className="mono">Client work</span>
-                  <h3>ApproveIt &amp; Aveiblox</h3>
-                  <p>I used Laravel to build document approvals for ApproveIt and integrate payments for Roblox top-ups in Aveiblox.</p>
-                  <Link href="/work/approveit/">View ApproveIt <span aria-hidden="true">↗</span></Link>
-                </article>
-                <article className="record" data-entry>
-                  <span className="mono">Open source</span>
-                  <h3>Recompia</h3>
-                  <p>I contributed a NixOS package, a development shell, setup instructions and an Indonesian translation.</p>
-                  <a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz">
-                    Merged PRs <span aria-hidden="true">↗</span>
-                  </a>
-                </article>
-                <article className="record" data-entry>
-                  <span className="mono">Infrastructure</span>
-                  <h3>fidzhome</h3>
-                  <p>I run Docker services on Debian, monitor disk health, manage backups and use Tailscale for private access.</p>
-                  <Link href="/work/fidzhome/">Server setup <span aria-hidden="true">↗</span></Link>
-                </article>
+                {records.map(({ slug, category, title, description, link }) => (
+                  <article className="record" data-entry key={slug}>
+                    <span className="mono">{category}</span>
+                    <h3>{title}</h3>
+                    <p>{description}</p>
+                    {link && (
+                      <Link href={'project' in link ? '/work/' + link.project + '/' : link.href}>
+                        {link.label} <span aria-hidden="true">↗</span>
+                      </Link>
+                    )}
+                  </article>
+                ))}
               </div>
             </div>
           </div>
@@ -104,7 +101,7 @@ export default function HomePage() {
         <section className="chapter playground" aria-labelledby="play-title">
           <div className="wrap chapter-inner" data-reveal>
             <ChapterMascot action="launch" />
-            <CRT />
+            <CRT channels={channels} projects={projectLinks} />
           </div>
         </section>
 
@@ -120,7 +117,9 @@ export default function HomePage() {
                   <span>Indonesia</span>
                 </div>
                 <p className="bio-lead" data-entry>I build web apps for clients and Linux tools for my own machine.</p>
-                <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
+                {studies.some(study => study.slug === 'nixos-pulse') && (
+                  <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
+                )}
                 <div className="bio-end" data-entry>
                   <div className="education">
                     <span className="mono">Informatics · Semester 7</span>

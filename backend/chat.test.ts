@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { DatabaseSync } from 'node:sqlite';
 import { mkdtempSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { knowledge } from '../src/data/knowledge.ts';
+import { knowledge } from './catalog.ts';
 import { moods, parseAnswer, slugs } from '../src/data/chat.ts';
 import { createApp, verify } from './app.ts';
 import { createModel, respond, type Model } from './answers.ts';

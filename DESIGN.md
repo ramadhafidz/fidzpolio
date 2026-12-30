@@ -100,8 +100,8 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and a screenshot or video poster. Label mockups as placeholders. |
-| Experience | Pair a CV download with three numbered records covering client work, open-source contributions, and personal infrastructure. Give each row one full-width link with an explicit destination. |
-| Playground | Use four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Show the profile banner first and label the other three illustrations as concept art. Keep private work and team credits visible in the selected description. |
+| Experience | Pair a CV download with up to three numbered records covering client work, open-source contributions, and personal infrastructure. Use a full-width link when a row has a public destination. |
+| Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the GIF control with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
 | About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
 | [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
 
@@ -113,14 +113,14 @@ In vertical mode, place an Index disclosure between the wordmark and chat bubble
 
 ### Project selection
 
-The first three entries in [portfolio data](src/data/portfolio.ts) determine the order of Selected Work. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
+Use up to three published, featured [projects](content/projects/) sorted by `order`. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
 - **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
-- **At 760px and below, or with JavaScript disabled**, show all three previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
+- **At 760px and below, or with JavaScript disabled**, show all selected previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
 
 ### Playground channels
 
-Keep the four controls in a two-by-two grid with no outer border or background. Draw the dividers on the buttons so the lines appear with their labels. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
+Keep the controls in a two-column grid with no outer border or background. Draw the dividers on the buttons so the lines appear with their labels. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
 
 ### Channel 00
 
@@ -225,7 +225,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile GIF. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
-- [ ] Follow all three Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
+- [ ] Follow the Experience links and download the CV. Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
 - [ ] Activate each interactive mascot and test the email controls.
 - [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.

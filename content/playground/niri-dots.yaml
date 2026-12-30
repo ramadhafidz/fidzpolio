@@ -1,0 +1,8 @@
+published: true
+featured: true
+order: 30
+name: niri-dots
+category: Quickshell
+description: I built a bar and an app launcher for niri, a window manager that scrolls sideways.
+art: desktop
+status: Private dotfiles

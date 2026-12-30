@@ -1,0 +1,23 @@
+published: true
+featured: false
+order: 40
+title: fidzhome
+category: Infrastructure
+status: Personal server · Private network
+stack: Debian / Docker / Tailscale
+summary: The Debian home server where I deploy services, run bots and maintain AI agent tools.
+media:
+  image: /projects/fidzhome.png
+  placeholder: true
+  caption: Backup storage
+  alt: Sample storage dashboard with a backup drive, SSD health and scheduled tasks.
+notes:
+  - title: Keeping services running
+    body: I maintain a Debian machine at home. It hosts Docker services, bots and AI agent tools, giving
+      me a place to manage software beyond development.
+  - title: After deployment
+    body: My responsibilities include monitoring disk space and SSD health, maintaining backups and
+      managing the private network with Tailscale.
+  - title: What stays private
+    body: The dashboard preview uses sample data. I keep hostnames, live telemetry, access details and
+      the actual network layout private.

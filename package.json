@@ -7,7 +7,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "content:new": "node --experimental-strip-types scripts/content.mjs new",
+    "content:check": "node --experimental-strip-types scripts/content.mjs check",
+    "test:content": "node --experimental-strip-types --test scripts/content.test.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
@@ -15,7 +18,9 @@
     "next": "^16.5.0",
     "ogl": "^1.0.11",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",

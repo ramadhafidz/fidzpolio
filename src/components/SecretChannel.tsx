@@ -1,6 +1,6 @@
 import Link from 'next/link';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { studies } from '@/data/portfolio';
+import type { ProjectLink } from '@/data/content';
 import { site } from '@/data/site';
 import { Mascot } from './Mascot';
 import styles from './SecretChannel.module.css';
@@ -15,14 +15,14 @@ function rememberMonitor() {
   history.replaceState(null, '', hash);
 }
 
-function Output({ command }: { command: string }) {
+function Output({ command, projects }: { command: string; projects: ProjectLink[] }) {
   switch (command) {
     case 'whoami':
       return <p>I’m {site.owner}, a software developer from Indonesia. I build web apps for clients and Linux tools for my own machine.</p>;
     case 'skills':
       return <p>Web · Laravel, PHP, TypeScript, React, Next.js<br />Tools · Go, Python, MCP<br />Systems · NixOS, Debian, Docker</p>;
     case 'projects':
-      return <div className={styles.projects}>{studies.map(study =>
+      return <div className={styles.projects}>{projects.map(study =>
         <Link key={study.slug} href={`/work/${study.slug}/`} onNavigate={rememberMonitor}>{study.title} ↗</Link>
       )}</div>;
     case 'neofetch':
@@ -39,7 +39,7 @@ function Output({ command }: { command: string }) {
 
 type Props = { exit: () => void };
 
-export function SecretChannel({ exit }: Props) {
+export function SecretChannel({ exit, projects }: Props & { projects: ProjectLink[] }) {
   const [draft, setDraft] = useState('');
   const [entries, setEntries] = useState([{ id: 0, command: 'neofetch' }]);
   const [cursor, setCursor] = useState<number>();
@@ -79,7 +79,7 @@ export function SecretChannel({ exit }: Props) {
           <div className={styles.log} ref={log} role="log" aria-label="Terminal output" tabIndex={0}>
             {entries.map(({ id, command }) => <div key={id}>
               <div className={styles.command}>$ {command}</div>
-              <Output command={command} />
+              <Output projects={projects} command={command} />
             </div>)}
           </div>
           <form onSubmit={event => { event.preventDefault(); run(draft); }}>

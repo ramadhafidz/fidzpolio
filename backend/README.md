@@ -16,7 +16,7 @@ Use an account with Docker Compose access and write access to the apps directory
 ```sh
 app=/opt/fidzhome/compose/03-apps/fidzfolio-ai-chat
 ssh fidzhome "mkdir -p '$app'"
-git archive HEAD .dockerignore docker-compose.yml backend src/data |
+git archive HEAD .dockerignore docker-compose.yml backend src/data content/projects |
   ssh fidzhome "tar -xf - -C '$app'"
 ```
 
@@ -64,7 +64,7 @@ To stop the service, run `docker compose stop chat`. The contact fallback remain
 
 ## Facts and safeguards
 
-The Docker build copies the same [knowledge](../src/data/knowledge.ts), [portfolio studies](../src/data/portfolio.ts), owner and role, and [wire contract](../src/data/chat.ts) used in the repository. There is no independent JSON snapshot to synchronize. After content changes, repeat the archive transfer and `docker compose up -d --build`. Review the Indonesian translations and homepage-derived entries when the English copy changes. The placeholder project array is never used as knowledge.
+The Docker build copies the same [knowledge](../src/data/knowledge.ts), [project entries](../content/projects/), owner and role, and [wire contract](../src/data/chat.ts) used in the repository. There is no independent JSON snapshot to synchronize. Keep only the current revision’s YAML files in the remote project folder. Extracting an archive over an existing directory leaves renamed or removed files behind. After content changes, repeat the archive transfer and `docker compose up -d --build`. The catalog reads published entries with reviewed chat slugs. Review the Indonesian translations and homepage-derived entries when the English copy changes. The placeholder project array is never used as knowledge.
 
 The model classifies the question and picks up to three fact IDs. Server code chooses only the associated approved text, actions, mood and follow-ups. The browser resolves links from the portfolio. Unknown facts offer direct contact. A classifier can still choose an irrelevant entry or misidentify the language. Check real questions before expanding the catalog.
 

@@ -1,5 +1,7 @@
+import { useContext } from 'react';
+import { ChatContentContext } from './ChatContent';
 import type { Action } from '@/data/chat';
-import { cv, email, github, linkedin, studies } from '@/data/portfolio';
+import { cv, email, github, linkedin } from '@/data/portfolio';
 import styles from './Panel.module.css';
 
 const destinations = {
@@ -11,6 +13,7 @@ const destinations = {
 };
 
 export function Actions({ actions, close }: { actions: Action[]; close: () => void }) {
+  const { studies } = useContext(ChatContentContext);
   if (!actions.length) return null;
   return (
     <div className={styles.actions}>

@@ -1,9 +1,9 @@
-import { studies } from './portfolio.ts';
+import type { Study } from './content.ts';
 import { site } from './site.ts';
 import { slugs, type Action, type Language, type Slug } from './chat.ts';
 
 // Public answer text only. The server can select these facts but cannot add prose.
-// English profile and experience reflect the About and Experience sections in app/page.tsx.
+// English profile and experience reflect About and the Experience entries in content/experience.
 type Fact = Record<Language, string> & { actions?: Action[] };
 const profile: Record<string, Fact> = {
   profile: {
@@ -51,7 +51,7 @@ const profile: Record<string, Fact> = {
   },
 };
 
-// Summaries, stacks, deployment status and selected technical notes come from portfolio.ts.
+// Summaries, stacks, deployment status and selected technical notes come from content/projects.
 // Keep these translations aligned when editing the studies. Never import site.ts projects.
 const translations: Record<Slug, { summary: string; status: string; detail: string; note: number }> = {
   approveit: {
@@ -80,19 +80,38 @@ const translations: Record<Slug, { summary: string; status: string; detail: stri
   },
 };
 
-export const knowledge: Record<string, Fact> = { ...profile };
-for (const slug of slugs) {
-  const study = studies.find(s => s.slug === slug)!;
-  const translation = translations[slug];
-  const actions: Action[] = [{ type: 'project', slug }];
-  const title = study.title;
-  knowledge[slug] = { en: `${title} — ${study.summary}`, id: `${title} — ${translation.summary}`, actions };
-  knowledge[slug + '.stack'] = {
-    en: `${title} uses ${study.stack}.`, id: `${title} menggunakan ${study.stack}.`, actions,
-  };
-  knowledge[slug + '.status'] = {
-    en: `${title} — ${study.status}. ${slug === 'approveit' ? 'The PDF streaming patch has not been deployed.' : ''}`.trim(),
-    id: `${title} — ${translation.status}`, actions,
-  };
-  knowledge[slug + '.detail'] = { en: study.notes[translation.note][1], id: translation.detail, actions };
+export function buildKnowledge(studies: Study[]) {
+  const knowledge: Record<string, Fact> = { ...profile };
+  for (const slug of slugs) {
+    const study = studies.find(s => s.slug === slug);
+    if (!study) continue;
+    const translation = translations[slug];
+    const actions: Action[] = [{ type: 'project', slug }];
+    const title = study.title;
+    knowledge[slug] = { en: `${title} — ${study.summary}`, id: `${title} — ${translation.summary}`, actions };
+    knowledge[slug + '.stack'] = {
+      en: `${title} uses ${study.stack}.`, id: `${title} menggunakan ${study.stack}.`, actions,
+    };
+    knowledge[slug + '.status'] = {
+      en: `${title} — ${study.status}. ${slug === 'approveit' ? 'The PDF streaming patch has not been deployed.' : ''}`.trim(),
+      id: `${title} — ${translation.status}`, actions,
+    };
+    const note = study.notes[translation.note];
+    if (note) knowledge[slug + '.detail'] = { en: note.body, id: translation.detail, actions };
+  }
+  return knowledge;
+}
+
+// Only send titles and the English saved answers actually used by the chat panel.
+export function getChatContent(studies: Study[]) {
+  const facts = buildKnowledge(studies);
+  const projects = studies.filter(item => slugs.some(slug => slug === item.slug));
+  const keys = ['clients', 'nixos-pulse', 'availability',
+    ...projects.flatMap(({ slug }) => [slug + '.stack', slug + '.status'])];
+  const knowledge: Record<string, Pick<Fact, 'en' | 'actions'>> = {};
+  for (const key of keys) {
+    const fact = facts[key];
+    if (fact) knowledge[key] = { en: fact.en, actions: fact.actions };
+  }
+  return { knowledge, studies: projects.map(({ slug, title }) => ({ slug, title })) };
 }

@@ -3,7 +3,9 @@ import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { studies } from '../src/data/portfolio.ts';
+import { loadProjects } from '../src/data/content.ts';
+
+const studies = loadProjects();
 
 const origin = 'http://localhost:3000';
 const root = resolve('out');

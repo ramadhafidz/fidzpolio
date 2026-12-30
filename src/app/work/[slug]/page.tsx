@@ -4,17 +4,18 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProjectMedia } from '@/components/ProjectMedia';
-import { mediaLabel, studies } from '@/data/portfolio';
+import { getPortfolio } from '@/data/getPortfolio';
+import { mediaLabel } from '@/data/portfolio';
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return studies.map(({ slug }) => ({ slug }));
+  return getPortfolio().studies.map(({ slug }) => ({ slug }));
 }
 
 async function getStudy(params: Props['params']) {
   const { slug } = await params;
-  const study = studies.find(entry => entry.slug === slug);
+  const study = getPortfolio().studies.find(entry => entry.slug === slug);
   if (!study) notFound();
   return study;
 }
@@ -30,12 +31,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WorkDetailPage({ params }: Props) {
   const study = await getStudy(params);
-  const next = studies[(studies.indexOf(study) + 1) % studies.length];
-  const section = study.slug === 'fidzhome' ? 'experience' : 'work';
+  const { studies, selected, records } = getPortfolio();
+  const index = studies.findIndex(project => project.slug === study.slug);
+  const next = studies[(index + 1) % studies.length];
+  const onHome = selected.some(project => project.slug === study.slug);
+  const inExperience = records.some(({ link }) => link && 'project' in link && link.project === study.slug);
+  const section = inExperience ? 'experience' : 'work';
   return (
     <article className="case wrap">
       <Motion key={study.slug} />
-      {section === 'work' ? <BackToWork slug={study.slug} /> : (
+      {onHome ? <BackToWork slug={study.slug} /> : (
         <Link className="text-link" href={'/#' + section}>← Back to {section}</Link>
       )}
       <div className="feature-grid">
@@ -56,16 +61,16 @@ export default async function WorkDetailPage({ params }: Props) {
           <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>
-      {study.notes.map(([title, body], i) => (
-        <section key={title} data-reveal>
-          <span className="mono">0{i + 1}</span>
+      {study.notes.map(({ title, body }, i) => (
+        <section key={i} data-reveal>
+          <span className="mono">{String(i + 1).padStart(2, '0')}</span>
           <h2>{title}</h2>
           <p>{body}</p>
         </section>
       ))}
-      <Link href={'/work/' + next.slug + '/'} className="case-next" transitionTypes={['next-project']} data-reveal>
+      {studies.length > 1 && <Link href={'/work/' + next.slug + '/'} className="case-next" transitionTypes={['next-project']} data-reveal>
         <span className="mono">Next project</span> {next.title} →
-      </Link>
+      </Link>}
     </article>
   );
 }

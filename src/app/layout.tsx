@@ -5,6 +5,8 @@ import { Footer } from '@/components/Footer';
 import { WorkSelection } from '@/components/WorkSelection';
 import { Chat } from '@/components/chat/Chat';
 import { BrandLockup } from '@/components/BrandLockup';
+import { getPortfolio } from '@/data/getPortfolio';
+import { getChatContent } from '@/data/knowledge';
 import { site } from '@/data/site';
 import { archivo, azeretMono, generalSans } from './fonts';
 import './portfolio.css';
@@ -38,7 +40,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <DiscoveryProvider>
           <main id="main" className="site-main"><WorkSelection>{children}</WorkSelection></main>
           <Footer />
-          <Chat />
+          <Chat content={getChatContent(getPortfolio().studies)} />
         </DiscoveryProvider>
       </body>
     </html>

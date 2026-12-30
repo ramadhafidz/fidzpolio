@@ -1,0 +1,10 @@
+published: true
+featured: true
+order: 30
+category: Infrastructure
+title: fidzhome
+description: I run Docker services on Debian, monitor disk health, manage backups and use Tailscale
+  for private access.
+link:
+  project: fidzhome
+  label: Server setup

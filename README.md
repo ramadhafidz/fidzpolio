@@ -29,27 +29,51 @@ See the [mascot chat setup guide](backend/README.md) for the optional fidzhome s
 
 | What to change | Where to edit |
 | --- | --- |
-| Introduction, experience, experiments, and bio | [Homepage](src/app/page.tsx) |
-| Case studies, contact details, and CV link | [Portfolio data](src/data/portfolio.ts) |
+| Featured work and case studies | [Projects](content/projects/) |
+| Work history | [Experience](content/experience/) |
+| Built out of curiosity | [Playground](content/playground/) |
+| Introduction and bio | [Homepage](src/app/page.tsx) |
+| Contact details and CV link | [Portfolio data](src/data/portfolio.ts) |
 | Site title, description, and base URL | [Site configuration](src/data/site.ts) |
 | Colors, typography, and layout | [Design tokens](src/styles/tokens.css) and [page styles](src/app/portfolio.css) |
 | Scroll transitions and mascot interactions | [Motion](src/components/Motion.tsx) and [ScrollMascot](src/components/ScrollMascot.tsx) |
 | CV, profile animation, and social preview | [Public assets](public/) |
 
-### Add a case study
+### Add or edit content
 
-1. Add an entry with a unique `slug` to `studies` in [portfolio.ts](src/data/portfolio.ts). The first three entries appear in **Selected Work**.
-2. Put a safe screenshot or poster in [public/projects](public/projects/). Set `media.image` to its path, such as `/projects/approveit.png`, and update `media.alt` and `media.caption`. Keep `placeholder: true` for mockups. Remove that flag when replacing them with approved captures.
-3. For a video, set `media.video` to the local clip and provide `media.captions` for speech. The image remains the poster. Only set `demoUrl` for a public HTTPS demo. Keep source links in `repo`.
-4. Open `/work/<slug>/` locally. For projects outside the first three, add a link from the relevant homepage section.
+Each entry is one YAML file. Edit it directly or use one of these commands to create a draft without overwriting an existing file. Use a current Node 22 release or Node 24 for the content commands.
 
-At build time, Next.js uses `studies` to generate the [case study pages](src/app/work/%5Bslug%5D/page.tsx) and the [sitemap](src/app/sitemap.ts).
+```sh
+npm run content:new -- projects my-project
+npm run content:new -- experience my-role
+npm run content:new -- playground my-experiment
+```
+
+Use lowercase letters, numbers and hyphens in the filename. Keep the name stable after publishing. For example, `content/projects/my-project.yaml` creates `/work/my-project/`.
+
+| Field | Effect |
+| --- | --- |
+| `published` | Start with `false`. Set to `true` when the entry is complete and approved for public use. |
+| `featured` | Set to `true` to include a published entry in the homepage selection. Defaults to `false`. |
+| `order` | Lower numbers come first. Use 10, 20, 30 to leave room for additions. Ties sort by filename. This order also controls “Next project.” |
+| `year` | Optional four-digit year. Leave unknown dates out. |
+
+Keep at least one published, featured entry in each collection. The homepage shows up to three projects, three experience records and four channels. To replace a choice, clear its `featured` flag and feature the new entry. All published projects get a case study, sitemap entry and terminal link. Additional experiences and experiments stay in the collection until featured. There are no public archive pages yet.
+
+- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `media.image` to the local screenshot or poster. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
+- **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
+- **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Add an optional [GIF with its own label and alt text](content/playground/profile-gif.yaml). Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
+
+Run `npm run content:check` to validate published entries, local media and internal links, and see the homepage order. Refresh the page after editing YAML during development. Run `npm run build` to regenerate the static site. The [chat knowledge](src/data/knowledge.ts) still requires separate editorial review for new projects and Indonesian translations.
+
+Drafts are excluded from the website. Keep sensitive information out of the repository. Every file under [public/](public/) ships with the site, even when an unpublished entry references it.
 
 ## Verify changes
 
 Run these checks before opening a pull request.
 
 ```sh
+npm run test:content
 npm run lint
 npm run typecheck
 npm run build

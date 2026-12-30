@@ -8,5 +8,8 @@ backend/*.test.ts
 !src/data/
 !src/data/chat.ts
 !src/data/knowledge.ts
-!src/data/portfolio.ts
+!src/data/content.ts
+!content/
+!content/projects/
+!content/projects/*.yaml
 !src/data/site.ts

@@ -5,11 +5,12 @@ import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { useDiscovery } from '../Discovery';
 import { Mascot, pixelateMascot } from '../Mascot';
+import { ChatContentContext, type ChatContent } from './ChatContent';
 import styles from './Launcher.module.css';
 
 const Panel = dynamic(() => import('./Panel'));
 
-export function Chat() {
+export function Chat({ content }: { content: ChatContent }) {
   const { glyph } = useDiscovery();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);
@@ -87,10 +88,14 @@ export function Chat() {
           {[0, 6, 12].map(x => <rect key={x} x={x} y="6" width="4" height="4" />)}
         </svg>
       </button>
-      {loaded && <Panel launcher={button} open={open} dismiss={() => {
-        setOpen(false);
-        button.current?.focus({ preventScroll: true });
-      }} />}
+      {loaded && (
+        <ChatContentContext value={content}>
+          <Panel launcher={button} open={open} dismiss={() => {
+            setOpen(false);
+            button.current?.focus({ preventScroll: true });
+          }} />
+        </ChatContentContext>
+      )}
     </>
   );
 }

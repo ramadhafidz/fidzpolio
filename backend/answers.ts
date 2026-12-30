@@ -1,5 +1,4 @@
-import { studies } from '../src/data/portfolio.ts';
-import { knowledge } from '../src/data/knowledge.ts';
+import { knowledge, studies } from './catalog.ts';
 import { direct, parseAnswer, record, type Answer, type Language } from '../src/data/chat.ts';
 
 export type Query = { question: string; history: string[] };
