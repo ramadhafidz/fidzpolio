@@ -141,7 +141,7 @@ Load the profile GIF only on request. Pressing the screen or its playback label 
 
 ### Wrong channel
 
-On the [404 page](src/app/not-found.tsx), keep “Back to home” available beside the [pixel TV](src/components/ChannelTV.tsx). The mascot stands in for the zero in 404. CH − and CH + cycle through the six chapters in index order and the lost signal. The arrow keys work while either button has focus. Open the selected chapter only when the visitor activates the screen link. With reduced motion, change the picture immediately.
+On the [404 page](src/app/not-found.tsx), keep “Back to home” available beside the [pixel TV](src/components/ChannelTV.tsx). The mascot stands in for the zero in 404. CH − and CH + cycle through the six chapters in index order and the lost signal. The arrow keys work while either button has focus. Open the selected chapter only when the visitor activates the screen link. On each channel change, show 360ms of monochrome static and a rolling horizontal band while the new picture settles. Skip the static on page load. With reduced motion, change the picture immediately.
 
 ### Case studies
 
