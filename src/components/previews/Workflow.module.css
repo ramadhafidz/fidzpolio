@@ -23,39 +23,31 @@
   place-items: center;
   width: 4cqw;
   height: 4cqw;
-  min-width: 10px;
-  min-height: 10px;
+  min-width: 1.25rem;
+  min-height: 1.25rem;
   border-radius: 1cqw;
   background: var(--violet);
   color: white;
-  font: 700 max(.32rem, 2.2cqw)/1 var(--f-mono);
+  font: 700 var(--demo-label)/1 var(--f-mono);
 }
-.approveBar strong { font: 850 max(.38rem, 2.6cqw)/1 var(--f-display); letter-spacing: -.03em; }
-.approveCrumb { margin-left: 1.5cqw; font: 500 max(.3rem, 1.9cqw)/1 var(--f-mono); color: #52505f; }
-.avatar {
+.approveBar strong { overflow: hidden; text-overflow: ellipsis; font: 850 max(.9375rem, 2.6cqw)/1 var(--f-display); letter-spacing: -.03em; }
+.approveCrumb { margin-left: 1.5cqw; font: 500 var(--demo-label)/1 var(--f-mono); color: #52505f; }
+.demo {
   margin-left: auto;
-  display: grid;
-  place-items: center;
-  width: 4.4cqw;
-  height: 4.4cqw;
-  min-width: 12px;
-  min-height: 12px;
-  border-radius: 999px;
-  background: #ede9fe;
   color: var(--violet-deep);
-  font: 600 max(.3rem, 1.8cqw)/1 var(--f-mono);
+  font: 500 var(--demo-label)/1 var(--f-mono);
+  text-transform: uppercase;
 }
 .approveBody {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1.55fr 1fr;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
 }
 .pdfPane {
   display: flex;
   flex-direction: column;
-  gap: 1.8cqw;
-  padding: 2cqw 2.6cqw 0;
+  padding: 0 2.6cqw;
   background: #e9e8f0;
   border-right: 1px solid #dfdde8;
   overflow: hidden;
@@ -64,28 +56,31 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font: 500 max(.3rem, 1.85cqw)/1 var(--f-mono);
+  font: 500 var(--demo-label)/1 var(--f-mono);
   color: #363442;
 }
-.pdfZoom { display: inline-flex; align-items: center; gap: 1.2cqw; font-variant-numeric: tabular-nums; }
+.pdfZoom {
+  display: inline-grid;
+  grid-template-columns: 44px 4ch 44px;
+  text-align: center;
+  align-items: center;
+  font-variant-numeric: tabular-nums;
+}
 .pdfZoom button {
-  width: 4cqw;
-  height: 4cqw;
-  min-width: 26px;
-  min-height: 26px;
+  --demo-focus-offset: -5px;
+  height: 44px;
   padding: 0;
   border: 0;
-  border-radius: 999px;
   background: transparent;
-  color: #272530;
-  font: 600 max(.75rem, 2.2cqw)/1 var(--f-mono);
+  color: var(--violet-deep);
+  font: 500 1.125rem/1 var(--f-mono);
 }
-.pdfZoom button:disabled { opacity: .35; }
+.pdfZoom button[aria-disabled=true] { color: #746e85; cursor: default; }
 .pdfSheet {
   flex: 1;
   min-height: 0;
   margin-inline: 1.2cqw;
-  padding: 3.5cqw 4cqw 3.6cqw;
+  padding: max(.875rem, 3.5cqw) 4cqw max(.875rem, 3.6cqw);
   background: white;
   overflow: hidden;
   box-shadow: 0 .6cqw 2cqw rgb(16 16 20 / 8%);
@@ -98,7 +93,7 @@
   transform-origin: center;
 }
 .pdfLogo { width: 4.5cqw; background: linear-gradient(115deg, var(--violet) 0 42%, white 42% 52%, var(--violet) 52%); }
-.pdfHeading { align-self: center; font: 850 2.75cqw/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); }
+.pdfHeading { align-self: center; font: 850 max(.75rem, 2.75cqw)/1 var(--f-display); letter-spacing: -.03em; color: var(--ink); }
 .pdfLines { display: grid; align-items: center; }
 .pdfLines i { height: .8cqw; background: #dedbe7; }
 .pdfLines i:nth-child(2) { width: 88%; }
@@ -111,27 +106,27 @@
   padding: 2.8cqw 3.2cqw;
   min-width: 0;
 }
-.reqCode { font: 600 max(.3rem, 1.75cqw)/1 var(--f-mono); color: var(--violet-dark); letter-spacing: .04em; }
-.sideTitle { font: 850 max(.4rem, 2.95cqw)/.98 var(--f-display); letter-spacing: -.035em; color: var(--ink); }
+.reqCode { font: 600 max(.6875rem, 1.75cqw)/1 var(--f-mono); color: var(--violet-dark); letter-spacing: .04em; }
+.sideTitle { font: 850 max(1rem, 2.95cqw)/.98 var(--f-display); letter-spacing: -.035em; color: var(--ink); }
 .checkRow {
   display: flex;
   align-items: center;
   gap: 1.6cqw;
   padding-bottom: 1.4cqw;
   border-bottom: 1px solid #eceaf2;
-  font: 500 max(.32rem, 2.05cqw)/1 var(--f-body);
+  font: 500 var(--demo-label)/1 var(--f-body);
   color: #272530;
 }
-.checkRow:nth-of-type(2) { border-bottom: 0; padding-bottom: 0; }
+.checkRow:last-of-type { border-bottom: 0; padding-bottom: 0; }
 .circleOk, .circleWait {
   display: grid;
   place-items: center;
   width: 3.8cqw;
   height: 3.8cqw;
-  min-width: 11px;
-  min-height: 11px;
+  min-width: 1rem;
+  min-height: 1rem;
   border-radius: 999px;
-  font: 700 max(.3rem, 1.85cqw)/1 var(--f-mono);
+  font: 700 var(--demo-label)/1 var(--f-mono);
   flex: none;
 }
 .circleOk { background: #dcfce7; color: #15803d; }
@@ -142,32 +137,33 @@
   align-items: center;
   justify-content: center;
   min-height: 44px;
-  max-height: 7.8cqw;
-  padding: 1.5cqw 2cqw;
+  gap: .3rem;
+  padding: .5rem;
   border: 0;
   border-radius: 1.2cqw;
   background: var(--violet-dark);
   color: white;
-  font: 500 max(.34rem, 2.1cqw)/1 var(--f-body);
+  font: 500 var(--demo-control)/1 var(--f-body);
   white-space: nowrap;
 }
 .approveBtnDone { background: var(--c-lime); color: var(--ink); font-weight: 600; }
-.approveSide .approveBtn:focus-visible { outline-color: var(--ink); }
+.shortLabel { display: none; }
 @media (prefers-reduced-motion: no-preference) {
-  .pdfContent, .approveBtn {
-    transition: transform 200ms var(--ease-out), background-color 160ms, color 160ms;
-  }
+  .pdfContent { transition: transform 200ms var(--ease-out); }
+  .pdfPane:has(:focus-visible) .pdfContent { transition: none; }
 }
-@container (max-width: 460px) {
-  .approveBtn { min-height: 32px; font-size: .65rem; white-space: normal; padding: 3px; }
-  .approveSide { padding-inline: 2cqw; }
-  .sideTitle { font-size: max(.65rem, 2.95cqw); }
-  .checkRow { font-size: .56rem; }
-  .pdfZoom { font-size: .55rem; gap: 0; }
-  .pdfPane { gap: 1cqw; padding-top: 1cqw; }
-  .pdfTop { font-size: .46rem; }
+@container (max-width: 500px) {
+  .approveCrumb, .pdfTop > span:first-child, .longLabel { display: none; }
+  .shortLabel { display: inline; }
+  .approveBody { grid-template-columns: 55% 45%; }
+  .approveSide { padding: 3cqw; gap: .5rem; }
+  .pdfTop { justify-content: center; }
+  .pdfPane { padding-inline: 1.5cqw; }
   .pdfLines i:last-child { display: none; }
+  .pdfLines { gap: 1cqw; }
+  .checkRow { border: 0; padding: 0; }
 }
-@media (max-width: 480px) {
-  .approveCrumb { display: none; }
+@container (max-width: 360px) {
+  .reqCode { display: none; }
+  .approveSide { padding-block: 1rem; }
 }

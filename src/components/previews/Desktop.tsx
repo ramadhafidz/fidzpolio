@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LumaBackdrop } from './LumaBackdrop';
 import frame from './Preview.module.css';
 import styles from './Desktop.module.css';
@@ -28,35 +28,39 @@ function LauncherIcon({ id, color }: { id: 'terminal' | 'files' | 'settings'; co
 export function DesktopPreview({ title }: { title: string }) {
   const [picked, setPicked] = useState(0);
   const [open, setOpen] = useState(true);
+  const toggle = useRef<HTMLButtonElement>(null);
 
   return (
-    <div className={`${frame.stage} ${frame.lumaStage}`} data-open={open}>
+    <div className={`${frame.stage} ${frame.lumaStage}`}>
       <LumaBackdrop />
-      <button type="button" className={styles.lumaNotch} aria-pressed={open}
+      <button type="button" className={styles.lumaNotch} ref={toggle} aria-expanded={open}
         aria-label={`Toggle ${title} launcher`} onClick={() => setOpen(v => !v)}>
         <span className={styles.notchStar}>✦</span>
         <span>{title}</span>
-        <span className={styles.notchWave} aria-hidden="true" />
-        <span className={styles.notchTime}>18:42</span>
+        <svg viewBox="0 0 12 8" width="12" height="8" fill="currentColor" aria-hidden="true">
+          <path d="M0 0h2v2h2v2h4V2h2V0h2v4h-2v2H8v2H4V6H2V4H0z" />
+        </svg>
       </button>
-      {open && (
-        <div className={styles.lumaModal}>
-          <div className={styles.lumaSearch}>
-            <span aria-hidden="true">⌕</span>
-            <span>Open: {launcherItems[picked].name}</span>
-          </div>
-          <div className={styles.lumaList} role="group"
-            aria-label={title + ' apps'}>
-            {launcherItems.map((item, index) => (
-              <button key={item.id} type="button" className={styles.lumaItem}
-                aria-pressed={picked === index} onClick={() => setPicked(index)}>
-                <LauncherIcon id={item.id} color={item.color} />
-                <span>{item.name}</span>
-              </button>
-            ))}
-          </div>
+      <div className={styles.lumaModal} inert={!open} onKeyDown={event => {
+        if (event.key !== 'Escape') return;
+        setOpen(false);
+        toggle.current?.focus({ preventScroll: true });
+      }}>
+        <div className={styles.lumaSearch}>
+          <span aria-hidden="true">⌕</span>
+          <span>{launcherItems[picked].name}</span>
         </div>
-      )}
+        <div className={styles.lumaList} role="group"
+          aria-label={title + ' apps'}>
+          {launcherItems.map((item, index) => (
+            <button key={item.id} type="button" className={styles.lumaItem}
+              aria-pressed={picked === index} onClick={() => setPicked(index)}>
+              <LauncherIcon id={item.id} color={item.color} />
+              <span>{item.name}</span>
+            </button>
+          ))}
+        </div>
+      </div>
     </div>
   );
 }

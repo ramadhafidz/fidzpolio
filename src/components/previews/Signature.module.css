@@ -5,6 +5,7 @@
   align-self: center;
   color: var(--approval-green);
 }
+.sigSvg:not([data-thumbnail]) { max-height: 9cqw; }
 @media (prefers-reduced-motion: no-preference) {
   .sigSvg:not([data-thumbnail]) path {
     stroke-dasharray: 1;

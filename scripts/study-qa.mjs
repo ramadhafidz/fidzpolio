@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { archivePages, archivePath, archivePageSize } from '../src/data/archive.ts';
 import { loadPortfolio } from '../src/data/content.ts';
 
-const { studies, timeline } = loadPortfolio();
+const { selected, studies, timeline } = loadPortfolio();
 
 const origin = 'http://localhost:3000';
 const root = resolve('out');
@@ -110,8 +110,39 @@ async function checkTimeline(page, javaScriptEnabled) {
   }, id);
 }
 
+async function checkDemos(page, width, javaScriptEnabled) {
+  await page.goto(origin + '/#work');
+  await page.evaluate(() => document.fonts.ready);
+  if (!javaScriptEnabled) {
+    assert.equal(await page.locator('.project-preview .art[inert]').count(), selected.length);
+    assert.equal(await page.getByRole('link', { name: /Read case study for/ }).count(), selected.length);
+    return;
+  }
+  const options = page.locator('.project-option');
+  for (const [index, project] of selected.entries()) {
+    const demo = page.locator('#project-' + project.slug + ' .art[data-interactive=true]');
+    if (width > 760) {
+      await options.nth(index).press('Enter');
+      await page.locator('#project-' + project.slug + '[data-selected=true]').waitFor();
+    }
+    await demo.waitFor();
+    const small = await demo.locator('button').evaluateAll(buttons => buttons
+      .filter(button => button.offsetHeight < 44 || button.offsetWidth < 44)
+      .map(button => button.getAttribute('aria-label') ?? button.textContent));
+    assert.deepEqual(small, [], 'Small controls in ' + project.slug + ' at ' + width + 'px');
+    if (project.preview === 'desktop') {
+      const toggle = demo.locator('[aria-expanded]');
+      await demo.getByRole('button', { name: 'Files' }).press('Escape');
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      assert(await toggle.evaluate(button => document.activeElement === button));
+      await toggle.press('Enter');
+      await demo.getByRole('button', { name: 'Files' }).waitFor();
+    }
+  }
+}
+
 async function checkApproval(page, width) {
-  const workflow = loadPortfolio().selected.find(project => project.preview === 'workflow');
+  const workflow = selected.find(project => project.preview === 'workflow');
   if (!workflow) return;
   await page.goto(origin + '/#project-' + workflow.slug);
   const preview = page.locator('#project-' + workflow.slug);
@@ -166,6 +197,7 @@ async function check(browser, width, height, javaScriptEnabled = true) {
   });
 
   if (javaScriptEnabled) await checkApproval(page, width);
+  await checkDemos(page, width, javaScriptEnabled);
   await checkArchive(page, javaScriptEnabled);
   await checkTimeline(page, javaScriptEnabled);
   for (const { slug, media, demoUrl, repo } of studies) {

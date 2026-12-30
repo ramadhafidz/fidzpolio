@@ -1,5 +1,8 @@
 .root {
   container-type: inline-size;
+  min-height: 16.5rem;
+  --demo-label: max(.75rem, 2.1cqw);
+  --demo-control: max(.8125rem, 2.2cqw);
   overflow: hidden;
   border-radius: 0;
   background: var(--ink);
@@ -9,6 +12,7 @@
   position: relative;
   display: grid;
   place-items: center;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
   width: 100%;
   height: 100%;
   overflow: hidden;
@@ -63,18 +67,46 @@
 }
 .winDots { display: flex; gap: 1.3cqw; width: 14%; }
 .winDots i { width: 1.5cqw; height: 1.5cqw; min-width: 4px; min-height: 4px; border-radius: 999px; background: #6b6782; }
-.pulseTitle { font: 500 max(.3rem, 1.85cqw)/1 var(--f-mono); color: var(--preview-text); }
 .barSpacer { width: 14%; }
 .serverCycle {
-  min-height: 28px;
-  padding: .6cqw 1.6cqw;
+  min-height: 44px;
+  flex: none;
+  white-space: nowrap;
+  padding: .5rem .75rem;
   border: 1px solid rgb(163 230 53 / 60%);
   border-radius: .6cqw;
   background: transparent;
   color: var(--c-lime);
-  font: 500 max(.36rem, 1.75cqw)/1 var(--f-mono);
+  font: 500 var(--demo-label)/1 var(--f-mono);
 }
-.root button:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+.pulseTitle {
+  font: 500 var(--demo-label)/1 var(--f-mono);
+  color: var(--preview-text);
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.winDots, .barSpacer { flex-shrink: 0; }
+.serverCycle[aria-pressed=true] { color: var(--ink); background: var(--c-lime); }
+.root button:focus-visible {
+  outline: 2px solid var(--demo-focus, var(--c-lime));
+  outline-offset: var(--demo-focus-offset, 2px);
+}
+.violetDots { --demo-focus: var(--ink); }
+@container (max-width: 460px) {
+  .violetDots, .limeDots, .pulseStage { padding: min(4cqw, 1rem); }
+  .pulseBar { padding: .55rem .75rem; }
+}
 @media (hover: hover) and (pointer: fine) {
-  .root button:hover { filter: brightness(1.06); }
+  .root button:not([aria-disabled=true]):hover { filter: brightness(1.08); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .root button:not(:focus-visible) { transition: scale 160ms var(--ease-out); }
+  .root button:not(:focus-visible, [aria-disabled=true]):active { scale: .97; }
+}
+@media (forced-colors: active) {
+  .root button { border: 1px solid ButtonText; }
+  .root button[aria-pressed=true] { border: 2px solid Highlight; }
+  .root button:focus-visible { outline-color: Highlight; }
 }

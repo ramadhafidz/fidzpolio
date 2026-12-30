@@ -4,8 +4,8 @@ import frame from './Preview.module.css';
 import styles from './Workflow.module.css';
 
 const approvalSteps = [
-  { status: 'In review', badge: '2', cta: 'Approve document →' },
-  { status: 'Approved', badge: '✓', cta: 'Reset demo ↺' },
+  { status: 'In review', badge: '2', cta: 'Approve document', short: 'Approve', icon: '→' },
+  { status: 'Approved', badge: '✓', cta: 'Reset demo', short: 'Reset', icon: '↺' },
 ];
 
 const zoomLevels = [85, 100, 115];
@@ -23,17 +23,17 @@ export function WorkflowPreview({ title }: { title: string }) {
           <span className={styles.approveMark}>✓</span>
           <strong>{title}</strong>
           <span className={styles.approveCrumb}>Inbox / Review document</span>
-          <span className={styles.avatar}>JD</span>
+          <span className={styles.demo}>Demo</span>
         </div>
         <div className={styles.approveBody}>
           <div className={styles.pdfPane}>
             <div className={styles.pdfTop}>
               <span>proposal.pdf</span>
               <span className={styles.pdfZoom}>
-                <button type="button" aria-label="Zoom out preview" disabled={zoomIndex === 0}
+                <button type="button" aria-label="Zoom out preview" aria-disabled={zoomIndex === 0}
                   onClick={() => setZoomIndex(v => Math.max(0, v - 1))}>−</button>
-                <span>{zoom}%</span>
-                <button type="button" aria-label="Zoom in preview" disabled={zoomIndex === zoomLevels.length - 1}
+                <span role="status">{zoom}%</span>
+                <button type="button" aria-label="Zoom in preview" aria-disabled={zoomIndex === zoomLevels.length - 1}
                   onClick={() => setZoomIndex(v => Math.min(zoomLevels.length - 1, v + 1))}>+</button>
               </span>
             </div>
@@ -54,12 +54,14 @@ export function WorkflowPreview({ title }: { title: string }) {
               <span>Submitted</span>
             </div>
             <div className={styles.checkRow}>
-              <span className={approved ? styles.circleOk : styles.circleWait}>{current.badge}</span>
-              <span>{current.status}</span>
+              <span aria-hidden="true" className={approved ? styles.circleOk : styles.circleWait}>{current.badge}</span>
+              <span role="status">{current.status}</span>
             </div>
             <button type="button" className={`${styles.approveBtn} ${approved ? styles.approveBtnDone : ''}`}
-              onClick={() => setApproved(value => !value)}>
-              {current.cta}
+              aria-label={current.cta} onClick={() => setApproved(value => !value)}>
+              <span className={styles.longLabel}>{current.cta}</span>
+              <span className={styles.shortLabel}>{current.short}</span>
+              <span aria-hidden="true">{current.icon}</span>
             </button>
           </div>
         </div>

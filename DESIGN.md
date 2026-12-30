@@ -115,8 +115,10 @@ In vertical mode, place an Index disclosure between the wordmark and chat bubble
 
 Use up to three published, featured [projects](content/projects/) sorted by `order`. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
-- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
+- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and announce the selected title in a polite status region. Keep the selection stable while a demo control has keyboard focus. Mark the selection with a violet number square and a pixel arrow. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
 - **At 760px and below, or with JavaScript disabled**, show all selected previews as separate numbered links. Give each project a fragment so visitors can return to the same preview.
+
+Keep [interactive previews](src/components/previews/) at least 16.5rem tall, with controls at least 44px in each direction. Adapt labels and decorative details to the preview width. Keep all actions available at 320px, mark simulated data, and keep keyboard focus visible. Announce changes to status, zoom and system readings separately. Escape closes the desktop launcher and restores focus to its toggle. With scripting disabled, the illustrations are inert and the case study links remain available.
 
 ### Playground channels
 

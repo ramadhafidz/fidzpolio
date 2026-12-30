@@ -22,7 +22,7 @@ export function CodeTreePreview({ title }: { title: string }) {
           {files.map(([name, desc], i) => (
             <button key={name} type="button" className={styles.treeRow}
               aria-pressed={index === i} onClick={() => setIndex(i)}>
-              <span>{i === files.length - 1 ? '└─ ' : '├─ '}{name}</span>
+              <span><span aria-hidden="true">{i === files.length - 1 ? '└─ ' : '├─ '}</span>{name}</span>
               <small>{desc}</small>
             </button>
           ))}

@@ -65,7 +65,10 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
                 // Crossing a row on the way to the artwork shouldn't replace it.
                 if (index === i || event.buttons || hover.current !== undefined) return;
                 if (event.pointerType !== 'mouse' || !matchMedia('(any-hover: hover)').matches) return;
-                hover.current = window.setTimeout(() => choose(entry.slug, true), 85);
+                hover.current = window.setTimeout(() => {
+                  hover.current = undefined;
+                  if (!document.querySelector('#project-preview :focus-visible')) choose(entry.slug, true);
+                }, 85);
               }}
               onPointerLeave={cancelHover} onKeyDown={event => navigate(event, i)}
               onClick={event => choose(entry.slug, event.detail > 0)}>
@@ -78,7 +81,8 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
           ))}
         </div>
       </div>
-      <div id="project-preview" data-switched={switched} aria-live="polite">
+      <div id="project-preview" data-switched={switched} onFocus={cancelHover}>
+        <span className="sr-only" role="status">{selected[index].title} preview</span>
         {selected.map((project, i) => (
           <article className="project-preview" id={'project-' + project.slug} data-selected={index === i}
             key={project.slug}>

@@ -53,12 +53,12 @@ export function TerminalPreview({ title }: { title: string }) {
       <div className={frame.pulseWindow}>
         <div className={frame.pulseBar}>
           <span className={frame.winDots}><i /><i /><i /></span>
-          <span className={frame.pulseTitle}>{title} / MCP</span>
-          <span className={frame.barSpacer} aria-hidden="true" />
+          <span className={frame.pulseTitle}>{title}</span>
+          <span className={styles.sample}>Demo</span>
         </div>
         <div className={styles.pulseBody}>
           <div className={styles.pulseCmd}><span>›</span> {check.cmd}</div>
-          <div className={styles.pulseRows}>
+          <div className={styles.pulseRows} role="status">
             {check.rows.map(([key, value]) => (
               <div className={styles.pulseRow} key={key}>
                 <span>{key}</span>
@@ -72,7 +72,7 @@ export function TerminalPreview({ title }: { title: string }) {
             <span>{check.flags}</span>
           </div>
           <div className={styles.pulseBottom}>
-            <div className={styles.pulsePrompt}><span>›</span><i className={styles.pulseCursor} /></div>
+            <div className={styles.pulsePrompt} aria-hidden="true"><span>›</span><i className={styles.pulseCursor} /></div>
             <div className={styles.pulseChips} role="group" aria-label={title + ' checks'}>
               {terminalChecks.map((entry, index) => (
                 <button key={entry.id} type="button" aria-pressed={active === index}

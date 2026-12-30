@@ -11,10 +11,6 @@
 .arSvg { width: 72%; height: auto; flex: 1; min-height: 0; }
 .arCube { transform-origin: 60px 32px; }
 @media (prefers-reduced-motion: no-preference) {
-  .arCube {
-    transition: transform 200ms var(--ease-out), background-color 160ms, color 160ms;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
+  .arWrap:not(:has(:focus-visible)) .arCube { transition: transform 200ms var(--ease-out); }
   .arWrap[data-locked=true] .arCube { transform: translateY(-4px) scale(1.04); }
 }

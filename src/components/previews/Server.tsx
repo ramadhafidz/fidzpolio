@@ -44,16 +44,16 @@ export function ServerPreview({ title }: { title: string }) {
       <div className={styles.serverWindow}>
         <div className={styles.serverBar}>
           <strong>{title}</strong>
-          <span className={styles.onlinePill}><i /> ONLINE</span>
+          <span className={styles.sample}>Sample data</span>
         </div>
         <div className={styles.serverHeadingRow}>
           <div className={styles.serverHeading}>Storage overview</div>
           <button type="button" className={frame.serverCycle}
             onClick={() => setViewIndex(v => (v + 1) % serverViews.length)}>
-            Switch ↻
+            Next drive <span aria-hidden="true">↻</span>
           </button>
         </div>
-        <div className={styles.driveMeta}>
+        <div className={styles.driveMeta} role="status">
           <span>{view.name}</span>
           <b>{view.usage}</b>
         </div>

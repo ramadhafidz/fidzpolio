@@ -20,7 +20,7 @@ export function ArMarkerPreview({ title }: { title: string }) {
         </svg>
         <button type="button" className={frame.serverCycle} aria-pressed={locked}
           onClick={() => setLocked(v => !v)}>
-          {locked ? 'Locked ✓' : 'Pulse marker ◈'}
+          Lock marker <span aria-hidden="true">{locked ? '✓' : '◈'}</span>
         </button>
       </div>
     </div>
