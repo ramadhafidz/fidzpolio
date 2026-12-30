@@ -75,7 +75,12 @@ export default async function WorkDetailPage({ params }: Props) {
           <p>{body}</p>
         </section>
       ))}
-      {studies.length > 1 && <CaseNavigation next={{ slug: next.slug, title: next.title }} />}
+      {/* Animate outside Suspense so GSAP never styles a link awaiting hydration. */}
+      {studies.length > 1 && (
+        <div data-reveal>
+          <CaseNavigation next={{ slug: next.slug, title: next.title }} />
+        </div>
+      )}
     </article>
   );
 }

@@ -56,7 +56,7 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
   if (!next) return children;
   return (
     <Link href={'/work/' + next.slug + '/' + (params.size ? '?' + params : '')}
-      className="case-next" transitionTypes={['next-project']} data-reveal>
+      className="case-next" transitionTypes={['next-project']}>
       <span className="mono">Next project</span> {next.title} →
     </Link>
   );

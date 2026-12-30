@@ -200,11 +200,18 @@ async function check(browser, width, height, javaScriptEnabled = true) {
   await checkDemos(page, width, javaScriptEnabled);
   await checkArchive(page, javaScriptEnabled);
   await checkTimeline(page, javaScriptEnabled);
-  for (const { slug, media, demoUrl, repo } of studies) {
+  for (const [index, { slug, media, demoUrl, repo }] of studies.entries()) {
     console.log('Checking', width, slug);
     await page.goto(origin + '/work/' + slug + '/');
     if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready);
     const figure = page.locator('.case figure');
+    if (studies.length > 1) {
+      const next = page.locator('.case-next');
+      assert.equal(await next.getAttribute('href'), '/work/' + studies[(index + 1) % studies.length].slug + '/');
+      // The link hydrates inside Suspense, after the page can already start its reveals.
+      assert(await next.evaluate(link => link.parentElement.hasAttribute('data-reveal') && !link.hasAttribute('data-reveal')),
+        'Keep the reveal on the stable wrapper outside the next-project link');
+    }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
     assert.equal(await figure.locator('figcaption').getByText(/placeholder/i).count(), Number(!!media.placeholder));
     assert.deepEqual(await page.locator('.case-actions a').evaluateAll(links => links.map(link => link.getAttribute('href'))),
