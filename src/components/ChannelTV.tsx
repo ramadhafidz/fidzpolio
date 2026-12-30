@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import { chapters } from '@/data/chapters';
 import { Mascot } from './Mascot';
+import { useTVSound } from './useTVSound';
 import styles from './ChannelTV.module.css';
 
 // Shift a single oversized grain texture in steps, like successive fields of TV snow.
@@ -43,10 +44,12 @@ function NoSignal() {
 export function ChannelTV() {
   // The initial 404 and a return to channel zero have different entrances.
   const [channel, setChannel] = useState<number | null>(null);
+  const { muted, toggleMute, playStatic } = useTVSound();
   const chapter = channel ? chapters[channel - 1] : null;
   const tune = (step: number) => {
     const count = chapters.length + 1;
     setChannel(current => ((current ?? 0) + step + count) % count);
+    playStatic();
   };
 
   return (
@@ -57,16 +60,26 @@ export function ChannelTV() {
         <path fill="var(--c-lime)" d="M4 4h8v8H4zm128 0h8v8h-8z" />
       </svg>
       <div className={styles.cabinet}>
-        <div className={styles.controls} role="group" aria-label="TV channels"
-          onKeyDown={event => {
+        <div className={styles.controls}>
+          <span className={styles.speaker} aria-hidden="true" />
+          <button type="button" className={styles.mute} aria-label="Mute TV" aria-pressed={muted}
+            title={muted ? 'Unmute TV' : 'Mute TV'} onClick={toggleMute}>
+            <svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor">
+              <path d="M1 8h4V6h2V4h2V2h2v20H9v-2H7v-2H5v-2H1z" />
+              {muted
+                ? <path d="M13 7h2v2h2v2h2V9h2V7h2v2h-2v2h-2v2h2v2h2v2h-2v-2h-2v-2h-2v2h-2v2h-2v-2h2v-2h2v-2h-2V9h-2z" />
+                : <path d="M13 8h2v2h2v4h-2v2h-2v-2h2v-4h-2zM17 4h2v2h2v3h2v6h-2v3h-2v2h-2v-2h2v-3h2V9h-2V6h-2z" />}
+            </svg>
+          </button>
+          <div className={styles.channels} role="group" aria-label="TV channels" onKeyDown={event => {
             if (event.altKey || event.ctrlKey || event.metaKey) return;
             if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
             event.preventDefault();
             tune(event.key === 'ArrowLeft' ? -1 : 1);
           }}>
-          <span className={styles.speaker} aria-hidden="true" />
-          <button type="button" aria-label="Previous channel" onClick={() => tune(-1)}>CH −</button>
-          <button type="button" aria-label="Next channel" onClick={() => tune(1)}>CH +</button>
+            <button type="button" aria-label="Previous channel" onClick={() => tune(-1)}>CH −</button>
+            <button type="button" aria-label="Next channel" onClick={() => tune(1)}>CH +</button>
+          </div>
         </div>
         <div className={styles.screen} aria-live="polite" aria-atomic="true">
           <div key={channel} className={styles.signal} data-tuning={channel !== null}>

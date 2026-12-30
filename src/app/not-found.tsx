@@ -13,7 +13,6 @@ export default function NotFound() {
   return (
     <section className={`wrap ${styles.page}`} aria-labelledby="not-found-title">
       <div className={styles.copy}>
-        <span className="eyebrow">404 / Page not found</span>
         <h1 id="not-found-title">Wrong <span>channel.</span></h1>
         <p>This page is off the air.<span className={styles.hint}> Use CH − or CH + to find another section.</span></p>
         <Link className="button" href="/">

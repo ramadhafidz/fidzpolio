@@ -8,7 +8,7 @@
   padding-block: calc(var(--brand-height) + 1.5rem) 4rem;
 }
 .copy h1 {
-  margin: .2em 0 .2em -.045em;
+  margin: 0 0 .2em -.045em;
   font: 900 min(9.7vw, 7.8rem)/.86 var(--f-display);
   font-stretch: 72%;
   letter-spacing: -.04em;

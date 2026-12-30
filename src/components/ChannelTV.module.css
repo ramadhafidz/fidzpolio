@@ -98,12 +98,12 @@
 }
 .open { color: var(--c-lime); font-size: max(.65rem, 2.5cqw); }
 .link:focus-visible { outline: 3px solid var(--c-lime); outline-offset: -1.5cqw; }
-.controls {
+.controls, .channels {
   display: flex;
   align-items: center;
   gap: 2.5cqw;
-  padding-inline: 1cqw;
 }
+.controls { padding-inline: 1cqw; }
 .controls::before {
   content: "";
   width: 3cqw;
@@ -129,6 +129,21 @@
   box-shadow: 0 .9cqw var(--ink);
 }
 .controls button:focus-visible { outline-color: var(--cream); outline-offset: 2px; }
+.controls .mute {
+  min-width: max(44px, 9cqw);
+  display: grid;
+  place-items: center;
+}
+.mute svg { width: 24px; }
+.controls .mute[aria-pressed=true] {
+  border-color: var(--ink);
+  color: var(--c-lime);
+  background: var(--ink);
+}
+@container (max-width: 280px) {
+  .controls::before { display: none; }
+  .speaker { margin: 0; }
+}
 .controls button:active { background: var(--c-lime); }
 @media (hover: hover) and (pointer: fine) {
   .controls button:hover { background: var(--c-lime); }
@@ -138,7 +153,7 @@
   .tv { width: min(100%, max(15rem, 46svh)); justify-self: center; }
 }
 @media (scripting: none) {
-  .controls button { display: none; }
+  .controls .mute, .channels { display: none; }
   .speaker { max-width: none; }
 }
 .static {
