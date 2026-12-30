@@ -41,71 +41,116 @@ img, svg, canvas { display: block; max-width: 100%; }
 .site-main :focus-visible, .site-footer :focus-visible { scroll-margin-top: var(--brand-height); }
 .brand__mark { width: 100%; height: auto; overflow: visible; }
 .site-main { overflow: clip; }
-/* The index rides with the horizontal panels and leaves with About. */
+/* The header shares the wordmark's contrast across cream and ink panels. */
 .chapter-nav, .is-horizontal .chapter-menu { display: none; }
-.is-horizontal .chapter-nav {
-  grid-area: 1 / 1; position: sticky; align-self: start; z-index: 3;
-  top: calc(100vh - var(--nav-space)); height: var(--nav-space);
-  display: flex; align-items: center; justify-content: space-between;
-  color: white; mix-blend-mode: difference;
+.is-horizontal .chapter-nav, .chapter-menu summary {
+  position: fixed; z-index: 49; top: 0; left: 50%; transform: translateX(-50%);
+  display: flex; align-items: center; height: var(--brand-height);
+  color: white; mix-blend-mode: difference; font: 700 0.9375rem/1 var(--f-body);
+  letter-spacing: -0.025em; outline-color: currentColor;
 }
-.chapter-nav::before {
-  content: ""; position: absolute; inset: 0 0 auto; height: 1px; background: currentColor; opacity: 0.25;
+.chapter-nav { gap: clamp(0.25rem, 2.3vw - 1rem, 1.375rem); }
+.chapter-nav a {
+  display: flex; align-items: center; justify-content: center;
+  padding-inline: 0.625rem; min-height: 44px; outline-color: currentColor;
 }
-.chapter-nav a, .chapter-menu a {
-  display: flex; gap: 0.65rem; align-items: center; min-height: 44px;
-}
-.chapter-nav a { position: relative; height: 100%; outline-offset: -2px; outline-color: currentColor; }
-.chapter-nav a span { opacity: 0.65; }
 .chapter-nav [aria-current], .chapter-nav a:focus-visible { color: var(--c-lime); }
-.chapter-nav [aria-current] span { opacity: 1; }
-.chapter-nav [aria-current] span::before, .chapter-menu [aria-current]::after {
-  content: ""; display: inline-block; width: 0.5rem; height: 0.5rem; background: currentColor;
+.chapter-marker {
+  flex: none; pointer-events: none; --c-accent: currentColor;
 }
-.chapter-nav [aria-current] span::before { position: absolute; left: 0; top: -0.22rem; }
-.chapter-menu {
-  position: fixed; z-index: 49; inset: calc((var(--brand-height) - 44px) / 2) auto auto 50%;
-  transform: translateX(-50%);
+.chapter-nav .chapter-marker {
+  position: absolute; left: -0.4375rem; bottom: 0.375rem; width: 0.875rem;
+  color: var(--c-lime); --c-bg: black;
+}
+.chapter-nav .chapter-marker:not([style]) { visibility: hidden; }
+.chapter-backdrop {
+  position: fixed; inset: 0; z-index: 48; width: 100%; height: 100%; padding: 0; border: 0;
+  background: color-mix(in srgb, var(--ink) 72%, transparent);
+  opacity: 0; pointer-events: none;
+}
+.chapter-menu[open] .chapter-backdrop { opacity: 1; pointer-events: auto; }
+/* Keep scrolling titles clear of the wordmark and menu in stacked layouts. */
+.chapter-menu::after {
+  content: ""; position: fixed; z-index: 47; inset: 0 0 auto;
+  height: calc(var(--brand-height) + 1rem); pointer-events: none;
+  background: var(--cream); mask-image: linear-gradient(black 70%, transparent);
+}
+.chapter-menu:has([aria-current]:is([href="#playground"], [href="#contact"]))::after {
+  background: var(--ink);
 }
 .chapter-menu summary {
-  display: flex; align-items: center; justify-content: center; gap: 0.5rem;
-  min-height: 44px; padding-inline: 0.5rem; cursor: pointer; list-style: none;
+  z-index: 50; gap: 0.5rem; min-width: 5rem; justify-content: center;
+  cursor: pointer; list-style: none; outline-offset: -4px;
 }
-.chapter-menu summary::-webkit-details-marker { display: none; }
-.chapter-menu summary span { color: var(--c-accent); }
-.chapter-menu summary::after {
-  content: "+"; font-size: 1rem; line-height: 1;
+.chapter-menu summary::-webkit-details-marker,
+.chapter-menu:not([open]) summary span + span,
+.chapter-menu[open] summary span:first-child { display: none; }
+.chapter-menu summary i { position: relative; width: 1.125rem; height: 2px; }
+.chapter-menu summary i::before, .chapter-menu summary i::after {
+  content: ""; position: absolute; inset: 0; background: currentColor; transform: translateY(-3px);
 }
-.chapter-menu[open] summary::after { content: "−"; }
-.chapter-menu::before {
-  content: ""; position: absolute; inset: 0.4rem 0; z-index: -1;
-  background: var(--c-bg); border: 1px solid var(--c-line);
-}
+.chapter-menu summary i::after { transform: translateY(3px); }
+.chapter-menu[open] summary i::before { transform: rotate(45deg); }
+.chapter-menu[open] summary i::after { transform: rotate(-45deg); }
 .chapter-menu nav {
-  position: absolute; left: 50%; transform: translateX(-50%); top: 100%;
-  width: min(20rem, 100vw - 2 * var(--gutter)); padding: 0.25rem 1.25rem;
-  max-height: calc(100dvh - var(--brand-height)); overflow: auto;
-  color: var(--c-fg); background: var(--c-bg); border: 1px solid; box-shadow: 4px 4px var(--ink);
+  position: fixed; z-index: 49; inset: var(--brand-height) 0 auto;
+  max-height: calc(100dvh - var(--brand-height)); overflow: auto; overscroll-behavior: contain;
+  padding: 1.25rem var(--gutter) clamp(2rem, 6svh, 4rem);
+  background: var(--ink); color: var(--cream);
+  box-shadow: 0 calc(-1 * var(--brand-height)) var(--ink);
 }
-.chapter-menu a { min-height: 50px; font-size: 0.8rem; }
-.chapter-menu a + a { border-top: 1px solid var(--c-line); }
-.chapter-menu a span { color: var(--c-muted); font-size: 0.68rem; }
-.chapter-menu [aria-current] { color: var(--c-accent); }
-.chapter-menu [aria-current]::after { margin-left: auto; }
+.chapter-menu a {
+  display: flex; align-items: center; min-height: 48px;
+  font: 850 clamp(min(2.25rem, 11vw), min(12vw, 8svh), 5rem)/1.1 var(--f-display);
+  font-stretch: 77%; letter-spacing: -0.055em; text-transform: uppercase;
+  outline-color: var(--c-lime);
+}
+.chapter-menu sup {
+  margin: 0.7em 0 0 0.6em; align-self: flex-start; color: var(--lavender);
+}
+.chapter-menu [aria-current], .chapter-menu [aria-current] sup { color: var(--c-lime); }
+.chapter-menu .chapter-marker { width: 0.72em; margin-right: 0.18em; --c-bg: var(--ink); }
+@media (max-height: 500px) and (min-width: 600px) {
+  .chapter-menu nav { display: grid; grid-template-columns: repeat(2, 1fr); gap: 0 1rem; }
+  .chapter-menu a { font-size: min(4.65vw, 2.75rem); }
+}
 @media (hover: hover) and (pointer: fine) {
-  .chapter-nav a:hover { color: var(--c-lime); }
-  .chapter-menu a:hover { color: var(--c-accent); }
+  .chapter-nav a:hover, .chapter-menu a:hover { color: var(--c-lime); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter-nav:not(:focus-within) .chapter-marker { transition: transform 240ms var(--ease-out); }
+  .chapter-menu:not(:has(:focus-visible)) .chapter-backdrop { transition: opacity 180ms ease; }
+  .chapter-menu summary:not(:focus-visible) i::before,
+  .chapter-menu summary:not(:focus-visible) i::after { transition: transform 180ms var(--ease-out); }
+  @supports selector(details::details-content) {
+    .chapter-menu:not(:has(:focus-visible))::details-content {
+      transition: content-visibility 180ms allow-discrete;
+    }
+    .chapter-menu:not(:has(:focus-visible)) nav {
+      transition: transform 180ms var(--ease-out);
+    }
+    .chapter-menu[open]:not(:has(:focus-visible)) nav { transition-duration: 240ms; }
+    @starting-style {
+      .chapter-menu[open] .chapter-backdrop { opacity: 0; }
+      .chapter-menu[open]:not(:has(:focus-visible)) nav {
+        transform: translateY(calc(-100% - var(--brand-height)));
+      }
+    }
+    .chapter-menu:not([open]) nav {
+      transform: translateY(calc(-100% - var(--brand-height))); pointer-events: none;
+    }
+  }
 }
 @media (max-width: 760px) {
-  .chapter-menu { left: calc(50% + 2.625rem); }
-  .chapter-menu nav { margin-left: -2.625rem; }
+  .chapter-menu summary { left: calc(50% + 2.625rem); }
 }
 @media (max-width: 480px) {
-  .chapter-menu { left: calc(50% + 1.75rem); }
-  .chapter-menu nav { margin-left: -1.75rem; }
+  .chapter-menu summary { left: calc(50% + 1.75rem); }
 }
-@media (max-width: 359px), (scripting: none) {
-  .chapter-menu summary span { display: none; }
+@media (scripting: none) {
+  .chapter-menu summary { left: auto; right: var(--gutter); transform: none; }
+  .chapter-menu [aria-current], .chapter-menu [aria-current] sup { color: inherit; }
+  .chapter-menu .chapter-marker, .chapter-backdrop { display: none; }
 }
 .hero {
   position: relative; isolation: isolate; overflow: hidden;
@@ -636,7 +681,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 
 .chapters:not(.is-horizontal) .chapter-anchor:has(+ .chapter .chapter-mascot) { scroll-margin-top: var(--brand-height); }
 .chapters:not(.is-horizontal) .work-chapter .chapter-inner { padding-top: calc(var(--brand-height) + 2rem); }
-.chapters { --nav-space: clamp(3.5rem, 8vh, 5rem); }
+.chapters { --panel-inset: clamp(3.5rem, 8vh, 5rem); }
 .chapters.is-horizontal {
   position: relative; display: grid; grid-template: 100% / minmax(0, 1fr);
   --chapter-step: clamp(180vh, 115vw, 220vh);
@@ -668,13 +713,13 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 @media (min-width: 960px) and (min-height: 680px) and (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   /* Finish the initial fragment jump before the panels switch to horizontal scrolling. */
   html:has(.chapters:not(.is-horizontal)) { scroll-behavior: auto; }
-  .hero__inner { padding-bottom: calc(var(--nav-space) + clamp(1.5rem, 4vh, 3rem)); }
+  .hero__inner { padding-bottom: var(--panel-inset); }
   .chapter-menu { display: none; }
 }
 .is-horizontal .hero__cta .button__icon { transform: rotate(-90deg); }
 .is-horizontal .hero__word-mask:not(:has(.hero__idea)) { position: relative; z-index: 1; }
 .is-horizontal .chapter:not(.hero) {
-  display: grid; align-items: center; padding: var(--brand-height) 0 var(--nav-space);
+  display: grid; align-items: center; padding: var(--brand-height) 0 var(--panel-inset);
 }
 .is-horizontal .work-chapter, .is-horizontal .about-chapter { background: var(--c-bg); }
 .is-horizontal .chapter-inner {

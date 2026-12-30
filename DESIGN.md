@@ -107,9 +107,9 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 
 ### Chapter navigation
 
-Use six numbered [section links](src/components/ChapterNav.tsx) from Intro through Contact. In horizontal mode, keep the index along the bottom of the panels. A square on the rule marks the active section without shifting its label. The index leaves the viewport with About as Contact scrolls in.
+Center the six [section links](src/components/ChapterNav.tsx) between the wordmark and chat bubble in horizontal mode. Keep the header visible through Contact. Use title case and bold General Sans. A small pixel mascot moves beneath the current label over 240ms. The active label and mascot switch from violet on cream to lime on ink.
 
-In vertical mode, place an Index disclosure between the wordmark and chat bubble. Close it on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
+In vertical mode, use a borderless Menu disclosure in the same space. Open a full-width ink panel with condensed Archivo labels, superscript numbers and a lime mascot beside the current section. Dim the page behind it and use two columns on short landscape screens. Close on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
 
 ### Project selection
 
@@ -235,7 +235,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Inspect the wordmark at rest, midway through the transition, and fully pixelated. Check its width and the face on both light and dark surfaces.
 - [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
-- [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
+- [ ] Activate “ideas” with touch and keyboard. Follow the header links in both layouts and close the compact menu with Escape.
 - [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile channel. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Switch archive layouts, combine and clear filters, then return to the same item with browser Back and “Back to archive.” Check the scroll indicator and Contact after filtering.

@@ -130,6 +130,8 @@ async function checkChapterThresholds(browser) {
     const { page, errors } = await openPage(browser, { width, height, reducedMotion });
     try {
       await page.goto(origin + '/');
+      // The static export always starts stacked. Check the layout after hydration.
+      await page.locator('.hero__idea:enabled').waitFor({ state: 'attached' });
       await waitSettled(page);
       const isHorizontal = await page.locator('.chapters.is-horizontal').count() === 1;
       assert.equal(isHorizontal, expectedHorizontal, `Expected is-horizontal=${expectedHorizontal} at ${width}x${height} (${reducedMotion})`);
@@ -137,20 +139,26 @@ async function checkChapterThresholds(browser) {
       if (reducedMotion === 'reduce') {
         assert.equal(await page.locator('.scroll-progress').evaluate(el => getComputedStyle(el).display), 'none');
       }
-      if (!expectedHorizontal && width <= 768) {
+      if (!expectedHorizontal) {
         const menu = page.locator('.chapter-menu');
         const summary = menu.locator('summary');
         await summary.click();
-        assert(await menu.evaluate(el => el.open), `Compact Index menu did not open at ${width}x${height}`);
+        assert(await menu.evaluate(el => el.open), `Menu did not open at ${width}x${height}`);
+        assert.equal(await menu.getByRole('link').count(), 6);
+        assert(await menu.locator('nav').evaluate(el => el.scrollWidth <= el.clientWidth), 'Menu clips its labels');
         await page.keyboard.press('Escape');
-        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close on Escape');
-        assert(await summary.evaluate(el => document.activeElement === el), 'Escape did not return focus to Index summary');
+        assert(!(await menu.evaluate(el => el.open)), 'Menu did not close on Escape');
+        assert(await summary.evaluate(el => document.activeElement === el), 'Escape did not return focus to Menu');
         await summary.click();
-        await page.mouse.click(20, height - 20);
-        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close on outside click');
+        const cta = await page.locator('.hero__cta a[href="#work"]').boundingBox();
+        if (width <= 760) await page.touchscreen.tap(cta.x + 12, cta.y + 12);
+        else await page.mouse.click(cta.x + 12, cta.y + 12);
+        assert(!(await menu.evaluate(el => el.open)), 'Menu did not close on outside click');
+        assert.equal(new URL(page.url()).hash, '', 'Outside click activated a link behind the menu');
         await summary.click();
         await menu.getByRole('link', { name: /Work/ }).click();
-        assert(!(await menu.evaluate(el => el.open)), 'Compact Index menu did not close after picking a link');
+        assert(!(await menu.evaluate(el => el.open)), 'Menu did not close after picking a link');
+        await menu.locator('a[href="#work"][aria-current]').waitFor({ state: 'attached' });
       } else if (expectedHorizontal && width === 1440) {
         // A partial wheel gesture should move the panel without skipping Intro.
         const step = await page.locator('#work').evaluate(el => el.getBoundingClientRect().top);
@@ -179,6 +187,12 @@ async function checkChapterThresholds(browser) {
         await page.locator('.chapter-nav a[href="#work"]').click();
         await page.waitForFunction(() =>
           document.querySelector('.chapter-nav a[href="#work"]')?.getAttribute('aria-current') === 'location');
+        await page.waitForFunction(() => {
+          const nav = document.querySelector('.chapter-nav');
+          const label = nav.querySelector('[aria-current]').getBoundingClientRect();
+          const marker = nav.querySelector('.chapter-marker').getBoundingClientRect();
+          return Math.abs(label.left + label.width / 2 - marker.left - marker.width / 2) < 1;
+        });
       }
       assert.deepEqual(errors, []);
     } finally {
