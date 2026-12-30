@@ -39,12 +39,8 @@ async function checkArchive(page, javaScriptEnabled) {
   await filter.selectOption(project.category);
   await page.waitForURL(url => url.searchParams.get('category') === project.category);
   const item = page.locator('#project-' + project.slug);
-  if (project.media.video) {
-    await item.locator('button').click();
-    await page.waitForFunction(() => document.querySelector('.archive video')?.currentTime > 0);
-    await item.locator('button').click();
-    await item.locator('video').waitFor({ state: 'detached' });
-  }
+  assert.equal(await item.locator('.art[data-interactive=false]').count(), 1);
+  assert.equal(await item.locator('button, video').count(), 0);
   await item.locator('a').press('Enter');
   await page.getByRole('link', { name: /Back to archive/ }).click();
   await page.locator('[data-layout=list]').waitFor();
@@ -57,6 +53,8 @@ async function checkArchive(page, javaScriptEnabled) {
 }
 
 async function checkTimeline(page, javaScriptEnabled) {
+  // The hovered arrow translates by 2px, so measure the layout at rest.
+  await page.mouse.move(0, 0);
   await page.goto(origin + '/experience/');
   const rows = page.locator('.timeline-list li');
   assert.deepEqual(await rows.evaluateAll(items => items.map(item => item.id)),
@@ -79,6 +77,45 @@ async function checkTimeline(page, javaScriptEnabled) {
   }, id);
 }
 
+async function checkApproval(page, width) {
+  const workflow = loadPortfolio().selected.find(project => project.preview === 'workflow');
+  if (!workflow) return;
+  await page.goto(origin + '/#project-' + workflow.slug);
+  const preview = page.locator('#project-' + workflow.slug);
+  if (width <= 760) await preview.locator('.art').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
+  const approve = preview.getByRole('button', { name: 'Approve document' });
+  const ink = preview.locator('svg path[pathLength="1"]');
+  await approve.click();
+  await ink.first().waitFor();
+  const reduced = await page.evaluate(() => matchMedia('(prefers-reduced-motion: reduce)').matches);
+  const count = await ink.evaluateAll(paths => paths.flatMap(path => path.getAnimations()).length);
+  assert.equal(count, reduced ? 0 : 2);
+  await ink.evaluateAll(paths => Promise.all(paths.flatMap(path => path.getAnimations().map(anim => anim.finished))));
+  for (const [zoom, control] of [[100], [115, 'in'], [100, 'out'], [85, 'out']]) {
+    if (control) await preview.getByRole('button', { name: 'Zoom ' + control + ' preview' }).click();
+    await preview.getByText(zoom + '%', { exact: true }).waitFor();
+    await preview.evaluate(node => Promise.all(node.getAnimations({ subtree: true })
+      .filter(anim => anim instanceof CSSTransition).map(anim => anim.finished)));
+    assert(await ink.evaluateAll(paths => paths.length === 2 && paths.every(path => {
+      const box = path.getBoundingClientRect();
+      if (!box.width || !box.height || parseFloat(getComputedStyle(path).strokeDashoffset)) return false;
+      for (let node = path.parentElement; node; node = node.parentElement) {
+        if (getComputedStyle(node).overflow !== 'hidden') continue;
+        const rect = node.getBoundingClientRect();
+        if (box.left < rect.left || box.top < rect.top || box.right > rect.right || box.bottom > rect.bottom) return false;
+      }
+      return true;
+    })), 'Signature clipped at ' + width + 'px, ' + zoom + '%');
+    await preview.locator('.art').screenshot({ path: output + '/' + width + '-approval-' + zoom + '.png' });
+  }
+  const reset = preview.getByRole('button', { name: 'Reset demo' });
+  await reset.click();
+  assert.equal(await ink.count(), 0);
+  await approve.click();
+  await reset.click();
+  assert.equal(await ink.count(), 0);
+}
+
 async function check(browser, width, height, javaScriptEnabled = true) {
   const page = await browser.newPage({
     viewport: { width, height }, hasTouch: width <= 760, javaScriptEnabled,
@@ -94,6 +131,7 @@ async function check(browser, width, height, javaScriptEnabled = true) {
     return route.fulfill({ path });
   });
 
+  if (javaScriptEnabled) await checkApproval(page, width);
   await checkArchive(page, javaScriptEnabled);
   await checkTimeline(page, javaScriptEnabled);
   for (const { slug, media, demoUrl, repo } of studies) {
