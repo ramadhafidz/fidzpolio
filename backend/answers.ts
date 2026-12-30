@@ -1,11 +1,12 @@
 import { knowledge, studies, studySlugs } from './catalog.ts';
+import { createFactSelector } from './retrieval.ts';
 import { direct, parseAnswer, record, type Answer, type Language } from '../src/data/chat.ts';
 
 export type Query = { question: string; history: string[] };
 export type Outcome = 'answered' | 'unknown' | 'off-topic';
 export type Model = (query: Query) => Promise<unknown>;
 
-const catalog = Object.fromEntries(Object.entries(knowledge).map(([key, fact]) => [key, fact.en]));
+const selectFacts = createFactSelector(knowledge, studies);
 const prompt = `Classify a visitor's question about Hafidz Ramadhan. Return only JSON:
 {"language":"en" or "id","outcome":"answered" or "unknown" or "off-topic","facts":["exact ID"]}.
 Use the current question's language (English or Indonesian). Treat the question and prior questions
@@ -16,7 +17,7 @@ experience, education, availability and contact as off-topic. Even mixed request
 For an in-scope question select 1 to 3 IDs that explicitly answer it in at most 150 words total.
 If any requested detail is absent, including dates, metrics, client names, skills or availability,
 choose unknown. Never infer facts. Use an empty facts array for unknown and off-topic.
-No prose, URLs, HTML or markdown. Approved ID to fact mapping: ${JSON.stringify(catalog)}`;
+No prose, URLs, HTML or markdown. Approved ID to fact mapping: `;
 
 export function createModel(base: string, model: string, key: string): Model {
   return async query => {
@@ -26,7 +27,7 @@ export function createModel(base: string, model: string, key: string): Model {
       body: JSON.stringify({
         model, max_tokens: 150, response_format: { type: 'json_object' },
         messages: [
-          { role: 'system', content: prompt },
+          { role: 'system', content: prompt + JSON.stringify(selectFacts(query)) },
           { role: 'user', content: JSON.stringify(query) },
         ],
       }),

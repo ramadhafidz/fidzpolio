@@ -1,0 +1,56 @@
+.pulseBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  padding: 3.2cqw 3.8cqw 2.8cqw;
+  font: 500 max(.34rem, 2.25cqw)/1.25 var(--f-mono);
+  font-variant-numeric: tabular-nums;
+}
+.pulseCmd { display: flex; align-items: center; gap: 1.6cqw; color: var(--cream); margin-bottom: 3cqw; }
+.pulseCmd span, .pulsePrompt span { color: var(--c-lime); font-weight: 700; font-size: 1.25em; }
+.pulseRows { display: grid; gap: 2.2cqw; }
+.pulseRow { display: flex; justify-content: space-between; gap: 2cqw; }
+.pulseRow span { color: var(--lavender); }
+.pulseRow b { font-weight: 500; color: var(--cream); }
+.pulseRule { height: 1px; background: rgb(244 239 230 / 12%); margin-block: 3cqw 2.6cqw; }
+.pulseVerdict { display: flex; align-items: center; gap: 2.4cqw; color: var(--preview-text); }
+.goLime, .goViolet {
+  display: inline-flex;
+  align-items: center;
+  padding: .65cqw 1.6cqw;
+  font-weight: 700;
+  color: var(--ink);
+}
+.goLime { background: var(--c-lime); }
+.goViolet { background: var(--lavender); }
+.pulseBottom {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+}
+.pulsePrompt { display: flex; align-items: center; gap: 1.4cqw; }
+.pulseCursor { width: 1.2cqw; height: 3.3cqw; min-width: 3px; background: var(--cream); }
+.pulseChips { display: flex; gap: 1cqw; }
+.pulseChips button {
+  min-height: 28px;
+  padding: .6cqw 1.5cqw;
+  border: 1px solid rgb(244 239 230 / 24%);
+  border-radius: .6cqw;
+  background: transparent;
+  color: #e4e0ef;
+  font: 500 max(.36rem, 1.7cqw)/1 var(--f-mono);
+}
+.pulseChips button[aria-pressed=true] { background: var(--c-lime); border-color: var(--c-lime); color: var(--ink); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .pulseCursor { animation: blink 1s steps(1, end) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+}
+@media (max-width: 480px) {
+  .pulseRow:nth-child(3) { display: none; }
+  .pulseCmd { margin-bottom: 1.6cqw; }
+  .pulseRule { margin-block: 1.8cqw; }
+  .pulseChips button { min-height: 24px; padding: 3px 7px; font-size: .56rem; }
+}

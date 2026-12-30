@@ -99,9 +99,9 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | Section | Content and behavior |
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
-| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and a screenshot or video poster. Label mockups as placeholders. |
+| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary and interactive preview. Link to the case study for screenshots or video. |
 | Experience | Pair “View full timeline” and a CV download with up to three numbered records. Use a full-width link when a row has a public destination. |
-| Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the GIF control with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
+| Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the screen action paired with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
 | About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
 | [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
 
@@ -137,7 +137,7 @@ Keep the unlock in the current tab for the rest of the session. Never scroll or 
 
 The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
 
-Load the profile GIF only on request. Pressing the screen or its playback label toggles the GIF. Stop playback when the screen leaves the viewport or the visitor switches channels. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
+Use the [monitor controls](src/components/ChannelFrame.tsx) to step through each interactive illustration. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Wrong channel
 
@@ -145,9 +145,9 @@ On the [404 page](src/app/not-found.tsx), keep “Back to home” available besi
 
 ### Project archive
 
-End Selected Work with “View all projects” and the total published count. Keep the [archive](src/components/ProjectArchive.tsx) vertical. Use a two-column grid of full posters, switching to one column at 700px. List view uses compact thumbnails and fine rules. Keep project numbers stable as filters change. Derive categories and years from published entries and omit the year control until a year is available.
+End Selected Work with “View all projects” and the total published count. Keep the [archive](src/components/ProjectArchive.tsx) vertical. Use a two-column grid of lightweight SVG illustrations, switching to one column at 700px. List view uses compact thumbnails and fine rules. Keep project numbers stable as filters change. Derive categories and years from published entries and omit the year control until a year is available.
 
-Start muted video previews only on request and stop them when they leave the viewport. Share the poster transition with the case study. Preserve the layout, filters and originating project on return, including after “Next project.” With scripting disabled, show all case study links in a grid.
+Paginate after filtering, with 12 projects per page. Share the illustration transition with the case study. Preserve the page, layout, filters and originating project on return, including after “Next project.” Keep the grid and pagination links usable with scripting disabled.
 
 ### Experience timeline
 
@@ -234,12 +234,12 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
 - [ ] Activate “ideas” with touch and keyboard. Follow the index in both layouts and close the compact menu with Escape.
-- [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile GIF. Reload and reopen Channel 00 in the same tab.
+- [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile channel. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
 - [ ] Switch archive layouts, combine and clear filters, then return to the same item with browser Back and “Back to archive.” Check the scroll indicator and Contact after filtering.
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Open the full timeline, jump between years when available, scroll in both directions, follow a project and return to the same entry. Check the CV download.
-- [ ] Switch Playground channels with touch and arrow keys. Check that the GIF stops on a channel change and when leaving the section.
+- [ ] Switch Playground channels with touch and arrow keys. Check the screen action and the monitor position after “Tune in,” reload and browser history navigation.
 - [ ] Activate each interactive mascot and test the email controls.
 - [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.

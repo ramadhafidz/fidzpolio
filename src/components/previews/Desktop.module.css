@@ -1,0 +1,93 @@
+.lumaNotch {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 3.2cqw;
+  padding: 1.6cqw 3.8cqw 1.9cqw;
+  border: 0;
+  border-radius: 0 0 2.6cqw 2.6cqw;
+  background: var(--ink);
+  color: var(--cream);
+  font: 500 max(.32rem, 2cqw)/1 var(--f-mono);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.notchStar { color: var(--c-lime); }
+.notchWave {
+  display: inline-block;
+  width: 6.8cqw;
+  height: 2.4cqw;
+  background: #a78bfa;
+  clip-path: polygon(0 65%, 24% 65%, 24% 40%, 48% 40%, 48% 0, 74% 0, 74% 38%, 100% 38%, 100% 100%, 0 100%);
+}
+.notchTime { color: var(--cream); }
+.lumaModal {
+  position: absolute;
+  top: 12%;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  width: 50%;
+  padding: 2.2cqw;
+  border-radius: 2.6cqw;
+  background: rgb(26 24 34 / 96%);
+  border: 1px solid rgb(244 239 230 / 12%);
+  box-shadow: 0 2cqw 4.5cqw rgb(16 16 20 / 45%);
+}
+.lumaSearch {
+  display: flex;
+  align-items: center;
+  gap: 1.8cqw;
+  padding: 1.6cqw 2.4cqw;
+  margin-bottom: 1.4cqw;
+  border-radius: 1.2cqw;
+  background: #2b2935;
+  color: #e4e0ef;
+  font: 500 max(.32rem, 2cqw)/1 var(--f-mono);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.lumaList { display: grid; gap: .9cqw; }
+.lumaItem {
+  display: flex;
+  align-items: center;
+  gap: 2cqw;
+  width: 100%;
+  padding: 1.2cqw 1.6cqw;
+  border: 0;
+  border-radius: 1.2cqw;
+  background: transparent;
+  color: var(--cream);
+  text-align: left;
+  font: 500 max(.34rem, 2.15cqw)/1 var(--f-body);
+}
+.lumaItem[aria-pressed=true] { background: var(--violet-dark); color: white; }
+.appIcon {
+  display: grid;
+  place-items: center;
+  width: 5.2cqw;
+  height: 5.2cqw;
+  min-width: 12px;
+  min-height: 12px;
+  border-radius: 1.2cqw;
+  color: var(--ink);
+  flex: none;
+}
+.appIcon svg { width: 66%; height: 66%; }
+.icon_lime { background: var(--c-lime); }
+.icon_gold { background: var(--gold); }
+.icon_lavender { background: var(--lavender); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .lumaModal, .lumaItem {
+    transition: transform 200ms var(--ease-out), background-color 160ms, color 160ms;
+  }
+}
+@media (max-width: 480px) {
+  .lumaModal { width: 64%; top: 18%; }
+  .lumaItem { padding: 1.8cqw 2cqw; }
+}

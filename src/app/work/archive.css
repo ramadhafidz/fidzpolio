@@ -96,3 +96,14 @@
 @media (scripting: none) {
   .archive-tools { display: none; }
 }
+
+.archive h1 { scroll-margin-top: calc(var(--brand-height) + 1rem); }
+.archive-pages {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+  border-top: 2px solid var(--c-fg); margin-top: clamp(2rem, 5vw, 4rem);
+  padding-top: .75rem; font-weight: 500; font-size: clamp(.86rem, 2vw, 1.1rem);
+}
+.archive-pages span { grid-column: 2; color: var(--c-muted); }
+.archive-pages a { display: flex; align-items: center; min-height: 44px; justify-self: start; }
+.archive-pages a[rel=next] { grid-column: 3; justify-self: end; }
+.archive-pages a:is(:hover, :focus-visible) { color: var(--c-accent); }

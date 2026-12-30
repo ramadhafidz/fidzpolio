@@ -161,7 +161,7 @@ export function Motion() {
     gsap.registerPlugin(ScrollTrigger, SplitText);
     const media = gsap.matchMedia();
 
-    if (location.hash.startsWith('#entry-')) {
+    if (location.hash.startsWith('#entry-') || (location.hash === '#play-monitor' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     const chapters = document.querySelector<HTMLElement>('.chapters');

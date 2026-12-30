@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, ViewTransition, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import type { Study } from '@/data/content';
-import { ProjectPreviewArt } from './ProjectPreviewArt';
+import { ProjectPreview } from './previews/ProjectPreview';
 import { useWorkSelection } from './WorkSelection';
 
 type Preview = Pick<Study, 'slug' | 'title' | 'category' | 'stack' | 'summary' | 'preview'>;
@@ -87,12 +87,12 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
                 <span className="mono">0{i + 1}</span>{project.title}
               </Link>
             </h3>
-            <span className="project-image">
+            <div className="project-image">
               <ViewTransition name={'work-' + project.slug} default="none" share="project"
                 enter={{ 'next-project': 'project-next', default: 'none' }}>
-                <ProjectPreviewArt preset={project.preview} title={project.title} interactive />
+                <ProjectPreview preset={project.preview} title={project.title} />
               </ViewTransition>
-            </span>
+            </div>
             <div className="preview-copy">
               <div className="mono preview-meta"><span>{project.category}</span><span>{project.stack}</span></div>
               <p>{project.summary}</p>

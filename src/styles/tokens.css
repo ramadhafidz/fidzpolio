@@ -16,6 +16,14 @@
   --c-accent-on-dark: #8b5cf6;
   --c-lime: #a3e635;
 
+  --lavender: #c4b5fd;
+  --violet-dark: #6d28d9;
+  --violet-deep: #5b21b6;
+  --gold: #fcd34d;
+  --approval-green: #16a34a;
+  --preview-panel: #141319;
+  --preview-text: #e9e6f2;
+
   --f-display: var(--font-archivo), Arial, sans-serif;
   --f-body: var(--font-general-sans), Arial, sans-serif;
   --f-mono: var(--font-azeret-mono), monospace;

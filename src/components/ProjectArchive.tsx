@@ -1,13 +1,14 @@
 'use client';
 
 import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Suspense, useLayoutEffect, useRef, ViewTransition } from 'react';
+import { archivePageSize, archivePath } from '@/data/archive';
 import type { Study } from '@/data/content';
-import { ProjectPreviewArt } from './ProjectPreviewArt';
+import { ArchiveThumbnail } from './previews/ArchiveThumbnail';
 
 type Project = Pick<Study, 'slug' | 'title' | 'category' | 'year' | 'stack' | 'preview'> & { number: string };
-type Props = { projects: Project[] };
+type Props = { projects: Project[]; page: number };
 
 function Filter({ name, options, value, onChange }: {
   name: 'category' | 'year'; options: string[]; value: string; onChange: (value: string) => void;
@@ -25,20 +26,25 @@ function Filter({ name, options, value, onChange }: {
   );
 }
 
-function Archive({ projects, query }: Props & { query: URLSearchParams }) {
+function Archive({ projects, page, query }: Props & { query: URLSearchParams }) {
   const categories = [...new Set(projects.map(p => p.category))].sort();
   const years = [...new Set(projects.flatMap(p => p.year ? [String(p.year)] : []))].sort().reverse();
   const category = categories.find(c => c === query.get('category')) ?? '';
   const year = years.find(y => y === query.get('year')) ?? '';
   const list = query.get('view') === 'list';
   const matches = projects.filter(p => (!category || category === p.category) && (!year || year === String(p.year)));
+  const router = useRouter();
+  const pages = Math.ceil(matches.length / archivePageSize);
+  const current = Math.max(1, Math.min(page, pages));
+  const start = (current - 1) * archivePageSize;
+  const visible = matches.slice(start, start + archivePageSize);
   const results = useRef<HTMLUListElement>(null);
 
   useLayoutEffect(() => {
     // History traversal can restore the scroll offset against the unfiltered grid.
     const target = document.getElementById(location.hash.slice(1));
     if (target && results.current?.contains(target)) target.scrollIntoView({ behavior: 'instant' });
-  }, []);
+  }, [current]);
 
   const params = new URLSearchParams();
   if (list) params.set('view', 'list');
@@ -52,7 +58,14 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
-    window.history.replaceState(null, '', '/work/' + (next.size ? '?' + next : ''));
+    const destination = 'view' in changes ? current : 1;
+    const href = archivePath(destination) + (next.size ? '?' + next : '');
+    if (destination !== page) router.replace(href, { scroll: false });
+    else window.history.replaceState(null, '', href);
+  }
+
+  function pageHref(destination: number) {
+    return archivePath(destination) + (params.size ? '?' + params : '') + '#archive-title';
   }
 
   function rememberProject(slug: string) {
@@ -87,16 +100,17 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
       </div>
       {!matches.length && <p>No projects match both filters. Try another category or year.</p>}
       <ul className="archive-results" data-layout={list ? 'list' : 'grid'} ref={results}>
-        {matches.map(({ slug, title, category, number, stack, year, preview }) => {
+        {visible.map(({ slug, title, category, number, stack, year, preview }) => {
           const search = new URLSearchParams(params);
           search.set('archive', slug);
+          if (current > 1) search.set('page', String(current));
           return (
             <li key={slug} id={'project-' + slug}>
               <Link className="archive-project" href={'/work/' + slug + '/?' + search} prefetch={false}
                 onNavigate={() => rememberProject(slug)}>
                 <ViewTransition name={'work-' + slug} default="none" share="project"
                   enter={{ 'next-project': 'project-next', default: 'none' }}>
-                  <ProjectPreviewArt preset={preview} title={title} compact={list} />
+                  <ArchiveThumbnail preset={preview} />
                 </ViewTransition>
                 <span className="archive-number mono">{number}</span>
                 <h2>{title}</h2>
@@ -112,6 +126,13 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
           );
         })}
       </ul>
+      {pages > 1 && (
+        <nav className="archive-pages" aria-label="Project pages">
+          {current > 1 && <Link prefetch={false} href={pageHref(current - 1)} rel="prev">← Previous</Link>}
+          <span className="mono" aria-current="page">Page {current} / {pages}</span>
+          {current < pages && <Link prefetch={false} href={pageHref(current + 1)} rel="next">Next →</Link>}
+        </nav>
+      )}
     </>
   );
 }

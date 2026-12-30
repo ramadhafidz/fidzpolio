@@ -3,6 +3,7 @@
 !backend/package*.json
 !backend/Dockerfile
 !backend/answers.ts
+!backend/retrieval.ts
 !backend/app.ts
 !backend/catalog.ts
 !backend/logs.ts

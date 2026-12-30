@@ -1,0 +1,71 @@
+/* fidzhome (server) */
+.serverWindow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  padding: 3.4cqw 4.2cqw;
+  border-radius: 2.2cqw;
+  background: var(--preview-panel);
+  color: var(--cream);
+  box-shadow: 0 2cqw 4.5cqw rgb(16 16 20 / 28%);
+}
+.serverBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-bottom: 2.4cqw;
+  border-bottom: 1px solid rgb(244 239 230 / 12%);
+}
+.serverBar strong { font: 850 max(.38rem, 2.75cqw)/1 var(--f-display); letter-spacing: -.03em; }
+.onlinePill {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.2cqw;
+  font: 500 max(.3rem, 1.85cqw)/1 var(--f-mono);
+  color: var(--c-lime);
+}
+.onlinePill i { width: 1.2cqw; height: 1.2cqw; min-width: 4px; min-height: 4px; border-radius: 999px; background: var(--c-lime); }
+.serverHeadingRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 2.8cqw;
+}
+.serverHeading { font: 850 max(.4rem, 3.05cqw)/1 var(--f-display); letter-spacing: -.03em; }
+.driveMeta {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 2.4cqw;
+  font: 500 max(.32rem, 2.1cqw)/1 var(--f-body);
+  color: var(--preview-text);
+}
+.driveMeta b { font: 500 max(.32rem, 1.95cqw)/1 var(--f-mono); font-variant-numeric: tabular-nums; }
+.meterBars {
+  display: grid;
+  grid-template-columns: repeat(32, 1fr);
+  gap: .6cqw;
+  height: 7.4cqw;
+  margin-block: 1.8cqw 2.4cqw;
+}
+.meterBars i { background: #31303d; }
+.meterBars i[data-on=true] { background: var(--c-lime); }
+.serverRows { display: grid; margin-top: auto; }
+.serverRow {
+  display: flex;
+  justify-content: space-between;
+  padding-block: 1.55cqw;
+  border-top: 1px solid rgb(244 239 230 / 10%);
+  font: 500 max(.32rem, 2.05cqw)/1 var(--f-body);
+}
+.serverRow span { color: var(--cream); }
+.serverRow b { font: 500 max(.3rem, 1.9cqw)/1 var(--f-mono); color: var(--lavender); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .meterBars i {
+    transition: transform 200ms var(--ease-out), background-color 160ms, color 160ms;
+  }
+}
+@media (max-width: 480px) {
+  .serverRow:nth-child(3) { display: none; }
+}

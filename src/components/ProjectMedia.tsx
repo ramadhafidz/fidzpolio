@@ -5,27 +5,19 @@ import { useRef, useState, ViewTransition } from 'react';
 import type { Study } from '@/data/content';
 import { mediaLabel } from '@/data/portfolio';
 
-type Props = Pick<Study, 'slug' | 'media'> & {
-  detail?: boolean;
-  previewing?: boolean;
-  onPreviewEnd?: () => void;
-};
+type Props = Pick<Study, 'slug' | 'media'>;
 
-export function ProjectMedia({ slug, media, detail, previewing, onPreviewEnd }: Props) {
+export function ProjectMedia({ slug, media }: Props) {
   const [zoomed, setZoomed] = useState(false);
   const dialog = useRef<HTMLDialogElement>(null);
   const { image, video, alt, captions } = media;
-  const poster = <Image src={image} alt={detail ? alt : ''} fill loading={detail ? 'eager' : 'lazy'} />;
 
   return (
     <>
       <ViewTransition name={'work-' + slug} default="none" share="project"
         enter={{ 'next-project': 'project-next', default: 'none' }}>
         <span className="art">
-          {previewing && video ? (
-            <video src={video} poster={image} autoPlay muted playsInline aria-hidden="true"
-              onEnded={onPreviewEnd} onError={onPreviewEnd} />
-          ) : !detail ? poster : video ? (
+          {video ? (
             <video src={video} poster={image} aria-label={alt} controls playsInline preload="none">
               {captions && <track kind="captions" srcLang="en" label="English" src={captions} />}
               <a href={video}>Open video</a>
@@ -37,7 +29,7 @@ export function ProjectMedia({ slug, media, detail, previewing, onPreviewEnd }: 
                 event.preventDefault();
                 dialog.current.showModal();
               }}>
-              {poster}
+              <Image src={image} alt={alt} fill loading="eager" />
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 <path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6" />
               </svg>
@@ -45,7 +37,7 @@ export function ProjectMedia({ slug, media, detail, previewing, onPreviewEnd }: 
           )}
         </span>
       </ViewTransition>
-      {detail && !video && (
+      {!video && (
         <dialog className="project-zoom" ref={dialog} aria-label={mediaLabel(media) + ' — ' + media.caption}
           onClose={() => setZoomed(false)}
           onClick={event => { if (event.target === event.currentTarget) dialog.current?.close(); }}>

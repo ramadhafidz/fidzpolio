@@ -1,0 +1,38 @@
+.sigSvg {
+  width: 100%;
+  height: 70%;
+  min-height: 0;
+  align-self: center;
+  color: var(--approval-green);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .sigSvg:not([data-thumbnail]) path {
+    stroke-dasharray: 1;
+    animation: sign-draw 1040ms linear both;
+  }
+  .sigSvg:not([data-thumbnail]) path:last-child {
+    animation: sign-underline 180ms var(--ease-out) 1100ms both;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    :global(.archive-project:hover) .sigSvg[data-thumbnail] path {
+      stroke-dasharray: 1;
+      animation: sign-draw 520ms linear both;
+    }
+    :global(.archive-project:hover) .sigSvg[data-thumbnail] path:last-child {
+      animation: sign-underline 160ms var(--ease-out) 550ms both;
+    }
+  }
+}
+/* Slow down for the tight turns, then accelerate out of the loop. */
+@keyframes sign-draw {
+  from { stroke-dashoffset: 1; }
+  30% { stroke-dashoffset: .66; }
+  62% { stroke-dashoffset: .42; }
+  82% { stroke-dashoffset: .23; }
+  to { stroke-dashoffset: 0; }
+}
+@keyframes sign-underline {
+  from { stroke-dashoffset: 1; opacity: 0; }
+  1% { opacity: 1; }
+  to { stroke-dashoffset: 0; opacity: 1; }
+}

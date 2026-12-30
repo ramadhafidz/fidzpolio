@@ -5,9 +5,10 @@ import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { parse, stringify } from 'yaml';
+import { archivePage, archivePages, archivePath } from '../src/data/archive.ts';
 import { loadPortfolio } from '../src/data/content.ts';
 import { checkPublication, createCatalog } from '../src/data/publication.ts';
-import { buildKnowledge, getChatContent, validateKnowledge } from '../src/data/knowledge.ts';
+import { buildKnowledge, getChatContent, getStudyAnswers, validateKnowledge } from '../src/data/knowledge.ts';
 
 const base = { published: true, featured: true, order: 10, category: 'Test' };
 const project = {
@@ -41,6 +42,10 @@ test('50 entries per collection keep homepage limits and sort by order then slug
   }
   const { studies, selected, experiences, records, experiments, channels } = load();
   assert.deepEqual([studies.length, experiences.length, experiments.length], [50, 50, 50]);
+  assert.deepEqual(archivePages(studies.length), [1, 2, 3, 4, 5]);
+  assert.equal(archivePath(archivePage(11)), '/work/');
+  assert.equal(archivePath(archivePage(12)), '/work/page/2/');
+  assert.equal(archivePath(archivePage(49)), '/work/page/5/');
   assert.deepEqual(selected.map(item => item.slug), ['item-2', 'item-49', 'item-3']);
   assert.deepEqual(records.map(item => item.slug), ['job-2', 'job-49', 'job-3']);
   assert.deepEqual(channels.map(item => item.slug), ['item-2', 'item-49', 'item-3', 'item-4']);
@@ -118,7 +123,11 @@ test('chat knowledge syncs new published entries, skips drafts and catches inval
   assert.equal(Object.hasOwn(facts, 'project.draft-app'), false);
   const client = getChatContent(portfolio);
   assert.ok(client.studies.some(study => study.slug === 'new-app'));
-  assert.ok(client.knowledge['project.new-app.stack']);
+  assert.ok(!client.knowledge['project.new-app.stack']);
+  const answers = getStudyAnswers(facts, 'new-app');
+  assert.deepEqual(Object.keys(answers), ['project.new-app.stack', 'project.new-app.status']);
+  assert.equal(answers['project.new-app.stack'].en, facts['project.new-app.stack'].en);
+  assert.deepEqual(getStudyAnswers(facts, 'draft-app'), {});
   const ok = validateKnowledge(portfolio);
   assert.deepEqual(ok.issues, []);
   assert.ok(ok.warnings.some(message => message.includes('projects/new-app.yaml')));

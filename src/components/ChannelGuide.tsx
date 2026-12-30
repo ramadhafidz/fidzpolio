@@ -22,7 +22,7 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
 
   return (
     <>
-      <Link className="text-link" href={selected && !screen ? channelHref(selected) : '/#playground'}>
+      <Link scroll={!selected || !!screen} className="text-link" href={selected && !screen ? channelHref(selected) : '/#playground'}>
         ← Back to Playground
       </Link>
       <h1 id="guide-title">All channels<span>.</span></h1>
@@ -44,7 +44,7 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
             <ChannelFrame channel={entry} index={index} />
             <div className="guide-caption">
               <h2>{entry.name}</h2>
-              <Link className="text-link guide-tune" href={channelHref(entry.slug)}
+              <Link scroll={false} className="text-link guide-tune" href={channelHref(entry.slug)}
                 aria-label={'Tune in to ' + entry.name} onNavigate={() => selectChannel(entry.slug)}>
                 Tune in <span aria-hidden="true">↗</span>
               </Link>

@@ -3,6 +3,7 @@
 import { createContext, Suspense, useContext, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
+import { archivePath } from '@/data/archive';
 import type { ProjectLink } from '@/data/content';
 
 // Keep the preview selected across App Router navigations, including browser Back.
@@ -43,10 +44,13 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
       const value = query?.get(key);
       if (value) params.set(key, value);
     }
+    const page = Number(query?.get('page'));
+    const archivePage = Number.isSafeInteger(page) && page > 1 ? page : 1;
     if (!next) {
-      const href = '/work/' + (params.size ? '?' + params : '') + '#project-' + origin;
+      const href = archivePath(archivePage) + (params.size ? '?' + params : '') + '#project-' + origin;
       return <Link className="text-link" href={href}>← Back to archive</Link>;
     }
+    if (archivePage > 1) params.set('page', String(archivePage));
     params.set('archive', origin);
   }
   if (!next) return children;

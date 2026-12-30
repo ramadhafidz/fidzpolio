@@ -37,7 +37,7 @@ See the [mascot chat setup guide](backend/README.md) for the optional fidzhome s
 | Site title, description, and base URL | [Site configuration](src/data/site.ts) |
 | Colors, typography, and layout | [Design tokens](src/styles/tokens.css) and [page styles](src/app/portfolio.css) |
 | Scroll transitions and mascot interactions | [Motion](src/components/Motion.tsx) and [ScrollMascot](src/components/ScrollMascot.tsx) |
-| CV, profile animation, and social preview | [Public assets](public/) |
+| CV and social preview | [Public assets](public/) · [Original profile animation](docs/crt-profile.gif) |
 
 ### Add or edit content
 
@@ -60,11 +60,11 @@ Use at most 80 lowercase letters, numbers and hyphens before the file extension.
 
 Keep at least one published, featured entry in each collection. The homepage shows up to three projects, three experience records and four channels. To replace a choice, clear its `featured` flag and feature the new entry. Additional experiments stay in the collection until featured.
 
-Every published project appears in the [project archive](src/app/work/page.tsx) at `/work/`, with its own case study, sitemap entry and terminal link. Set `featured: false` to add a project without changing Selected Work. The homepage count and filter options update on build. Reuse the same spelling and capitalization for each category. The year filter appears as soon as one published project has a year. Undated projects stay visible under “All years.”
+Every published project appears in the [project archive](src/app/work/page.tsx) at `/work/`, with its own case study, sitemap entry and terminal link. The archive generates [12 projects per page](src/data/archive.ts), with subsequent pages at `/work/page/2/` and up. Category and year filters apply to the full collection before pagination. Set `featured: false` to add a project without changing Selected Work. The homepage count and filter options update on build. Reuse the same spelling and capitalization for each category. The year filter appears as soon as one published project has a year. Undated projects stay visible under “All years.”
 
 Every published experience appears on the [full timeline](src/app/experience/page.tsx) at `/experience/`. Use `featured: false` for a timeline-only entry. The timeline shows the newest year first and places undated entries last. Within each group, `order` and filename determine the sequence. The homepage always follows the featured order independently of year. Link directly to an entry with `/experience/#entry-<filename-without-extension>`.
 
-- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `preview` (`workflow`, `terminal`, `desktop`, `server`, `code-tree`, or `ar-marker`) for the fidzpolio-style web preview on `/` (interactive) and `/work/` (hover-reactive). Set `media.image` to the local screenshot or poster shown on `/work/<slug>/`. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
+- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `preview` (`workflow`, `terminal`, `desktop`, `server`, `code-tree`, or `ar-marker`) for an [interactive demo](src/components/previews/ProjectPreview.tsx) on `/` and a [lightweight illustration](src/components/previews/ArchiveThumbnail.tsx) on `/work/`. Set `media.image` to the local screenshot or poster shown on `/work/<slug>/`. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
 - **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
 - **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Both `/` and `/playground/` render interactive 100% web-component CRT previews. Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
 

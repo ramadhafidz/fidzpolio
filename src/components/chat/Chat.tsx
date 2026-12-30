@@ -1,7 +1,7 @@
 'use client';
 
 import dynamic from 'next/dynamic';
-import { useEffect, useRef, useState } from 'react';
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { gsap } from 'gsap';
 import { useDiscovery } from '../Discovery';
 import { Mascot, pixelateMascot } from '../Mascot';
@@ -10,7 +10,31 @@ import styles from './Launcher.module.css';
 
 const Panel = dynamic(() => import('./Panel'));
 
-export function Chat({ content }: { content: ChatContent }) {
+type Saved = ChatContent['knowledge'];
+const RegisterAnswers = createContext<(answers: Saved | null) => void>(() => {});
+
+// Page-specific answers travel with the static study. The launcher and
+// conversation survive client navigation, the previous study's facts do not.
+export function StudyAnswers({ answers }: { answers: Saved }) {
+  const register = useContext(RegisterAnswers);
+  useEffect(() => {
+    register(answers);
+    return () => register(null);
+  }, [answers, register]);
+  return null;
+}
+
+export function Chat({ content, children }: { content: ChatContent; children: ReactNode }) {
+  const [study, register] = useState<Saved | null>(null);
+  return (
+    <RegisterAnswers value={register}>
+      {children}
+      <Launcher content={study ? { ...content, knowledge: { ...content.knowledge, ...study } } : content} />
+    </RegisterAnswers>
+  );
+}
+
+function Launcher({ content }: { content: ChatContent }) {
   const { glyph } = useDiscovery();
   const [open, setOpen] = useState(false);
   const [loaded, setLoaded] = useState(false);

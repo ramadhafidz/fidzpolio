@@ -3,6 +3,7 @@ import { chromium, firefox, webkit } from 'playwright';
 import assert from 'node:assert/strict';
 import { existsSync, mkdirSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { archivePages, archivePath, archivePageSize } from '../src/data/archive.ts';
 import { loadPortfolio } from '../src/data/content.ts';
 
 const { studies, timeline } = loadPortfolio();
@@ -17,8 +18,17 @@ async function checkArchive(page, javaScriptEnabled) {
   const layout = javaScriptEnabled ? 'list' : 'grid';
   await page.locator('.archive-results[data-layout=' + layout + ']').waitFor();
   const links = page.locator('.archive-project');
-  assert.deepEqual(await links.evaluateAll(items => items.map(link => link.pathname)),
-    studies.map(({ slug }) => '/work/' + slug + '/'));
+  for (const number of archivePages(studies.length)) {
+    if (number > 1) {
+      await page.locator('.archive-pages [rel=next]').click();
+      await page.waitForURL(url => url.pathname === archivePath(number));
+    }
+    const start = (number - 1) * archivePageSize;
+    const batch = studies.slice(start, start + archivePageSize);
+    await page.locator('[data-layout=' + layout + '] #project-' + batch[0].slug).waitFor();
+    assert.deepEqual(await links.evaluateAll(items => items.map(link => link.pathname)),
+      batch.map(({ slug }) => '/work/' + slug + '/'));
+  }
   assert.equal(await page.locator('.archive-tools').isVisible(), javaScriptEnabled);
   if (!javaScriptEnabled) return;
 
@@ -35,9 +45,15 @@ async function checkArchive(page, javaScriptEnabled) {
     return rect && rect.top >= 0 && rect.top < innerHeight;
   }, last.slug);
 
-  const project = studies.find(p => p.media.video) ?? last;
+  if (studies.length > archivePageSize) {
+    await links.last().click();
+    await page.locator('.case-next').click();
+    await page.getByRole('link', { name: /Back to archive/ }).click();
+    await page.locator('[data-layout=list] #project-' + last.slug).waitFor();
+  }
+  const project = studies.slice(0, archivePageSize).find(p => p.media.video) ?? studies[0];
   await filter.selectOption(project.category);
-  await page.waitForURL(url => url.searchParams.get('category') === project.category);
+  await page.waitForURL(url => url.pathname === '/work/' && url.searchParams.get('category') === project.category);
   const item = page.locator('#project-' + project.slug);
   assert.equal(await item.locator('.art[data-interactive=false]').count(), 1);
   assert.equal(await item.locator('button, video').count(), 0);
@@ -45,11 +61,28 @@ async function checkArchive(page, javaScriptEnabled) {
   await page.getByRole('link', { name: /Back to archive/ }).click();
   await page.locator('[data-layout=list]').waitFor();
   assert.equal(await filter.inputValue(), project.category);
-  assert.equal(await links.count(), studies.filter(p => p.category === project.category).length);
+  assert.equal(await links.count(), Math.min(archivePageSize, studies.filter(p => p.category === project.category).length));
   await page.getByRole('button', { name: /Clear filters/ }).click();
   await page.getByRole('button', { name: 'Grid' }).click();
   await page.locator('[data-layout=grid]').waitFor();
-  assert.equal(await links.count(), studies.length);
+  assert.equal(await links.count(), Math.min(archivePageSize, studies.length));
+
+  const year = years.find(value => studies.filter(p => String(p.year) === value).length > archivePageSize);
+  if (year) {
+    const results = studies.filter(p => String(p.year) === year);
+    await page.getByLabel('Filter by year').selectOption(year);
+    await page.waitForURL(url => url.searchParams.get('year') === year);
+    await page.locator('.archive-pages [rel=next]').click();
+    await page.waitForURL(url => url.pathname === archivePath(2) && url.searchParams.get('year') === year);
+    const card = page.locator('#project-' + results[archivePageSize].slug);
+    await card.locator('a').click();
+    await page.getByRole('link', { name: /Back to archive/ }).click();
+    await card.waitFor();
+    assert.equal(await page.getByLabel('Filter by year').inputValue(), year);
+    await page.getByRole('button', { name: /Clear filters/ }).click();
+    await page.waitForURL(url => url.pathname === '/work/' && !url.search);
+    await page.locator('#project-' + studies[0].slug).waitFor();
+  }
 }
 
 async function checkTimeline(page, javaScriptEnabled) {
@@ -82,6 +115,7 @@ async function checkApproval(page, width) {
   if (!workflow) return;
   await page.goto(origin + '/#project-' + workflow.slug);
   const preview = page.locator('#project-' + workflow.slug);
+  await page.evaluate(() => document.fonts.ready);
   if (width <= 760) await preview.locator('.art').evaluate(node => node.scrollIntoView({ block: 'center', behavior: 'instant' }));
   const approve = preview.getByRole('button', { name: 'Approve document' });
   const ink = preview.locator('svg path[pathLength="1"]');

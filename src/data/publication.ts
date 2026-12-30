@@ -6,7 +6,7 @@ import { validateKnowledge } from './knowledge.ts';
 // Next exports all of public/, even files no page links to. Only these site-wide
 // files and media explicitly referenced by a published study may ship.
 const siteAssets = [
-  '_headers', 'Hafidz-Ramadhan-CV.pdf', 'og.png', 'crt-profile.gif',
+  '_headers', 'Hafidz-Ramadhan-CV.pdf', 'og.png',
   'cursors/arrow.svg', 'cursors/hand.svg', 'cursors/open.svg', 'cursors/spark.svg', 'cursors/zoom.svg',
 ];
 

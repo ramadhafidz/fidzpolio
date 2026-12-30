@@ -1,6 +1,6 @@
 'use client';
 
-import { createContext, useContext, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { createContext, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 export type IdeaGlyph = 'lightbulb' | 'bug' | 'terminal' | 'check';
 type Screen = 'preview' | 'terminal' | null;
@@ -35,6 +35,15 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
   const channel = selected ?? linked;
   const saved = useSyncExternalStore(noop, restored, () => false);
   const unlocked = completed || saved;
+
+  useEffect(() => {
+    function restoreChannel() {
+      setSelected(new URLSearchParams(location.search).get('channel'));
+      tune(null);
+    }
+    window.addEventListener('popstate', restoreChannel);
+    return () => window.removeEventListener('popstate', restoreChannel);
+  }, []);
 
   function discover(next: IdeaGlyph) {
     setGlyph(next);

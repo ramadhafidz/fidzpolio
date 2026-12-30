@@ -1,10 +1,13 @@
+import { archivePage, archivePath } from '@/data/archive';
 import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProjectMedia } from '@/components/ProjectMedia';
-import { getPortfolio } from '@/data/getPortfolio';
+import { StudyAnswers } from '@/components/chat/Chat';
+import { getStudyAnswers } from '@/data/knowledge';
+import { getPortfolio, getPublication } from '@/data/getPortfolio';
 import { mediaLabel } from '@/data/portfolio';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -38,12 +41,13 @@ export default async function WorkDetailPage({ params }: Props) {
   const inExperience = records.some(({ link }) => link && 'project' in link && link.project === study.slug);
   return (
     <article className="case wrap">
+      <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />
       <Motion key={study.slug} />
       <CaseNavigation>
         {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
           <Link className="text-link" href="/#experience">← Back to experience</Link>
         ) : (
-          <Link className="text-link" href={'/work/#project-' + study.slug}>← Back to archive</Link>
+          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}>← Back to archive</Link>
         )}
       </CaseNavigation>
       <div className="feature-grid">
@@ -60,7 +64,7 @@ export default async function WorkDetailPage({ params }: Props) {
           )}
         </div>
         <figure>
-          <ProjectMedia slug={study.slug} media={study.media} detail />
+          <ProjectMedia slug={study.slug} media={study.media} />
           <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>

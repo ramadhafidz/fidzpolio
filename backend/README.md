@@ -72,6 +72,10 @@ To stop the service, run `docker compose stop chat`. The contact fallback remain
 
 ## Facts and safeguards
 
+The static site embeds up to three general answers plus the current study’s stack and status. A small title and slug index lets the chat link to any published project even when the backend is unavailable.
+
+The [fact selector](retrieval.ts) sends the whole approved mapping up to 32 facts. For larger catalogs it keeps profile facts and selects up to six projects, experiences or channels using names, English and Indonesian terms, and recent questions. Each selected project keeps all its facts together. A broad question may miss an entry. Test follow-ups and comparisons whenever you change the selector.
+
 `npm run chat:catalog` writes the published project titles, slugs and bilingual chat facts to `build/chat-catalog.json`. Regenerate it for each release. If validation fails, fix the source before retrying. The release bundle replaces the entire catalog at a fixed path. The Dockerfile requires that file and copies only the runtime files and shared chat contract. Older YAML and media left by a previous deployment are outside the Docker allowlist. Preserve the private environment file and the existing Compose project and volume.
 
 After edits, renames, unpublishing or deletion, repeat the transfer and `docker compose up -d --build`. Rebuilding the static site alone does not update the running chat service. Local development reads validated YAML directly when `CHAT_CATALOG_FILE` is unset.

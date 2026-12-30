@@ -1,0 +1,80 @@
+.root {
+  container-type: inline-size;
+  overflow: hidden;
+  border-radius: 0;
+  background: var(--ink);
+  user-select: none;
+}
+.stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: var(--f-body);
+}
+
+/* Backdrops */
+.violetDots {
+  padding: 5.5cqw 7.5cqw;
+  background-color: var(--violet);
+  background-image: radial-gradient(rgb(244 239 230 / 32%) 1px, transparent 1px);
+  background-size: 3.1cqw 3.1cqw;
+}
+.limeDots {
+  padding: 4.6cqw 7.5cqw;
+  background-color: var(--c-lime);
+  background-image: radial-gradient(rgb(16 16 20 / 16%) 1px, transparent 1px);
+  background-size: 3.1cqw 3.1cqw;
+}
+.pulseStage {
+  padding: 6.2cqw 6.8cqw;
+  background:
+    radial-gradient(ellipse at 12% 10%, #2d1b54 0%, transparent 48%),
+    radial-gradient(ellipse at 88% 92%, #24193f 0%, transparent 52%),
+    var(--ink);
+  color: var(--cream);
+}
+.lumaStage {
+  display: block;
+  background: var(--violet);
+  color: var(--cream);
+}
+
+/* nixos-pulse (terminal) */
+.pulseWindow {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: 100%;
+  border-radius: 2cqw;
+  background: var(--preview-panel);
+  border: 1px solid rgb(244 239 230 / 16%);
+  overflow: hidden;
+  box-shadow: 0 2cqw 5cqw rgb(0 0 0 / 48%);
+}
+.pulseBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2cqw 2.8cqw;
+  border-bottom: 1px solid rgb(244 239 230 / 10%);
+}
+.winDots { display: flex; gap: 1.3cqw; width: 14%; }
+.winDots i { width: 1.5cqw; height: 1.5cqw; min-width: 4px; min-height: 4px; border-radius: 999px; background: #6b6782; }
+.pulseTitle { font: 500 max(.3rem, 1.85cqw)/1 var(--f-mono); color: var(--preview-text); }
+.barSpacer { width: 14%; }
+.serverCycle {
+  min-height: 28px;
+  padding: .6cqw 1.6cqw;
+  border: 1px solid rgb(163 230 53 / 60%);
+  border-radius: .6cqw;
+  background: transparent;
+  color: var(--c-lime);
+  font: 500 max(.36rem, 1.75cqw)/1 var(--f-mono);
+}
+.root button:focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px; }
+@media (hover: hover) and (pointer: fine) {
+  .root button:hover { filter: brightness(1.06); }
+}

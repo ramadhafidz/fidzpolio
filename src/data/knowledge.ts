@@ -125,17 +125,26 @@ export function validateKnowledge(source: ChatSource) {
   return { count: Object.keys(knowledge).length, issues, warnings, knowledge };
 }
 
-// Only send titles and the English saved answers actually used by the chat panel.
-export function getChatContent(source: ChatSource) {
-  const { studies } = source;
-  const facts = buildKnowledge(source);
-  const first = studies.find(item => item.slug === 'nixos-pulse') ?? studies[0];
-  const keys = ['exp.client-work', ...(first ? ['project.' + first.slug] : []), 'profile.availability',
-    ...studies.flatMap(({ slug }) => ['project.' + slug + '.stack', 'project.' + slug + '.status'])];
+// Keep only the three general answers in the persistent layout. The project
+// index lets the client resolve approved action IDs without trusting model URLs.
+function savedAnswers(facts: Record<string, Fact>, keys: string[]) {
   const knowledge: Record<string, Pick<Fact, 'en' | 'actions'>> = {};
   for (const key of keys) {
     const fact = facts[key];
     if (fact) knowledge[key] = { en: fact.en, actions: fact.actions };
   }
+  return knowledge;
+}
+
+export function getChatContent(source: ChatSource, facts = buildKnowledge(source)) {
+  const { studies } = source;
+  const first = studies.find(item => item.slug === 'nixos-pulse') ?? studies[0];
+  const knowledge = savedAnswers(facts, [
+    'exp.client-work', ...(first ? ['project.' + first.slug] : []), 'profile.availability',
+  ]);
   return { knowledge, studies: studies.map(({ slug, title }) => ({ slug, title })) };
+}
+
+export function getStudyAnswers(facts: Record<string, Fact>, slug: string) {
+  return savedAnswers(facts, ['project.' + slug + '.stack', 'project.' + slug + '.status']);
 }
