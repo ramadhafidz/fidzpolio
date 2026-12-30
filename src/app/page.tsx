@@ -1,3 +1,4 @@
+import { AboutPortrait } from '@/components/AboutPortrait';
 import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
@@ -110,9 +111,11 @@ export default function HomePage() {
         <div id="about" className="chapter-anchor" />
         <section className="chapter about-chapter" aria-labelledby="about-title">
           <div className="wrap chapter-inner" data-reveal>
-            <ChapterMascot action="wink" />
             <div className="feature-grid">
-              <h2 id="about-title">Hi, I’m<br /><em>Hafidz.</em></h2>
+              <div className="about-intro">
+                <AboutPortrait />
+                <h2 id="about-title">Hi, I’m<br /><em>Hafidz.</em></h2>
+              </div>
               <div className="bio">
                 <div className="bio-byline mono" data-entry>
                   <span>{site.owner}</span>

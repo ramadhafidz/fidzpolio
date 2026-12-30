@@ -137,13 +137,6 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
           { scaleX: 1, opacity: 1, stagger: 0.035, duration: 0.1 }, 0.22)
         .to(select('[data-trail]'), { scaleX: 0.2, opacity: 0, duration: 0.12 }, 0.41);
       break;
-    case 'wink':
-      motion.from(face, { rotation: -34, scale: 0.32, duration: 0.2 }, 0)
-        .to(face, { rotation: 16, duration: 0.14, yoyo: true, repeat: 1 }, 0.2)
-        .fromTo(select('[data-heart]'), { scale: 0.25, y: 12, opacity: 0, transformOrigin: 'center' },
-          { scale: 1, y: 0, opacity: 1, stagger: 0.08, duration: 0.12, ease: 'power2.out' }, 0.15)
-        .to(select('[data-heart]'), { y: -12, opacity: 0, duration: 0.14, stagger: 0.04 }, 0.38);
-      break;
     case 'mail':
       motion.add(pixelateMascot(actor, 0.2), 0.14)
         .from(face, { rotation: -20, scale: 0.42, duration: 0.22 }, 0)
@@ -154,7 +147,7 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
       break;
   }
 
-  const wink = action === 'wink' || action === 'mail';
+  const wink = action === 'mail';
   motion.to(wink ? select('[data-lid]') : eyes, {
     scaleY: 0.1, transformOrigin: 'center', duration: 0.04, repeat: 1, yoyo: true,
   }, wink ? 0.28 : 0.21)

@@ -6,6 +6,7 @@ import { gsap } from 'gsap';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { chapterTransition, wheelMedia } from '@/data/chapters';
+import { pixelMask } from './pixelMask';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
@@ -19,13 +20,40 @@ function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
 
 // A stepped edge uncovers the preview in the same direction as the field.
 function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number, ease = 'power2.out') {
-  const edge = (offset: number) => [0, 6, 12, 6, 18, 12, 6, 0, 6, 12].map((x, i) =>
-    `${offset + x}% ${i * 10}%, ${offset + x}% ${(i + 1) * 10}%`,
-  ).join(', ');
-  const mask = (offset: number) => `polygon(0 0, ${edge(offset)}, 0 100%)`;
-  timeline.fromTo(art, { clipPath: mask(-18) }, {
-    clipPath: mask(100), duration, ease,
+  timeline.fromTo(art, { clipPath: pixelMask(-18) }, {
+    clipPath: pixelMask(100), duration, ease,
   }, at);
+}
+
+function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, start = 0) {
+  const select = gsap.utils.selector(portrait);
+  const motion = gsap.timeline();
+  const seed = select('.portrait-seed svg');
+  const pixels = select('.portrait-seed i');
+  // Start the fragments across Piko's face instead of stacking them on the eyes.
+  const spread = (i: number) => i % 2 ? 480 : 780;
+  const angle = (i: number) => i * 2 * Math.PI / pixels.length;
+  motion.set(select('.portrait-seed'), { visibility: 'visible' })
+    .from(seed, { yPercent: 12, rotation: -12, opacity: 0, duration: 0.16 }, 0)
+    .fromTo(seed, { clipPath: pixelMask(100) }, { clipPath: pixelMask(-18), duration: 0.22, ease: 'sine.inOut' }, 0.14)
+    .fromTo(pixels, {
+      opacity: 0,
+      xPercent: i => Math.cos(angle(i)) * 220,
+      yPercent: i => Math.sin(angle(i)) * 220,
+    }, { opacity: 1, duration: 0.08 }, 0.16)
+    .to(pixels, {
+      xPercent: i => Math.cos(angle(i)) * spread(i),
+      yPercent: i => Math.sin(angle(i)) * spread(i),
+      duration: 0.36, ease: 'power2.out',
+    }, 0.16)
+    .to(pixels, { opacity: 0, duration: 0.12 }, 0.42);
+  revealPixels(select('.portrait-art')[0], motion, 0.26, 0.38, 'sine.inOut');
+  motion.from(select('.portrait-piko [data-mascot]'), { yPercent: 50, opacity: 0, duration: 0.18 }, 0.57);
+  if (sequence) sequence.add(motion, start + 0.18);
+  else ScrollTrigger.create({
+    trigger: portrait, start: 'top 95%', end: 'clamp(center 55%)',
+    animation: motion, scrub: 0.6, invalidateOnRefresh: true,
+  });
 }
 
 function revealSection(element: HTMLElement) {
@@ -113,7 +141,9 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
       if (playground) revealTitle(heading, sequence, start + 0.59, 2.5);
       else revealTitle(heading, sequence, start + 0.23);
     }
-    animateChapterMascot(panel, sequence, start);
+    const portrait = panel.querySelector<HTMLElement>('.portrait');
+    if (portrait) revealPortrait(portrait, sequence, start);
+    else animateChapterMascot(panel, sequence, start);
     const cover = panel.querySelector('.project-preview:first-of-type .art');
     // The preview sits in the right column. Let its edge enter the viewport first.
     if (cover) revealPixels(cover, sequence, start + 0.52, 0.38, 'sine.inOut');
@@ -218,6 +248,8 @@ export function Motion() {
         chapters.querySelectorAll<HTMLElement>('.chapter:has(.chapter-mascot)').forEach(panel => {
           animateChapterMascot(panel);
         });
+        const portrait = chapters.querySelector<HTMLElement>('.portrait');
+        if (portrait) revealPortrait(portrait);
         // A stacked project list can span several screens. Reveal each item locally.
         const groups = conditions.stacked
           ? 'h2, .project-preview, [data-entry]:not(.project-option), .crt'

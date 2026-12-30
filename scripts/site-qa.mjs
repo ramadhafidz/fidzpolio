@@ -23,6 +23,7 @@ function checkExport() {
   }
 
   for (const file of [
+    'portraits/hafidz.webp', 'portraits/hafidz-smile.webp',
     'robots.txt', '404.html', 'Hafidz-Ramadhan-CV.pdf', 'og.png',
     'cursors/arrow.svg', 'cursors/hand.svg', 'cursors/open.svg', 'cursors/spark.svg', 'cursors/zoom.svg',
   ]) {
@@ -386,6 +387,33 @@ async function checkSelectedWorkInteractions(browser) {
   console.log('Passed Selected Work keyboard, hover-lock & demo interactions');
 }
 
+async function checkPortrait(browser) {
+  const { page, errors } = await openPage(browser, { width: 360, height: 780 });
+  try {
+    await page.goto(origin + '/#about');
+    await waitSettled(page);
+    const photo = page.locator('.portrait-photo');
+    const piko = page.locator('.portrait-piko button');
+    await page.waitForFunction(() => document.querySelector('.portrait-photo img')?.naturalWidth > 0);
+    assert.equal(await photo.locator('img').count(), 1, 'Load only the main portrait by default');
+    await photo.tap();
+    assert.equal(await photo.getAttribute('aria-pressed'), 'true');
+    await photo.tap();
+    assert.equal(await photo.getAttribute('aria-pressed'), 'false');
+    const box = await piko.boundingBox();
+    assert(box.width >= 44 && box.height >= 44);
+    await piko.tap();
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    assert(await photo.locator('img + img').evaluate(img => img.naturalWidth > 0));
+    await piko.press('Space');
+    assert.equal(await piko.getAttribute('aria-pressed'), 'false');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed About portrait, touch color and Piko pose toggle');
+}
+
 async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preference') {
   const size = reducedMotion === 'reduce' ? { width: 1024, height: 680 } : { width: 1440, height: 900 };
   const { page, errors } = await openPage(browser, { ...size, reducedMotion });
@@ -464,6 +492,16 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await input.press('Enter');
     await page.locator('.open-terminal').waitFor();
     assert(await page.locator('.open-terminal').evaluate(el => document.activeElement === el));
+
+    await page.evaluate(() => document.getElementById('about').scrollIntoView({ behavior: 'instant' }));
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    const photo = page.locator('.portrait-photo');
+    assert.equal(await photo.getAttribute('aria-pressed'), 'false');
+    await photo.hover();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-photo')).filter === 'none');
+    const [peek, hit] = await page.locator('.portrait-piko > *').evaluateAll(elements =>
+      elements.map(el => el.getBoundingClientRect().top));
+    assert(Math.abs(peek - hit) < 1, 'Piko should move with the hit target on the higher shoulder');
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -714,6 +752,7 @@ try {
   await checkPlaygroundScroll(browser);
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
+  await checkPortrait(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkPlaygroundAndGuide(browser);

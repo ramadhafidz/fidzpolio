@@ -3,12 +3,11 @@
 import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
 
-type Action = 'chase' | 'stamp' | 'launch' | 'wink' | 'mail';
+type Action = 'chase' | 'stamp' | 'launch' | 'mail';
 
 const labels = {
   stamp: 'Make the mascot jump',
   launch: 'Launch the pixel mascot',
-  wink: 'Make the mascot send hearts',
 };
 
 export function ChapterMascot({ action }: { action: Action }) {
@@ -49,12 +48,6 @@ export function ChapterMascot({ action }: { action: Action }) {
                 <rect opacity="0" x="332" y="62" width="6" height="6" />
               </g>
             </>
-          )}
-          {action === 'wink' && (
-            <g fill="var(--c-accent)">
-              <path data-heart="" d="M320 30v-9h4v-4h7v4h4v-4h7v4h4v9h-4v4h-4v4h-3v3h-4v-3h-3v-4h-4v-4z" />
-              <path data-heart="" d="M403 55v-6h3v-3h5v3h3v-3h5v3h3v6h-3v3h-3v3h-2v2h-3v-2h-2v-3h-3v-3z" />
-            </g>
           )}
           {action === 'mail' && (
             <MascotLetter />
