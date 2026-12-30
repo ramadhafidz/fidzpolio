@@ -10,9 +10,7 @@ import { pixelMask } from './pixelMask';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
-  const lettering = heading.querySelectorAll<HTMLElement>('.bio-name');
-  const split = SplitText.create(heading, { type: 'words,chars', tag: 'span', ignore: lettering });
-  const chars = [...split.chars, ...lettering];
+  const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span' });
   gsap.set(chars, { yPercent: 75, rotation: 8, opacity: 0, transformOrigin: 'left bottom' });
   timeline.to(chars, {
     yPercent: 0, rotation: 0, opacity: 1,

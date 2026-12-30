@@ -711,9 +711,8 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   padding-top: max(var(--section-space), var(--brand-height) + 1rem);
 }
 .about-chapter .feature-grid { gap: clamp(2.25rem, 6vw, 6rem); }
-.about-chapter h2 { margin: 0 0 .1em; font-size: min(16.5cqw, 6rem); white-space: nowrap; }
-.bio-name { display: inline-block; width: 3.4em; margin-left: .07em; color: var(--c-accent); }
-.bio-name svg { transform: translateY(-.02em) rotate(-8deg) skewX(-16deg); }
+.about-chapter h2 { margin: 0 0 .1em; font-size: min(18cqw, 6.25rem); white-space: nowrap; }
+.bio-name { color: var(--c-accent); }
 .portrait {
   position: relative; width: 100%; aspect-ratio: 100 / 94; justify-self: center;
 }

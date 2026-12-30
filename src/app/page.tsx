@@ -114,20 +114,7 @@ export default function HomePage() {
             <div className="feature-grid">
               <AboutPortrait />
               <div className="bio">
-                <h2 id="about-title">
-                  Hi, I’m{' '}
-                  <em className="bio-name">
-                    <span className="sr-only">Hafidz.</span>
-                    <svg viewBox="0 0 44 10" aria-hidden="true" fill="currentColor" fillRule="evenodd">
-                      <path d="M0 0H2V4H5V0H7V10H5V6H2V10H0Z" />
-                      <path d="M8 3H14V4H15V10H9V9H8V6H9V5.5H13V4.5H8ZM10 7V8.5H13V7Z" />
-                      <path d="M17 10V5H16V3H17V1H18V0H22V2H19V3H22V5H19V10Z" />
-                      <path d="M23 0H25V2H23ZM23 3H25V10H23Z" />
-                      <path d="M31 0H33V10H27V9H26V4H27V3H31ZM28 5V8H31V5Z" />
-                      <path d="M34 3H41V5H40V6H39V7H38V8H41V10H34V8H35V7H36V6H37V5H34ZM42 8H44V10H42Z" />
-                    </svg>
-                  </em>
-                </h2>
+                <h2 id="about-title">Hi, I’m <span className="bio-name">Hafidz.</span></h2>
                 <p className="bio-lead" data-entry>I build web apps for clients and Linux tools for my own machine.</p>
                 {studies.some(study => study.slug === 'nixos-pulse') && (
                   <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
