@@ -131,7 +131,7 @@ export function ChapterMenu({ current }: { current?: number }) {
         ))}
         <button type="button" className="chapter-ask" aria-haspopup="dialog" onClick={ask}>
           <Marker />
-          Ask my AI
+          Ask Piko
           <ActionIcon name="right" />
         </button>
       </nav>

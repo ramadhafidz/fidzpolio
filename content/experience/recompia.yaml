@@ -8,4 +8,5 @@ description: I contributed a NixOS package, a development shell, setup instructi
 link:
   href: https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz
   label: Merged PRs
-descriptionId: Saya berkontribusi pada pengemasan NixOS, shell pengembangan, dokumentasi penyiapan dan terjemahan bahasa Indonesia untuk Recompia.
+chatDescription: Hafidz contributed a NixOS package, a development shell, setup instructions and an Indonesian translation.
+descriptionId: Hafidz berkontribusi pada pengemasan NixOS, shell pengembangan, dokumentasi penyiapan dan terjemahan bahasa Indonesia untuk Recompia.

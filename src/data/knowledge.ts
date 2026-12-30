@@ -7,33 +7,49 @@ import { parseAnswer, type Action, type Language } from './chat.ts';
 type Fact = Record<Language, string> & { actions?: Action[] };
 export type ChatSource = { studies: Study[]; experiences?: Experience[]; experiments?: Channel[] };
 
+const piko: Record<string, Fact> = {
+  greeting: {
+    en: 'Hi! I’m Piko, Hafidz’s pixel pal. What would you like to know about his projects or CV?',
+    id: 'Halo! Aku Piko, teman piksel Hafidz. Mau tahu tentang proyek atau CV Hafidz?',
+  },
+  identity: {
+    en: 'I’m Piko, your guide to this portfolio. Hafidz Ramadhan is the software developer behind it. My playful pixel form turns geometric when I’m thinking.',
+    id: 'Aku Piko, pemandumu di portofolio ini. Hafidz Ramadhan adalah pengembang perangkat lunak di baliknya. Saat santai aku berbentuk piksel, lalu berubah jadi geometris saat fokus.',
+    actions: [{ type: 'cv' }],
+  },
+  model: {
+    en: 'Hafidz built a router on his home server, fidzhome, that sends questions to small AI models. They pick relevant facts from his CV and portfolio. I only share answers he’s approved.',
+    id: 'Hafidz membuat router di server rumahnya, fidzhome, untuk meneruskan pertanyaan ke model AI kecil. Modelnya memilih fakta yang relevan dari CV dan portofolio Hafidz. Aku hanya menyampaikan jawaban yang sudah Hafidz setujui.',
+  },
+};
+
 const profile: Record<string, Fact> = {
   intro: {
-    en: `I’m ${site.owner}, a ${site.role}. I build Laravel apps, run a Debian server and write tools that help AI agents inspect NixOS.`,
-    id: `Saya ${site.owner}, seorang pengembang perangkat lunak. Saya membangun aplikasi Laravel, mengelola server Debian dan membuat alat bagi agen AI untuk memeriksa NixOS.`,
+    en: `${site.owner} is a ${site.role}. He builds Laravel apps, runs a Debian server and writes tools that help AI agents inspect NixOS.`,
+    id: `${site.owner} adalah pengembang perangkat lunak. Hafidz membangun aplikasi Laravel, mengelola server Debian dan membuat alat bagi agen AI untuk memeriksa NixOS.`,
     actions: [{ type: 'cv' }],
   },
   // TODO(owner): Keep the semester current and add confirmed education dates or qualifications.
   education: {
-    en: 'I’m a seventh-semester Informatics student at Universitas Sultan Ageng Tirtayasa in Indonesia.',
-    id: 'Saya mahasiswa Informatika semester tujuh di Universitas Sultan Ageng Tirtayasa, Indonesia.',
+    en: 'Hafidz is a seventh-semester Informatics student at Universitas Sultan Ageng Tirtayasa in Indonesia.',
+    id: 'Hafidz adalah mahasiswa Informatika semester tujuh di Universitas Sultan Ageng Tirtayasa, Indonesia.',
     actions: [{ type: 'cv' }],
   },
-  cv: { en: 'You can download my CV here.', id: 'CV saya bisa diunduh di sini.', actions: [{ type: 'cv' }] },
+  cv: { en: 'You can download Hafidz’s CV here.', id: 'CV Hafidz bisa diunduh di sini.', actions: [{ type: 'cv' }] },
   contact: {
-    en: 'You can reach me by email or on LinkedIn.',
-    id: 'Silakan hubungi saya melalui email atau LinkedIn.',
+    en: 'You can reach Hafidz by email or on LinkedIn.',
+    id: 'Silakan hubungi Hafidz melalui email atau LinkedIn.',
     actions: [{ type: 'email' }, { type: 'linkedin' }, { type: 'contact' }],
   },
-  github: { en: 'Here’s my GitHub profile.', id: 'Ini profil GitHub saya.', actions: [{ type: 'github' }] },
+  github: { en: 'Here’s Hafidz’s GitHub profile.', id: 'Ini profil GitHub Hafidz.', actions: [{ type: 'github' }] },
   skills: {
-    en: 'My skills include Laravel and PHP, TypeScript with Next.js and React, Go, Python and Node.js, plus NixOS, Docker on Debian, Tailscale, QML with Quickshell, and MCP tooling for AI agents.',
-    id: 'Keahlian saya meliputi Laravel dan PHP, TypeScript dengan Next.js dan React, Go, Python dan Node.js, serta NixOS, Docker di Debian, Tailscale, QML dengan Quickshell, dan perkakas MCP untuk agen AI.',
+    en: 'Hafidz’s skills include Laravel and PHP, TypeScript with Next.js and React, Go, Python and Node.js, plus NixOS, Docker on Debian, Tailscale, QML with Quickshell, and MCP tooling for AI agents.',
+    id: 'Keahlian Hafidz meliputi Laravel dan PHP, TypeScript dengan Next.js dan React, Go, Python dan Node.js, serta NixOS, Docker di Debian, Tailscale, QML dengan Quickshell, dan perkakas MCP untuk agen AI.',
     actions: [{ type: 'cv' }],
   },
   availability: {
-    en: 'I am currently open to freelance work and internships. You can reach me by email or on LinkedIn.',
-    id: 'Saat ini saya terbuka untuk pekerjaan freelance dan magang. Silakan hubungi saya melalui email atau LinkedIn.',
+    en: 'Hafidz is currently open to freelance work and internships. You can reach him by email or on LinkedIn.',
+    id: 'Saat ini Hafidz terbuka untuk pekerjaan freelance dan magang. Silakan hubungi Hafidz melalui email atau LinkedIn.',
     actions: [{ type: 'email' }, { type: 'linkedin' }, { type: 'contact' }],
   },
 };
@@ -48,6 +64,7 @@ export function buildKnowledge({ studies, experiences = [], experiments = [] }: 
     if (Object.hasOwn(knowledge, key)) throw new Error('Duplicate chat fact: ' + key);
     knowledge[key] = fact;
   }
+  for (const [id, fact] of Object.entries(piko)) add('piko.' + id, fact);
   for (const [id, fact] of Object.entries(profile)) add('profile.' + id, fact);
 
   for (const study of studies) {
@@ -55,9 +72,10 @@ export function buildKnowledge({ studies, experiences = [], experiments = [] }: 
     const key = 'project.' + slug;
     const actions: Action[] = [{ type: 'project', slug }];
     const status = `${title} — ${study.status}.${chat?.statusNote ? ' ' + chat.statusNote : ''}`;
+    const summary = chat?.summaryEn ?? study.summary;
     add(key, {
-      en: `${title} — ${study.summary}`,
-      id: `${title} — ${chat?.summaryId ?? study.summary}`,
+      en: `${title} — ${summary}`,
+      id: `${title} — ${chat?.summaryId ?? summary}`,
       actions,
     });
     add(key + '.stack', {
@@ -68,20 +86,21 @@ export function buildKnowledge({ studies, experiences = [], experiments = [] }: 
     add(key + '.status', { en: status, id: chat ? `${title} — ${chat.statusId}` : status, actions });
     const note = chat ? study.notes.find(item => item.title === chat.noteTitle) : study.notes[0];
     if (!note) throw new Error(`content/projects/${slug}.yaml: missing chat note "${chat?.noteTitle}"`);
-    add(key + '.detail', { en: note.body, id: chat?.detailId ?? note.body, actions });
+    add(key + '.detail', { en: chat?.detailEn ?? note.body, id: chat?.detailId ?? note.body, actions });
   }
 
   for (const entry of [...experiences, ...experiments]) {
     const experience = 'title' in entry;
     const title = experience ? entry.title : entry.name;
     const header = `${title} (${entry.category}${entry.year ? ', ' + entry.year : ''}): `;
+    const description = entry.chatDescription ?? entry.description;
     const link = experience ? entry.link : entry;
     const actions: Action[] = link && 'project' in link
       ? [{ type: 'project', slug: link.project }]
       : githubAction(link?.href);
     add((experience ? 'exp.' : 'channel.') + entry.slug, {
-      en: header + entry.description,
-      id: header + (entry.descriptionId ?? entry.description),
+      en: header + description,
+      id: header + (entry.descriptionId ?? description),
       actions: actions.length ? actions : undefined,
     });
   }

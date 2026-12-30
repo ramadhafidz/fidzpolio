@@ -297,7 +297,7 @@ async function checkMobileHeader(browser) {
       await menu.locator('summary').tap();
       await menu.locator('[href="#playground"][aria-current]').waitFor();
       assert(await menu.locator('nav').evaluate(el => el.scrollWidth <= el.clientWidth), 'Active Playground clips');
-      const ask = menu.getByRole('button', { name: 'Ask my AI' });
+      const ask = menu.getByRole('button', { name: 'Ask Piko' });
       await ask.waitFor();
       const box = await ask.boundingBox();
       assert(box.height >= 44 && box.y + box.height <= height, 'AI button should fit above the bottom edge');

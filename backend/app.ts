@@ -83,14 +83,16 @@ export function createApp(store: ReturnType<typeof openStore>, model: Model,
         c.header('X-Questions-Remaining', String(remaining));
         return c.json(remaining ? retry : nap(language, true), 429);
       }
-      c.header('X-Questions-Remaining', String(store.status(visitor).remaining));
       try {
         const result = await respond({ question, history }, model);
         const reply = parseAnswer(result.reply, studySlugs);
         if (!reply) throw new Error('Invalid answer');
         store.log(question, result.language, result.outcome);
+        if (result.greeting || result.outcome === 'off-topic') store.waive(visitor);
+        c.header('X-Questions-Remaining', String(store.status(visitor).remaining));
         return c.json(reply);
       } catch {
+        c.header('X-Questions-Remaining', String(store.status(visitor).remaining));
         store.log(question, language, 'unknown');
         return c.json(nap(language), 503);
       }

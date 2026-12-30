@@ -93,7 +93,7 @@ function Launcher({ content, children }: { content: ChatContent; children: React
     <>
       <OpenChat value={launch}>{children}</OpenChat>
       <button ref={button} type="button" className={styles.launcher} aria-haspopup="dialog"
-        aria-label="Ask my AI about Hafidz" aria-expanded={open}
+        aria-label="Ask Piko about Hafidz" aria-expanded={open}
         onClick={event => launch(event.currentTarget)}>
         <svg className={styles.bubble} viewBox="0 0 156 54" preserveAspectRatio="none" aria-hidden="true">
           <path fill="currentColor" stroke="var(--ink)" strokeWidth="2"
@@ -111,7 +111,7 @@ function Launcher({ content, children }: { content: ChatContent; children: React
             <path fill="var(--cream)" d="M349 5h6v6h-6zM329 64h6v6h-6z" />
           </g>
         </svg>
-        <span>Ask my AI</span>
+        <span>Ask Piko</span>
         <svg className={styles.dots} viewBox="0 0 16 14" fill="currentColor" aria-hidden="true">
           {[0, 6, 12].map(x => <rect key={x} x={x} y="6" width="4" height="4" />)}
         </svg>

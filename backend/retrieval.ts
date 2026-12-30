@@ -24,7 +24,7 @@ export function createFactSelector(knowledge: Record<string, Fact>, studies: { s
   const groups = new Map<string, Group>();
   for (const [key, fact] of Object.entries(knowledge)) {
     const [kind, slug] = key.split('.');
-    if (kind === 'profile') {
+    if (kind === 'profile' || kind === 'piko') {
       profile[key] = fact.en;
       continue;
     }

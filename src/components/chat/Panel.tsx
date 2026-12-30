@@ -221,9 +221,9 @@ export default function Panel({ launcher, open, dismiss }: Props) {
         <header className={styles.header}>
           <Skyline />
           <div>
-            <h2 id="chat-title">Ask my AI</h2>
+            <h2 id="chat-title">Ask Piko</h2>
             <span className="mono" role="status" data-offline={fallback}>
-              {remaining === 0 ? 'Daily limit reached' : offline ? 'AI offline' : connecting
+              {remaining === 0 ? 'Daily limit reached' : offline ? 'Piko offline' : connecting
                 ? 'Connecting…' : `${remaining} question${remaining === 1 ? '' : 's'} left today`}
             </span>
           </div>
@@ -237,26 +237,22 @@ export default function Panel({ launcher, open, dismiss }: Props) {
         <div className={styles.scroll} ref={scroll} role="log" aria-label="Conversation" aria-live="polite">
           {intro && (
             <div className={styles.intro}>
-              <p>Curious about <span className="sr-only">my work?</span>
-                {/* Step the baseline up by letter so horizontal strokes stay level when skewed. */}
-                <svg viewBox="0 0 62 15" fill="currentColor" fillRule="evenodd" aria-hidden="true">
-                  <path d="M0 6.75h9v1h1v6H8v-5H6v5H4v-5H2v5H0z" />
-                  <path d="M11 6h2v5h3V6h2v8h-1v1h-6v-1h5v-1h-4v-1h-1z" />
-                  <path d="M22 5.25h2v5h2v-3h2v3h2v-5h2v6h-1v1h-8v-1h-1z" />
-                  <path d="M34 4.5h5v1h1v5h-1v1h-5v-1h-1v-5h1zM35 6.5v3h3v-3z" />
-                  <path d="M41 4h6v2h-4v5h-2z" />
-                  <path d="M48 .5h2v5h1v-1h1v-1h2v2h-1v1h-1v1h1v1h1v2h-2v-1h-1v-1h-1v2h-2z" />
-                  <path d="M56 0h5v1h1v4h-1v1h-2v1h-2V5h1V4h2V2h-3v1h-2V1h1zM57 8h2v2h-2z" />
+              <p>Hi, I’m <span className="sr-only">Piko</span>
+                <svg viewBox="0 0 34 14" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+                  <path d="M0 3h8v1h1v5H8v1H3v3H0zm3 2v3h3V5z" />
+                  <path d="M11 2.5h3v2h-3zm0 3h3v7h-3z" />
+                  <path d="M16 2h3v5h1V6h1V5h3v2h-1v1h-1v1h1v1h1v2h-3v-1h-1v-1h-1v2h-3z" />
+                  <path d="M26 4.5h7v1h1v5h-1v1h-7v-1h-1v-5h1zm2 2v3h3v-3z" />
                 </svg>
               </p>
-              <span>{fallback ? 'Saved answers from my portfolio.' : 'Ask in English or Indonesian.'}</span>
+              <span>{fallback ? 'Explore saved answers about Hafidz’s work.' : 'I’m Hafidz’s pixel guide. Ask me about his work in English or Indonesian.'}</span>
             </div>
           )}
           {conversation.map(({ question, reply }, index) => (
             <div key={index} data-turn="" className={styles.turn}>
               <p className={styles.question}>{question}</p>
               {reply ? <div data-reply="" className={styles.reply}>
-                <p className={`mono ${styles.byline}`}>Hafidz’s AI</p>
+                <p className={`mono ${styles.byline}`}>Piko</p>
                 <p>{reply.answer}</p>
                 <Actions actions={reply.actions} close={close} />
               </div> : <p data-reply="" className={`mono ${styles.thinking}`}>Thinking<i /><i /><i /></p>}
@@ -270,14 +266,14 @@ export default function Panel({ launcher, open, dismiss }: Props) {
         <div ref={widget} className={styles.widget} />
         {fallback && <div className={styles.direct}>
           {configured && remaining !== 0 && <div className={styles.reconnect}>
-            <span role="status">{draft ? 'Your draft is still here.' : 'Can’t reach the AI.'}</span>
+            <span role="status">{draft ? 'Your draft is still here.' : 'Can’t reach Piko.'}</span>
             <button ref={reconnectButton} type="button" onClick={reconnect}>Reconnect ↻</button>
           </div>}
           <Actions actions={direct} close={close} />
         </div>}
         {!fallback && <form className={styles.form} onSubmit={event => { event.preventDefault(); void send(draft); }}>
           <div className={styles.composer}>
-            <textarea ref={input} aria-label="Ask a question about Hafidz" placeholder={pending ? 'Stop to edit your question' : 'Ask a question…'}
+            <textarea ref={input} aria-label="Ask Piko a question about Hafidz" placeholder={pending ? 'Stop to edit your question' : 'Ask a question…'}
               rows={1} value={draft} readOnly={!!pending} aria-invalid={tooLong} aria-describedby="chat-note" enterKeyHint="send"
               onChange={event => { setDraft(event.target.value); setNotice(''); }}
               onKeyDown={event => {
@@ -294,7 +290,7 @@ export default function Panel({ launcher, open, dismiss }: Props) {
           </div>
           <div id="chat-note" className={styles.note} role="status">
             {tooLong ? `Remove ${length - questionLimit} character${length - questionLimit === 1 ? '' : 's'} to send.` : notice ||
-              (length > 400 ? `${length} / ${questionLimit} characters` : 'The AI provider receives your question and up to 4 previous ones. We save questions for 30 days. Avoid personal details.')}
+              (length > 400 ? `${length} / ${questionLimit} characters` : 'Questions and up to 4 previous ones may go to an AI provider. We save questions for 30 days. Avoid personal details.')}
           </div>
         </form>}
       </div>

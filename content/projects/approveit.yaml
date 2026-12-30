@@ -33,5 +33,6 @@ chat:
   summaryId: Aplikasi persetujuan dokumen untuk sekolah dan kantor yang berjalan di server klien.
   statusId: Aplikasi sudah digunakan, kode sumber privat. Patch streaming PDF sudah disiapkan dan belum diterapkan.
   statusNote: The PDF streaming patch has not been deployed.
-  detailId: Saya menyiapkan patch streaming yang menangani permintaan HTTP Range, dengan caching dan ETag untuk memeriksa apakah salinan dokumen masih terkini.
+  detailEn: Hafidz prepared a PDF streaming patch with HTTP Range support so the viewer can request part of a file and PHP can stream just those bytes. He added caching and ETags so clients can check whether a saved copy is current.
+  detailId: Hafidz menyiapkan patch streaming yang menangani permintaan HTTP Range, dengan caching dan ETag untuk memeriksa apakah salinan dokumen masih terkini.
   noteTitle: A different delivery path

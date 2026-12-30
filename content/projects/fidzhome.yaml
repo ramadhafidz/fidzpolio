@@ -23,7 +23,9 @@ notes:
     body: The dashboard preview uses sample data. I keep hostnames, live telemetry, access details and
       the actual network layout private.
 chat:
+  summaryEn: The Debian home server where Hafidz deploys services, runs bots and maintains AI agent tools.
   summaryId: Server Debian di rumah untuk menjalankan layanan, bot dan alat agen AI.
   statusId: Server pribadi di jaringan privat.
-  detailId: Saya memantau ruang penyimpanan dan kesehatan SSD, mengelola cadangan serta jaringan privat dengan Tailscale.
+  detailEn: Hafidz monitors disk space and SSD health, maintains backups and manages the private network with Tailscale.
+  detailId: Hafidz memantau ruang penyimpanan dan kesehatan SSD, mengelola cadangan serta jaringan privat dengan Tailscale.
   noteTitle: After deployment

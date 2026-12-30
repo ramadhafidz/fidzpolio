@@ -121,8 +121,8 @@
   letter-spacing: -0.055em;
 }
 .intro svg {
-  width: 5.5em;
-  margin: -0.09em 0 0 0.12em;
+  width: 3em;
+  vertical-align: -.09em;
   color: var(--c-accent);
   transform: skewX(-9deg);
 }

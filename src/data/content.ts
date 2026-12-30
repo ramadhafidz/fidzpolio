@@ -29,6 +29,7 @@ export const channelArts = ['profile', 'files', 'desktop', 'ar'] as const;
 export const projectSchema = z.strictObject({
   ...common, title: text, status: text, stack: text, summary: text,
   chat: z.strictObject({
+    summaryEn: text.optional(), detailEn: text.optional(),
     summaryId: text, statusId: text, detailId: text, noteTitle: text, statusNote: text.optional(),
   }).optional(),
   preview: z.enum(projectPreviews).default('code-tree'),
@@ -41,7 +42,7 @@ export const projectSchema = z.strictObject({
 });
 
 export const experienceSchema = z.strictObject({
-  ...common, title: text, description: text, descriptionId: text.optional(),
+  ...common, title: text, description: text, chatDescription: text.optional(), descriptionId: text.optional(),
   link: z.union([
     z.strictObject({ project: contentSlug, label: text }),
     z.strictObject({ href: https, label: text }),
@@ -49,7 +50,7 @@ export const experienceSchema = z.strictObject({
 });
 
 export const channelSchema = z.strictObject({
-  ...common, name: text, description: text, descriptionId: text.optional(), status: text.optional(),
+  ...common, name: text, description: text, chatDescription: text.optional(), descriptionId: text.optional(), status: text.optional(),
   art: z.enum(channelArts).default('desktop'),
   href: https.optional(), link: text.optional(),
 }).refine(item => Boolean(item.href) === Boolean(item.link), 'Provide both href and link, or neither');

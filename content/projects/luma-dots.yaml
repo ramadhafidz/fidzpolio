@@ -28,5 +28,6 @@ notes:
 chat:
   summaryId: Lapisan khusus untuk KDE Plasma di Wayland dengan notch Quickshell yang bisa dibuka lewat pintasan keyboard.
   statusId: Kode sumber masih privat. Proyek disiapkan untuk rilis dengan lisensi MIT.
-  detailId: Saya membangun antarmuka dengan QML dan Quickshell. Nix dan Home Manager mengatur konfigurasinya.
+  detailEn: Hafidz built the interface with QML and Quickshell. Nix and Home Manager handle configuration so he can work on interactions and installation independently.
+  detailId: Hafidz membangun antarmuka dengan QML dan Quickshell. Nix dan Home Manager mengatur konfigurasinya.
   noteTitle: Two layers

@@ -80,7 +80,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     await before.close();
   }
 
-  const launcher = page.getByRole('button', { name: 'Ask my AI about Hafidz' });
+  const launcher = page.getByRole('button', { name: 'Ask Piko about Hafidz' });
   const panel = page.getByRole('dialog');
   const input = panel.getByRole('textbox');
   const mood = name => panel.locator(`[data-mood="${name}"]`).waitFor();
@@ -89,7 +89,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     if (name === 'open' || name === 'sleepy') {
       await panel.evaluate(el => Promise.all(el.getAnimations({ subtree: true })
         .filter(animation => animation instanceof CSSTransition).map(animation => animation.finished)));
-      await panel.locator('[data-actor]:not([data-flying]) [data-tip][rx="9"]').waitFor();
+      await panel.locator('[data-actor]:not([data-flying]) [data-tip][rx="0"]').waitFor();
       const actor = await panel.locator('[data-actor]').boundingBox();
       const dock = await panel.locator('[data-dock]').boundingBox();
       assert.ok(Math.abs(actor.x - dock.x) < 1 && Math.abs(actor.y - dock.y) < 1);
@@ -106,7 +106,7 @@ async function check(browser, width, height, motion = 'no-preference') {
         assert.ok(Math.abs(icon.x - box.x) < 1 && icon.width > 16);
         assert.ok(icon.x + icon.width / 2 < width / 2);
       } else assert.ok(box.width <= (await page.locator('.brand').boundingBox()).width);
-      assert.equal((await launcher.innerText()).trim(), phone ? '' : 'ASK MY AI');
+      assert.equal((await launcher.innerText()).trim(), phone ? '' : 'ASK PIKO');
     } else {
       if (phone) assert.deepEqual(box, { x: 0, y: 0, width, height });
       else assert.ok(box.width < width && box.height < height);
@@ -131,6 +131,8 @@ async function check(browser, width, height, motion = 'no-preference') {
   await page.keyboard.press('Enter');
   await panel.getByText('15 questions left today').waitFor();
   assert.ok(await panel.evaluate(el => el.contains(document.activeElement)));
+  await panel.getByRole('heading', { name: /Ask Piko/i }).waitFor();
+  await panel.getByText('Hi, I’m Piko').waitFor({ state: 'attached' });
   await shot('open');
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
   const violations = await page.evaluate(async () => (await window.axe.run('dialog')).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
@@ -158,13 +160,20 @@ async function check(browser, width, height, motion = 'no-preference') {
     });
     assert.deepEqual(await panel.boundingBox(), { x: 0, y: 0, width, height });
   }
+  if (width === 390 || width === 1440) {
+    await input.fill('Halo AI');
+    await input.press('Enter');
+    await panel.getByText(/Halo! Aku Piko/).waitFor();
+    await panel.getByText('15 questions left today').waitFor();
+    await mood('wave');
+  }
   await input.fill('a'.repeat(501));
   await mood('listening');
   assert.ok(await panel.getByRole('button', { name: 'Send question' }).isDisabled());
-  await input.fill('Have you built a document approval app?');
+  await input.fill('Has Hafidz built a document approval app?');
   await input.press('Enter');
   await mood('thinking');
-  await panel.locator('[data-tip]:not([rx="9"])').waitFor();
+  await panel.locator('[data-tip][rx="9"]').waitFor();
   await shot('thinking');
   gate.resolve();
   await mood('talking');
@@ -172,7 +181,7 @@ async function check(browser, width, height, motion = 'no-preference') {
   await panel.locator('[data-eyes] rect[data-lid][rx="0"]').waitFor();
   assert.equal(await panel.getByText('View ApproveIt', { exact: false }).getAttribute('href'), '/work/approveit/');
   await shot('project');
-  await input.fill('Are you available for freelance work?');
+  await input.fill('Is Hafidz available in December?');
   await input.press('Enter');
   await mood('confused');
   await panel.locator('[data-lid]:not([rx="0"]):not([rx="5"])').waitFor();
@@ -199,7 +208,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     const menu = page.locator('.chapter-menu');
     const toggle = menu.locator('summary');
     await toggle.tap();
-    await menu.getByRole('button', { name: 'Ask my AI' }).tap();
+    await menu.getByRole('button', { name: 'Ask Piko' }).tap();
     await panel.getByText('13 questions left today').waitFor();
     assert.equal(await menu.evaluate(el => el.open), false);
     assert.equal(await input.inputValue(), 'Keep this draft');

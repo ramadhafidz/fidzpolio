@@ -111,7 +111,7 @@ Center the six [section links](src/components/ChapterNav.tsx) between the wordma
 
 On vertically scrolling tablets and desktops, use a borderless Menu disclosure in the same space. Open a full-width ink panel with condensed Archivo labels, superscript numbers and a lime mascot beside the current section. Dim the page behind it and use two columns on short landscape screens. Close on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
 
-On phones, keep the wordmark on the left and a two-line menu button on the right across all pages. Turn the lines into a close icon and reveal a full-screen ink menu with a stepped edge. Center the numbered sections vertically, use two columns in short landscape layouts and keep the lime “Ask my AI” speech bubble above the bottom safe area. Section links on secondary pages lead back to the homepage.
+On phones, keep the wordmark on the left and a two-line menu button on the right across all pages. Turn the lines into a close icon and reveal a full-screen ink menu with a stepped edge. Center the numbered sections vertically, use two columns in short landscape layouts and keep the lime “Ask Piko” speech bubble above the bottom safe area. Section links on secondary pages lead back to the homepage.
 
 Keep the [header](src/components/SiteHeader.tsx) transparent while Intro is active so the pixel field reaches the top of the hero. In vertical mode, give the other sections a solid background with a [stepped edge](src/styles/header-edge.svg) up to 8px deep. On phones, slide the wordmark, menu icon and background out together after 24px of downward travel, keeping them visible for the first 32px of the page. Bring them back after 10px of upward travel. Keep them visible while the menu or chat is open or a header control has keyboard focus. Skip the slide with reduced motion.
 
@@ -182,9 +182,19 @@ Keep every action available by keyboard and touch. Hover can reinforce an action
 
 On screens wider than 760px with a fine pointer and hover, use the [pixel cursors](public/cursors) through native CSS. The arrow changes to a hand on controls, a diagonal arrow on project artwork, a magnifier on expandable screenshots, and a spark on the hero word and playful mascots. Keep the pixel arrow over headings and body copy, including the footer. Preserve native cursors for editable text, video, and forced colors. Keep the click point on the icon without a trailing animation.
 
-### AI chat
+### Piko, the portfolio guide
 
-Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask my AI” label, 24px mascot and three dots within the width of the wordmark. On phones, the final mascot in the wordmark opens the same chat as “Ask my AI” in the menu. Give the mascot a 44 × 44px target beside the home link. Return focus to the mascot or the menu button on dismissal. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with numbered question rows and the pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.
+Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. Hafidz is the developer and always a separate person.
+
+Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
+
+- “Hi! I’m Piko, Hafidz’s pixel pal. What would you like to know about his projects or CV?”
+- “Hafidz membangun antarmuka dengan QML dan Quickshell.”
+- “Aku belum tahu jawabannya. Kamu bisa tanya langsung ke Hafidz lewat email atau LinkedIn.”
+
+### Ask Piko
+
+Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask Piko” label, 24px mascot and three dots within the width of the wordmark. On phones, the final mascot in the wordmark opens the same chat as “Ask Piko” in the menu. Give the mascot a 44 × 44px target beside the home link. Return focus to the mascot or the menu button on dismissal. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with numbered question rows and the pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.
 
 On desktop, reveal the floating panel from the bubble in pixel steps over 690ms. A second layer follows 35ms later, leaving a lime edge. Reverse the steps on close over 425ms.
 
@@ -194,7 +204,7 @@ On phones, a wave of pixel columns reveals lime, violet and the conversation in 
 
 Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms. Pause the hero canvas under the dialog.
 
-Keep the face round while idle, listening or asleep. Lower the antenna when asleep. While thinking, move between the two silhouettes. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
+In chat, use the pixel face at rest and the rounded face while listening or thinking. Lower the antenna when asleep. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
 
 ## Motion
 

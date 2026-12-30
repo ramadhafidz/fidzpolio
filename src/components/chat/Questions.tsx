@@ -23,10 +23,10 @@ export function Questions({ saved, connecting, suggestions, send, close }: Props
       { text: `What’s the stack for ${study.title}?`, fact: 'project.' + study.slug + '.stack' },
       { text: `What’s the status of ${study.title}?`, fact: 'project.' + study.slug + '.status' },
     ] : [
-      { text: 'What did you build in Laravel?', fact: 'exp.client-work' },
+      { text: 'What did Hafidz build with Laravel?', fact: 'exp.client-work' },
       ...(featured ? [{ text: `What does ${featured.title} do?`, fact: 'project.' + featured.slug }] : []),
     ]),
-    { text: 'Are you available for hire?', fact: 'profile.availability' },
+    { text: 'Is Hafidz available for hire?', fact: 'profile.availability' },
   ];
   const available = starters.filter(item => knowledge[item.fact]);
   const questions = suggestions && !saved ? suggestions : available.map(item => item.text);

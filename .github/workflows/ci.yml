@@ -44,7 +44,11 @@ jobs:
         with:
           node-version: 24
           cache: npm
-          cache-dependency-path: backend/package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            backend/package-lock.json
+      # Local catalog tests import the root content loader and its YAML and Zod dependencies.
+      - run: npm ci --ignore-scripts
       - run: npm --prefix backend ci
       - run: npm --prefix backend run typecheck
       - run: npm --prefix backend test

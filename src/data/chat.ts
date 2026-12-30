@@ -45,7 +45,7 @@ export function parseAnswer(value: unknown, allowedSlugs?: ReadonlySet<string>):
 
 export function nap(language: Language = 'en', limit = false): Answer {
   const answer = language === 'id'
-    ? limit ? 'Batas pertanyaan hari ini tercapai. Silakan hubungi Hafidz langsung.' : 'AI sedang tidur sebentar. Silakan hubungi Hafidz langsung.'
-    : limit ? 'That’s the limit for today. You can still reach Hafidz directly.' : 'The AI is taking a nap right now. You can still reach Hafidz directly.';
+    ? limit ? 'Batas pertanyaan hari ini tercapai. Silakan hubungi Hafidz langsung.' : 'Piko sedang istirahat sebentar. Silakan hubungi Hafidz langsung.'
+    : limit ? 'That’s the limit for today. You can still reach Hafidz directly.' : 'Piko is taking a quick nap. You can still reach Hafidz directly.';
   return { answer, mood: 'sleepy', actions: direct, suggestions: [] };
 }

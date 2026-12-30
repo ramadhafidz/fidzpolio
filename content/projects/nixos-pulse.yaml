@@ -30,6 +30,7 @@ notes:
       use the checks during maintenance and configuration changes.
 chat:
   summaryId: Pemeriksaan hanya-baca untuk membantu agen AI menilai mesin NixOS sebelum rebuild.
-  statusId: Saya menggunakannya sendiri. Kode sumber tersedia untuk umum.
-  detailId: Saya membuat server MCP untuk memeriksa kesehatan sistem, kesiapan rebuild, generasi, layanan yang gagal dan input flake.
+  statusId: Hafidz menggunakannya sendiri. Kode sumber tersedia untuk umum.
+  detailEn: Hafidz built an MCP server that checks system health, rebuild readiness, generations, failed services and flake inputs. It can report go, caution or no-go and suggest limits for parallel jobs and cores.
+  detailId: Hafidz membuat server MCP untuk memeriksa kesehatan sistem, kesiapan rebuild, generasi, layanan yang gagal dan input flake.
   noteTitle: What the agent sees
