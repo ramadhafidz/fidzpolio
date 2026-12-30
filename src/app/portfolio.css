@@ -441,7 +441,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .channels {
   scroll-margin-top: calc(var(--brand-height) + .75rem);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  border: 1px solid var(--rule);
 }
 .experiment {
   display: flex; gap: clamp(.5rem, 1vw, 1rem); align-items: center;
