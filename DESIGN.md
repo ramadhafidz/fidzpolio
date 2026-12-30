@@ -239,7 +239,9 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | About | Piko breaks into pixels to uncover Hafidz’s monochrome portrait, then peeks over his shoulder. | Select Piko to send hearts and switch expressions. Hover over the portrait for color, or toggle it with a tap or keyboard. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
-Use [portrait #02](public/portraits/hafidz.webp) by default. Unlocking Channel 00 in the hero reveals [#01](public/portraits/hafidz-smile.webp) when the visitor reaches About. A manual selection takes priority. Both photos share a neutral studio backdrop keyed by the SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx). Check hair, skin and Piko’s position when replacing them.
+Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Keep the stepped bottom of the shirt inside the bubble and let the hair extend above it. Set “Hi, I’m” in Archivo beside the slanted pixel lettering for “Hafidz.” Size the line to the bio column and animate the name as one word.
+
+Use [portrait #02](public/portraits/hafidz.webp) by default. Unlocking Channel 00 in the hero reveals [#01](public/portraits/hafidz-smile.webp) when the visitor reaches About. The lime sparkle turns into a heart with the smile. A manual selection takes priority. Both photos share a neutral studio backdrop keyed by the SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx). Check hair, skin and Piko’s position when replacing them.
 
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 

@@ -137,6 +137,10 @@ async function checkChapterThresholds(browser) {
       const isHorizontal = await page.locator('.chapters.is-horizontal').count() === 1;
       assert.equal(isHorizontal, expectedHorizontal, `Expected is-horizontal=${expectedHorizontal} at ${width}x${height} (${reducedMotion})`);
       await assertNoOverflow(page, width, '/');
+      const portrait = await page.locator('.portrait').boundingBox();
+      const bio = await page.locator('.bio').boundingBox();
+      assert(width <= 760 ? portrait.y + portrait.height <= bio.y : portrait.x + portrait.width <= bio.x,
+        `About portrait overlaps the introduction at ${width}px`);
       if (reducedMotion === 'reduce') {
         assert.equal(await page.locator('.scroll-progress').evaluate(el => getComputedStyle(el).display), 'none');
       }
@@ -396,6 +400,7 @@ async function checkPortrait(browser) {
     const piko = page.locator('.portrait-piko button');
     await page.waitForFunction(() => document.querySelector('.portrait-photo img')?.naturalWidth > 0);
     assert.equal(await photo.locator('img').count(), 1, 'Load only the main portrait by default');
+    await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
     await photo.tap();
     assert.equal(await photo.getAttribute('aria-pressed'), 'true');
     await photo.tap();
