@@ -160,7 +160,7 @@ Let visitors expand screenshots, zoom and pan, then close with Escape. Keep the 
 
 Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
 
-On screens wider than 760px with a fine pointer and hover, use the [pixel cursors](public/cursors) through native CSS. The arrow changes to a hand on controls, a diagonal arrow on project artwork, a magnifier on expandable screenshots, and a spark on the hero word and playful mascots. Preserve native cursors for text, video, and forced colors. Keep the click point on the icon without a trailing animation.
+On screens wider than 760px with a fine pointer and hover, use the [pixel cursors](public/cursors) through native CSS. The arrow changes to a hand on controls, a diagonal arrow on project artwork, a magnifier on expandable screenshots, and a spark on the hero word and playful mascots. Keep the pixel arrow over headings and body copy, including the footer. Preserve native cursors for editable text, video, and forced colors. Keep the click point on the icon without a trailing animation.
 
 ### AI chat
 
