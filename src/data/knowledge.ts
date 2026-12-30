@@ -3,12 +3,12 @@ import { site } from './site.ts';
 import { parseAnswer, type Action, type Language } from './chat.ts';
 
 // Public answer text only. The server can select these facts but cannot add prose.
-// English profile and experience reflect About and the Experience entries in content/experience.
+// Permanent profile facts live here. Project, experience and channel copy comes from published YAML.
 type Fact = Record<Language, string> & { actions?: Action[] };
 export type ChatSource = { studies: Study[]; experiences?: Experience[]; experiments?: Channel[] };
 
 const profile: Record<string, Fact> = {
-  profile: {
+  intro: {
     en: `I’m ${site.owner}, a ${site.role}. I build Laravel apps, run a Debian server and write tools that help AI agents inspect NixOS.`,
     id: `Saya ${site.owner}, seorang pengembang perangkat lunak. Saya membangun aplikasi Laravel, mengelola server Debian dan membuat alat bagi agen AI untuk memeriksa NixOS.`,
     actions: [{ type: 'cv' }],
@@ -18,21 +18,6 @@ const profile: Record<string, Fact> = {
     en: 'I’m a seventh-semester Informatics student at Universitas Sultan Ageng Tirtayasa in Indonesia.',
     id: 'Saya mahasiswa Informatika semester tujuh di Universitas Sultan Ageng Tirtayasa, Indonesia.',
     actions: [{ type: 'cv' }],
-  },
-  clients: {
-    en: 'I built Laravel apps for document approvals (ApproveIt) and Roblox top-ups with payment integration (Aveiblox).',
-    id: 'Saya membuat aplikasi Laravel untuk persetujuan dokumen (ApproveIt) dan isi ulang Roblox dengan integrasi pembayaran (Aveiblox).',
-    actions: [{ type: 'project', slug: 'approveit' }],
-  },
-  recompia: {
-    en: 'I contributed NixOS packaging, a development shell, setup docs and an Indonesian translation to Recompia.',
-    id: 'Saya berkontribusi pada pengemasan NixOS, shell pengembangan, dokumentasi penyiapan dan terjemahan bahasa Indonesia untuk Recompia.',
-    actions: [{ type: 'github' }],
-  },
-  infrastructure: {
-    en: 'I run Docker services, bots and AI tools on Debian, with backups, storage monitoring and Tailscale.',
-    id: 'Saya menjalankan layanan Docker, bot dan alat AI di Debian, serta mengelola pencadangan, pemantauan penyimpanan dan Tailscale.',
-    actions: [{ type: 'project', slug: 'fidzhome' }],
   },
   cv: { en: 'You can download my CV here.', id: 'CV saya bisa diunduh di sini.', actions: [{ type: 'cv' }] },
   contact: {
@@ -53,128 +38,53 @@ const profile: Record<string, Fact> = {
   },
 };
 
-// Curated profile facts already cover these experience entries so we avoid duplicate facts.
-const curatedExperience: Record<string, string> = {
-  'client-work': 'clients',
-  recompia: 'recompia',
-  fidzhome: 'infrastructure',
-};
-
-// Optional Indonesian translations aligned with content/projects.
-// New published projects work automatically using English copy until translated here.
-type ProjectTranslation = {
-  summary: string;
-  status: string;
-  detail: string;
-  noteTitle: string;
-  statusNote?: string;
-};
-
-const translations: Record<string, ProjectTranslation> = {
-  approveit: {
-    summary: 'Aplikasi persetujuan dokumen untuk sekolah dan kantor yang berjalan di server klien.',
-    status: 'Aplikasi sudah digunakan, kode sumber privat. Patch streaming PDF sudah disiapkan dan belum diterapkan.',
-    statusNote: 'The PDF streaming patch has not been deployed.',
-    detail: 'Saya menyiapkan patch streaming yang menangani permintaan HTTP Range, dengan caching dan ETag untuk memeriksa apakah salinan dokumen masih terkini.',
-    noteTitle: 'A different delivery path',
-  },
-  'nixos-pulse': {
-    summary: 'Pemeriksaan hanya-baca untuk membantu agen AI menilai mesin NixOS sebelum rebuild.',
-    status: 'Saya menggunakannya sendiri. Kode sumber tersedia untuk umum.',
-    detail: 'Saya membuat server MCP untuk memeriksa kesehatan sistem, kesiapan rebuild, generasi, layanan yang gagal dan input flake.',
-    noteTitle: 'What the agent sees',
-  },
-  'luma-dots': {
-    summary: 'Lapisan khusus untuk KDE Plasma di Wayland dengan notch Quickshell yang bisa dibuka lewat pintasan keyboard.',
-    status: 'Kode sumber masih privat. Proyek disiapkan untuk rilis dengan lisensi MIT.',
-    detail: 'Saya membangun antarmuka dengan QML dan Quickshell. Nix dan Home Manager mengatur konfigurasinya.',
-    noteTitle: 'Two layers',
-  },
-  fidzhome: {
-    summary: 'Server Debian di rumah untuk menjalankan layanan, bot dan alat agen AI.',
-    status: 'Server pribadi di jaringan privat.',
-    detail: 'Saya memantau ruang penyimpanan dan kesehatan SSD, mengelola cadangan serta jaringan privat dengan Tailscale.',
-    noteTitle: 'After deployment',
-  },
-};
-
-const channelTranslations: Record<string, string> = {
-  'profile-gif': 'Saya menggunakan GitHub Actions untuk membuat banner CRT baru di profil saya setiap hari.',
-  ghiffarios: 'Saya menyimpan konfigurasi workstation NixOS dan pengguna bersama dengan flake dan Home Manager.',
-  'niri-dots': 'Saya membuat bar dan peluncur aplikasi untuk niri, window manager yang menggulir ke samping.',
-  raku: 'Tim kami yang beranggotakan lima orang menggunakan Unity dan Vuforia untuk menghadirkan maskot ke augmented reality dalam proyek kuliah.',
-};
-
 function githubAction(href?: string): Action[] {
   return href?.startsWith('https://github.com/') ? [{ type: 'github' }] : [];
 }
 
-function projectNote(study: Study, noteTitle?: string) {
-  return (noteTitle ? study.notes.find(note => note.title === noteTitle) : undefined) ?? study.notes[0];
-}
-
-export function buildKnowledge(source: ChatSource | Study[]) {
-  const { studies, experiences = [], experiments = [] } = Array.isArray(source) ? { studies: source } : source;
-  const published = new Set(studies.map(study => study.slug));
+export function buildKnowledge({ studies, experiences = [], experiments = [] }: ChatSource) {
   const knowledge: Record<string, Fact> = {};
-
-  for (const [id, fact] of Object.entries(profile)) {
-    const actions = fact.actions?.filter(action => action.type !== 'project' || published.has(action.slug));
-    knowledge[id] = { ...fact, actions: actions?.length ? actions : undefined };
+  function add(key: string, fact: Fact) {
+    if (Object.hasOwn(knowledge, key)) throw new Error('Duplicate chat fact: ' + key);
+    knowledge[key] = fact;
   }
+  for (const [id, fact] of Object.entries(profile)) add('profile.' + id, fact);
 
   for (const study of studies) {
-    const { slug, title } = study;
-    const translation = Object.hasOwn(translations, slug) ? translations[slug] : undefined;
+    const { slug, title, chat } = study;
+    const key = 'project.' + slug;
     const actions: Action[] = [{ type: 'project', slug }];
-    const statusEn = `${title} — ${study.status}.${translation?.statusNote ? ' ' + translation.statusNote : ''}`;
-    knowledge[slug] = {
+    const status = `${title} — ${study.status}.${chat?.statusNote ? ' ' + chat.statusNote : ''}`;
+    add(key, {
       en: `${title} — ${study.summary}`,
-      id: translation ? `${title} — ${translation.summary}` : `${title} — ${study.summary}`,
+      id: `${title} — ${chat?.summaryId ?? study.summary}`,
       actions,
-    };
-    knowledge[slug + '.stack'] = {
+    });
+    add(key + '.stack', {
       en: `${title} uses ${study.stack}.`,
       id: `${title} menggunakan ${study.stack}.`,
       actions,
-    };
-    knowledge[slug + '.status'] = {
-      en: statusEn,
-      id: translation ? `${title} — ${translation.status}` : statusEn,
-      actions,
-    };
-    const note = projectNote(study, translation?.noteTitle);
-    if (note) {
-      knowledge[slug + '.detail'] = {
-        en: note.body,
-        id: translation?.detail ?? note.body,
-        actions,
-      };
-    }
+    });
+    add(key + '.status', { en: status, id: chat ? `${title} — ${chat.statusId}` : status, actions });
+    const note = chat ? study.notes.find(item => item.title === chat.noteTitle) : study.notes[0];
+    if (!note) throw new Error(`content/projects/${slug}.yaml: missing chat note "${chat?.noteTitle}"`);
+    add(key + '.detail', { en: note.body, id: chat?.detailId ?? note.body, actions });
   }
 
-  for (const entry of experiences) {
-    if (Object.hasOwn(curatedExperience, entry.slug)) continue;
-    const label = `${entry.title} (${entry.category}${entry.year ? ', ' + entry.year : ''}): ${entry.description}`;
-    const actions = entry.link
-      ? 'project' in entry.link
-        ? published.has(entry.link.project) ? [{ type: 'project', slug: entry.link.project } satisfies Action] : []
-        : githubAction(entry.link.href)
-      : [];
-    knowledge['exp.' + entry.slug] = { en: label, id: label, actions: actions.length ? actions : undefined };
-  }
-
-  for (const entry of experiments) {
-    const header = `${entry.name} (${entry.category}${entry.year ? ', ' + entry.year : ''}): `;
-    const actions = githubAction(entry.href);
-    const idCopy = Object.hasOwn(channelTranslations, entry.slug) ? channelTranslations[entry.slug] : entry.description;
-    knowledge['channel.' + entry.slug] = {
+  for (const entry of [...experiences, ...experiments]) {
+    const experience = 'title' in entry;
+    const title = experience ? entry.title : entry.name;
+    const header = `${title} (${entry.category}${entry.year ? ', ' + entry.year : ''}): `;
+    const link = experience ? entry.link : entry;
+    const actions: Action[] = link && 'project' in link
+      ? [{ type: 'project', slug: link.project }]
+      : githubAction(link?.href);
+    add((experience ? 'exp.' : 'channel.') + entry.slug, {
       en: header + entry.description,
-      id: header + idCopy,
+      id: header + (entry.descriptionId ?? entry.description),
       actions: actions.length ? actions : undefined,
-    };
+    });
   }
-
   return knowledge;
 }
 
@@ -202,49 +112,26 @@ export function validateKnowledge(source: ChatSource) {
     }
   }
 
-  for (const study of studies) {
-    const translation = Object.hasOwn(translations, study.slug) ? translations[study.slug] : undefined;
-    if (!translation) {
-      warnings.push(`content/projects/${study.slug}.yaml: missing Indonesian chat translation (using English fallback)`);
-    } else if (!study.notes.some(note => note.title === translation.noteTitle)) {
-      warnings.push(`content/projects/${study.slug}.yaml: Indonesian detail note "${translation.noteTitle}" not found (using first note)`);
-    }
-  }
-  for (const slug of Object.keys(translations)) {
-    if (!published.has(slug)) {
-      warnings.push(`src/data/knowledge.ts: unused Indonesian translation for unpublished project "${slug}"`);
+  for (const [folder, entries] of [
+    ['projects', studies], ['experience', experiences], ['playground', experiments],
+  ] as const) {
+    for (const entry of entries) {
+      if (!('summary' in entry ? entry.chat : entry.descriptionId)) {
+        warnings.push(`content/${folder}/${entry.slug}.yaml: missing Indonesian chat translation (using English fallback)`);
+      }
     }
   }
 
-  const channelSlugs = new Set(experiments.map(entry => entry.slug));
-  for (const entry of experiments) {
-    if (!Object.hasOwn(channelTranslations, entry.slug)) {
-      warnings.push(`content/playground/${entry.slug}.yaml: missing Indonesian chat translation (using English fallback)`);
-    }
-  }
-  for (const slug of Object.keys(channelTranslations)) {
-    if (!channelSlugs.has(slug)) {
-      warnings.push(`src/data/knowledge.ts: unused Indonesian translation for unpublished channel "${slug}"`);
-    }
-  }
-
-  const experienceSlugs = new Set(experiences.map(entry => entry.slug));
-  for (const [slug, factId] of Object.entries(curatedExperience)) {
-    if (!experienceSlugs.has(slug)) {
-      warnings.push(`src/data/knowledge.ts: curated fact "${factId}" references missing experience "${slug}"`);
-    }
-  }
-
-  return { count: Object.keys(knowledge).length, issues, warnings };
+  return { count: Object.keys(knowledge).length, issues, warnings, knowledge };
 }
 
 // Only send titles and the English saved answers actually used by the chat panel.
-export function getChatContent(source: ChatSource | Study[]) {
-  const { studies } = Array.isArray(source) ? { studies: source } : source;
+export function getChatContent(source: ChatSource) {
+  const { studies } = source;
   const facts = buildKnowledge(source);
   const first = studies.find(item => item.slug === 'nixos-pulse') ?? studies[0];
-  const keys = ['clients', ...(first ? [first.slug] : []), 'availability',
-    ...studies.flatMap(({ slug }) => [slug + '.stack', slug + '.status'])];
+  const keys = ['exp.client-work', ...(first ? ['project.' + first.slug] : []), 'profile.availability',
+    ...studies.flatMap(({ slug }) => ['project.' + slug + '.stack', 'project.' + slug + '.status'])];
   const knowledge: Record<string, Pick<Fact, 'en' | 'actions'>> = {};
   for (const key of keys) {
     const fact = facts[key];

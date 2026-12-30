@@ -43,7 +43,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     await gate.promise;
     return question.includes('available')
       ? { language: 'en', outcome: 'unknown', facts: [] }
-      : { language: 'en', outcome: 'answered', facts: [question === 'Contact' ? 'contact' : 'approveit'] };
+      : { language: 'en', outcome: 'answered', facts: [question === 'Contact' ? 'profile.contact' : 'project.approveit'] };
   }, async token => token === 'qa', true);
 
   await page.route('**/*', async route => {

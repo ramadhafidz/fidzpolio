@@ -22,3 +22,8 @@ notes:
   - title: What stays private
     body: The dashboard preview uses sample data. I keep hostnames, live telemetry, access details and
       the actual network layout private.
+chat:
+  summaryId: Server Debian di rumah untuk menjalankan layanan, bot dan alat agen AI.
+  statusId: Server pribadi di jaringan privat.
+  detailId: Saya memantau ruang penyimpanan dan kesehatan SSD, mengelola cadangan serta jaringan privat dengan Tailscale.
+  noteTitle: After deployment

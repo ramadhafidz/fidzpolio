@@ -1,8 +1,9 @@
 #!/usr/bin/env node
 // Local stdio MCP server for managing fidzpolio YAML content safely.
 // Reuses the exact Zod 4 schemas and AI chat validators used by builds.
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve, sep } from 'node:path';
+import { createHash, randomUUID } from 'node:crypto';
+import { existsSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 import readline from 'node:readline';
 import { parse, stringify } from 'yaml';
 import { z } from 'zod';
@@ -11,11 +12,12 @@ import {
   channelSchema,
   contentSlug,
   experienceSchema,
-  loadPortfolio,
+  assertRegularPath,
+  publicationFlag,
   projectPreviews,
   projectSchema,
 } from '../src/data/content.ts';
-import { validateKnowledge } from '../src/data/knowledge.ts';
+import { checkPublication } from '../src/data/publication.ts';
 
 const collections = {
   projects: { schema: projectSchema, homepageLimit: 3 },
@@ -26,20 +28,27 @@ const collections = {
 const root = resolve(process.env.FIDZPOLIO_ROOT || process.cwd());
 
 function safePath(collection, slug) {
-  if (!Object.hasOwn(collections, collection)) {
+  if (typeof collection !== 'string' || !Object.hasOwn(collections, collection)) {
     throw new Error('collection must be one of: projects, experience, playground');
   }
   const cleanSlug = contentSlug.parse(slug);
-  const base = resolve(root, 'content', collection);
-  const file = resolve(base, cleanSlug + '.yaml');
-  if (!file.startsWith(base + sep)) throw new Error('Path traversal blocked');
+  const file = assertRegularPath(root, 'content', collection, cleanSlug + '.yaml');
   return { file, slug: cleanSlug };
 }
 
 function readRaw(collection, slug) {
   const { file, slug: cleanSlug } = safePath(collection, slug);
   if (!existsSync(file)) throw new Error(`Entry not found: content/${collection}/${cleanSlug}.yaml`);
-  return { file, slug: cleanSlug, data: parse(readFileSync(file, 'utf8')) };
+  const yaml = readFileSync(file, 'utf8');
+  const data = parse(yaml);
+  const flag = publicationFlag.safeParse(data);
+  const validation = flag.success && flag.data.published ? collections[collection].schema.safeParse(data) : flag;
+  return { slug: cleanSlug, data, revision: revision(yaml), valid: validation.success,
+    errors: validation.success ? [] : validation.error.issues };
+}
+
+function revision(yaml) {
+  return yaml === null ? null : createHash('sha256').update(yaml).digest('hex');
 }
 
 function listAll(filterCollection) {
@@ -47,19 +56,16 @@ function listAll(filterCollection) {
   const out = {};
   for (const name of targets) {
     if (!Object.hasOwn(collections, name)) throw new Error('Unknown collection: ' + name);
-    const dir = join(root, 'content', name);
+    const dir = assertRegularPath(root, 'content', name);
     if (!existsSync(dir)) { out[name] = []; continue; }
     out[name] = readdirSync(dir)
       .filter(file => file.endsWith('.yaml'))
       .sort()
       .map(file => {
-        const slug = file.slice(0, -5);
-        const data = parse(readFileSync(join(dir, file), 'utf8'));
-        const isPublished = data?.published === true;
-        const parsed = isPublished ? collections[name].schema.safeParse(data) : null;
+        const { slug, data, valid } = readRaw(name, file.slice(0, -5));
         return {
           slug,
-          published: Boolean(isPublished),
+          published: data?.published === true,
           featured: Boolean(data?.featured),
           order: data?.order ?? null,
           year: data?.year ?? null,
@@ -67,19 +73,57 @@ function listAll(filterCollection) {
           category: data?.category ?? null,
           ...(name === 'projects' ? { preview: data?.preview ?? 'code-tree' } : {}),
           ...(name === 'playground' ? { art: data?.art ?? 'desktop' } : {}),
-          valid: !isPublished || Boolean(parsed?.success),
+          valid,
         };
       });
   }
   return out;
 }
 
-function writeAtomic(file, content) {
-  mkdirSync(dirname(file), { recursive: true });
-  const temp = file + '.tmp-' + process.pid;
-  writeFileSync(temp, content, 'utf8');
-  renameSync(temp, file);
+function mutate(args, deleting) {
+  const { collection, dryRun = false, ifRevision } = args;
+  const { file, slug } = safePath(collection, args.slug);
+  if (typeof dryRun !== 'boolean') throw new Error('dryRun must be boolean');
+  const location = `content/${collection}/${slug}.yaml`;
+  const read = () => existsSync(file) ? readFileSync(file, 'utf8') : null;
+  const lock = join(root, 'content', '.mcp-write.lock');
+  // Serialize writers across stdio clients. Validation only sees the candidate
+  // in memory, so a failed edit never touches a live entry.
+  if (!dryRun) writeFileSync(lock, String(process.pid), { flag: 'wx' });
+  try {
+    const previous = read();
+    if (deleting && previous === null) throw new Error('Entry not found: ' + location);
+    if (ifRevision !== undefined && ifRevision !== revision(previous)) {
+      throw new Error('Entry changed. Read the current revision before editing.');
+    }
+    if (!deleting) publicationFlag.parse(args.data);
+    const yaml = deleting ? null : stringify(args.data);
+    const { chat } = checkPublication(root, { collection, slug, yaml });
+    if (dryRun) return { [deleting ? 'wouldDelete' : 'wouldSave']: location, safe: true,
+      revision: revision(previous), warnings: chat.warnings };
+
+    if (read() !== previous) throw new Error('Entry changed during validation.');
+    if (deleting) {
+      rmSync(file);
+      return { deleted: location };
+    }
+    const temp = file + '.tmp-' + randomUUID();
+    writeFileSync(temp, yaml, { flag: 'wx' });
+    try {
+      renameSync(temp, file);
+    } finally {
+      rmSync(temp, { force: true });
+    }
+    return { saved: location, published: args.data.published, revision: revision(yaml), warnings: chat.warnings };
+  } finally {
+    if (!dryRun) rmSync(lock, { force: true });
+  }
 }
+
+const writeOptions = {
+  dryRun: { type: 'boolean' },
+  ifRevision: { type: ['string', 'null'], description: 'Revision from content_get or dry run. Null requires a new entry.' },
+};
 
 const tools = [
   {
@@ -127,6 +171,7 @@ const tools = [
         collection: { type: 'string', enum: ['projects', 'experience', 'playground'] },
         slug: { type: 'string' },
         data: { type: 'object' },
+        ...writeOptions,
       },
       additionalProperties: false,
     },
@@ -140,7 +185,7 @@ const tools = [
       properties: {
         collection: { type: 'string', enum: ['projects', 'experience', 'playground'] },
         slug: { type: 'string' },
-        dryRun: { type: 'boolean' },
+        ...writeOptions,
       },
       additionalProperties: false,
     },
@@ -153,6 +198,14 @@ const tools = [
 ];
 
 function callTool(name, args = {}) {
+  const tool = tools.find(item => item.name === name);
+  if (!tool || !args || typeof args !== 'object' || Array.isArray(args)
+    || Object.keys(args).some(key => !Object.hasOwn(tool.inputSchema.properties, key))) {
+    throw new Error('Unknown tool or invalid arguments');
+  }
+  if ('collection' in args && (typeof args.collection !== 'string' || !Object.hasOwn(collections, args.collection))) {
+    throw new Error('Unknown collection');
+  }
   switch (name) {
     case 'content_schema': {
       const targets = args.collection ? [args.collection] : Object.keys(collections);
@@ -173,83 +226,20 @@ function callTool(name, args = {}) {
           'Default new unreviewed entries to published: false.',
           'Never include private IPs, internal hostnames, credentials, or unverified metrics.',
           'Do not put URLs or < > [ ] characters in text fields read by AI chat.',
-          'Project screenshots/videos live under public/projects/ and appear on /work/<slug>/ only.',
+          'Keep drafts outside public/. Stage only approved media in public/projects/ before publishing.',
         ],
         schemas,
       };
     }
     case 'content_list':
       return listAll(args.collection);
-    case 'content_get': {
-      const { slug, data } = readRaw(args.collection, args.slug);
-      const isPublished = data?.published === true;
-      const validation = isPublished ? collections[args.collection].schema.safeParse(data) : null;
-      return {
-        collection: args.collection,
-        slug,
-        data,
-        valid: !isPublished || Boolean(validation?.success),
-        errors: validation && !validation.success ? validation.error.issues : [],
-      };
-    }
-    case 'content_upsert': {
-      const { file, slug } = safePath(args.collection, args.slug);
-      if (!args.data || typeof args.data !== 'object' || Array.isArray(args.data)) {
-        throw new Error('data must be a YAML object');
-      }
-      const pubFlag = z.object({ published: z.boolean() }).safeParse(args.data);
-      if (!pubFlag.success) throw new Error('data.published must be a boolean (true or false)');
-      if (pubFlag.data.published) {
-        collections[args.collection].schema.parse(args.data);
-      }
-      const previous = existsSync(file) ? readFileSync(file, 'utf8') : null;
-      writeAtomic(file, stringify(args.data));
-      try {
-        const portfolio = loadPortfolio(root);
-        const chat = validateKnowledge(portfolio);
-        if (chat.issues.length) throw new Error(chat.issues.join('\n'));
-        return {
-          saved: `content/${args.collection}/${slug}.yaml`,
-          published: pubFlag.data.published,
-          warnings: chat.warnings,
-        };
-      } catch (error) {
-        // Roll back atomically so invalid published writes never corrupt the repo.
-        if (previous === null) rmSync(file, { force: true });
-        else writeAtomic(file, previous);
-        throw error;
-      }
-    }
-    case 'content_delete': {
-      const { file, slug } = safePath(args.collection, args.slug);
-      if (!existsSync(file)) throw new Error(`Entry not found: content/${args.collection}/${slug}.yaml`);
-      const previous = readFileSync(file, 'utf8');
-      if (args.collection === 'projects') {
-        const expDir = join(root, 'content', 'experience');
-        if (existsSync(expDir)) {
-          for (const entry of readdirSync(expDir).filter(f => f.endsWith('.yaml'))) {
-            const parsed = parse(readFileSync(join(expDir, entry), 'utf8'));
-            if (parsed?.published === true && parsed?.link?.project === slug) {
-              throw new Error(`Cannot delete projects/${slug}: referenced by experience/${entry}`);
-            }
-          }
-        }
-      }
-      if (args.dryRun) {
-        return { wouldDelete: `content/${args.collection}/${slug}.yaml`, safe: true };
-      }
-      rmSync(file);
-      try {
-        loadPortfolio(root);
-        return { deleted: `content/${args.collection}/${slug}.yaml` };
-      } catch (error) {
-        writeAtomic(file, previous);
-        throw error;
-      }
-    }
+    case 'content_get':
+      return { collection: args.collection, ...readRaw(args.collection, args.slug) };
+    case 'content_upsert':
+    case 'content_delete':
+      return mutate(args, name === 'content_delete');
     case 'content_check': {
-      const portfolio = loadPortfolio(root);
-      const chat = validateKnowledge(portfolio);
+      const { portfolio, chat } = checkPublication(root);
       return {
         projects: { published: portfolio.studies.length, homepage: portfolio.selected.map(p => p.slug) },
         experience: { published: portfolio.experiences.length, homepage: portfolio.records.map(p => p.slug) },
@@ -274,6 +264,9 @@ rl.on('line', line => {
     msg = JSON.parse(line);
   } catch {
     return send({ jsonrpc: '2.0', id: null, error: { code: -32700, message: 'Parse error' } });
+  }
+  if (!msg || typeof msg !== 'object' || Array.isArray(msg)) {
+    return send({ jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid Request' } });
   }
   if (msg.id === undefined) return; // Notification
   try {

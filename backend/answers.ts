@@ -47,8 +47,8 @@ function suggestions(lang: Language, project?: string) {
     : [`What’s the stack for ${project}?`, `What’s the status of ${project}?`];
   const lead = studies[0]?.title;
   return lang === 'id'
-    ? [...(lead ? [`Apa itu ${lead}?`] : []), 'Apa kontribusimu di Recompia?', 'Bagaimana cara menghubungi Hafidz?']
-    : [...(lead ? [`What is ${lead}?`] : []), 'How did you contribute to Recompia?', 'How can I reach Hafidz?'];
+    ? [...(lead ? [`Apa itu ${lead}?`] : []), ...(knowledge['exp.recompia'] ? ['Apa kontribusimu di Recompia?'] : []), 'Bagaimana cara menghubungi Hafidz?']
+    : [...(lead ? [`What is ${lead}?`] : []), ...(knowledge['exp.recompia'] ? ['How did you contribute to Recompia?'] : []), 'How can I reach Hafidz?'];
 }
 
 function fallback(lang: Language, outcome: 'unknown' | 'off-topic'): Answer {
@@ -72,7 +72,7 @@ export async function respond(query: Query, model: Model): Promise<{ language: L
     || !['answered', 'unknown', 'off-topic'].includes(selection.outcome)
     || (selection.language !== 'id' && selection.language !== 'en')) throw new Error('Malformed classification');
   const { language, facts, outcome } = selection;
-  const missingAvailability = !Object.hasOwn(knowledge, 'availability')
+  const missingAvailability = !Object.hasOwn(knowledge, 'profile.availability')
     && /\b(your availability|(?:you|hafidz) (?:currently )?available|available for (?:work|freelance|hire)|taking (?:on )?(?:new )?(?:clients|work)|(?:kamu|hafidz) tersedia|menerima proyek)\b/i.test(query.question);
   if (outcome !== 'answered' || missingAvailability || !facts.length || !facts.every(id => typeof id === 'string' && Object.hasOwn(knowledge, id))) {
     const kind = outcome === 'off-topic' ? outcome : 'unknown';
@@ -81,15 +81,15 @@ export async function respond(query: Query, model: Model): Promise<{ language: L
 
   const selected = [...new Set<string>(facts)].map(id => knowledge[id]);
   const actions = selected.flatMap(f => f.actions ?? []);
-  const unique = [...new Map(actions.map(a => [a.type === 'project' ? a.slug : a.type, a])).values()];
+  const unique = [...new Map(actions.map(a => [a.type === 'project' ? 'project.' + a.slug : a.type, a])).values()];
   const project = unique.find(a => a.type === 'project');
   const reply = parseAnswer({
     answer: selected.map(f => f[language]).join(' '),
-    mood: project || facts.some(id => id === 'recompia' || id.startsWith('exp.')) ? 'proud'
-      : facts.includes('contact') ? 'wave' : 'talking',
+    mood: project || facts.some(id => id.startsWith('exp.')) ? 'proud'
+      : facts.includes('profile.contact') ? 'wave' : 'talking',
     actions: unique,
     suggestions: suggestions(language, studies.find(s => s.slug === project?.slug)?.title),
   }, studySlugs);
-  if (!reply) throw new Error('Invalid fact combination');
+  if (!reply) return { language, outcome: 'unknown', reply: fallback(language, 'unknown') };
   return { language, outcome, reply };
 }

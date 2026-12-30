@@ -8,3 +8,4 @@ description: I run Docker services on Debian, monitor disk health, manage backup
 link:
   project: fidzhome
   label: Server setup
+descriptionId: Saya menjalankan layanan Docker, bot dan alat AI di Debian, serta mengelola pencadangan, pemantauan penyimpanan dan Tailscale.

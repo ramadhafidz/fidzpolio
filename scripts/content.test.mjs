@@ -1,11 +1,12 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { parse, stringify } from 'yaml';
 import { loadPortfolio } from '../src/data/content.ts';
+import { checkPublication, createCatalog } from '../src/data/publication.ts';
 import { buildKnowledge, getChatContent, validateKnowledge } from '../src/data/knowledge.ts';
 
 const base = { published: true, featured: true, order: 10, category: 'Test' };
@@ -110,14 +111,14 @@ test('chat knowledge syncs new published entries, skips drafts and catches inval
   });
   const portfolio = load();
   const facts = buildKnowledge(portfolio);
-  assert.equal(facts['new-app'].en, 'New App — Sample project.');
-  assert.equal(facts['new-app.stack'].en, 'New App uses TypeScript.');
+  assert.equal(facts['project.new-app'].en, 'New App — Sample project.');
+  assert.equal(facts['project.new-app.stack'].en, 'New App uses TypeScript.');
   assert.deepEqual(facts['exp.new-role'].actions, [{ type: 'project', slug: 'new-app' }]);
   assert.equal(facts['channel.new-tool'].en, 'Pulse UI (Tools, 2026): A small status widget.');
-  assert.equal(Object.hasOwn(facts, 'draft-app'), false);
+  assert.equal(Object.hasOwn(facts, 'project.draft-app'), false);
   const client = getChatContent(portfolio);
   assert.ok(client.studies.some(study => study.slug === 'new-app'));
-  assert.ok(client.knowledge['new-app.stack']);
+  assert.ok(client.knowledge['project.new-app.stack']);
   const ok = validateKnowledge(portfolio);
   assert.deepEqual(ok.issues, []);
   assert.ok(ok.warnings.some(message => message.includes('projects/new-app.yaml')));
@@ -126,7 +127,7 @@ test('chat knowledge syncs new published entries, skips drafts and catches inval
   // Markup or URLs in YAML fail chat validation before deployment.
   add('projects/new-app', { ...project, title: 'New App', summary: 'See https://example.org for more.' });
   const bad = validateKnowledge(load());
-  assert.ok(bad.issues.some(message => message.includes('"new-app"')));
+  assert.ok(bad.issues.some(message => message.includes('"project.new-app"')));
 });
 
 test('the draft command cannot overwrite an entry or escape its collection', t => {
@@ -139,4 +140,63 @@ test('the draft command cannot overwrite an entry or escape its collection', t =
   assert.throws(() => create('example'), /Already exists/);
   assert.throws(() => create('../bad'), /lowercase-slug/);
   assert.equal(load().studies.length, 1);
+});
+
+test('drafts and private media never enter the release catalog or the static asset allowlist', t => {
+  const { root, add } = fixture(t);
+  const media = join(root, 'public', 'draft-only.png');
+  mkdirSync(join(root, 'private'));
+  writeFileSync(join(root, 'private', 'draft-only.png'), 'secret-marker');
+  add('projects/draft', { published: false, title: 'secret-marker', media: { image: '/draft-only.png' } });
+  assert.doesNotMatch(JSON.stringify(createCatalog(root)), /secret-marker|sample\.png|draft-only/);
+  writeFileSync(media, 'secret-marker');
+  assert.throws(() => checkPublication(root), /Unapproved public file/);
+  assert.throws(() => createCatalog(root), /Unapproved public file/);
+  rmSync(media);
+  symlinkSync(join(root, 'private'), join(root, 'public', 'shortcut'), 'dir');
+  assert.throws(() => checkPublication(root), /Unapproved public file/);
+});
+
+test('source edits, unpublishing and project slugs cannot leave stale or shadowed chat facts', t => {
+  const { add, root, load } = fixture(t);
+  for (const slug of ['contact', 'availability', 'clients', 'constructor']) {
+    add('projects/' + slug, { ...project, title: 'New ' + slug });
+  }
+  const role = { ...base, title: 'Client', description: 'Current role', descriptionId: 'Pekerjaan sekarang' };
+  add('experience/client-work', role);
+  const { knowledge } = createCatalog(root);
+  assert.match(knowledge['profile.contact'].en, /email/);
+  assert.match(knowledge['project.contact'].en, /New contact/);
+  assert.match(knowledge['profile.availability'].en, /freelance/);
+  assert.match(knowledge['exp.client-work'].id, /Pekerjaan sekarang/);
+  assert.ok(getChatContent(load()).knowledge['exp.client-work']);
+  add('experience/client-work', { ...role, description: 'Updated role' });
+  assert.match(createCatalog(root).knowledge['exp.client-work'].en, /Updated role/);
+  add('experience/client-work', { published: false });
+  add('projects/contact', { published: false });
+  for (const data of [createCatalog(root), getChatContent(load())]) {
+    assert.doesNotMatch(JSON.stringify(data), /exp\.client-work|project\.contact|New contact|Pekerjaan sekarang|ApproveIt|Recompia/);
+  }
+  const { studies } = load();
+  assert.throws(() => buildKnowledge({ studies: [...studies, studies[0]] }), /Duplicate chat fact/);
+});
+
+test('CLI and release checks reject incompatible facts, private links and oversized slugs', t => {
+  const { add, root } = fixture(t);
+  const cli = command => execFileSync(process.execPath, [
+    '--experimental-strip-types', resolve('scripts/content.mjs'), command,
+  ], { cwd: root, stdio: 'pipe' });
+  cli('catalog');
+  assert.deepEqual(JSON.parse(readFileSync(join(root, 'build/chat-catalog.json'), 'utf8')),
+    JSON.parse(JSON.stringify(createCatalog(root))));
+  add('projects/example', { ...project, summary: 'Visit https://example.org' });
+  for (const command of ['check', 'catalog']) assert.throws(() => cli(command), /fails wire validation/);
+  assert.throws(() => readFileSync(join(root, 'build/chat-catalog.json')), /ENOENT/);
+  for (const demoUrl of ['https://localhost', 'https://intranet.local', 'https://192.168.0.1', 'https://a:b@example.org']) {
+    add('projects/example', { ...project, demoUrl });
+    assert.throws(() => checkPublication(root), /public domain/);
+  }
+  add('projects/example', project);
+  add('projects/' + 'a'.repeat(81), project);
+  assert.throws(() => checkPublication(root), /80/);
 });

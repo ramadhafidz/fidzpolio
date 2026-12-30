@@ -1,5 +1,5 @@
 import { cache } from 'react';
-import { loadPortfolio } from './content';
+import { checkPublication } from './publication';
 
 // Share the same entries across metadata, layout and page within a render.
-export const getPortfolio = cache(() => loadPortfolio());
+export const getPortfolio = cache(() => checkPublication().portfolio);

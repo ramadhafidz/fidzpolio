@@ -49,7 +49,7 @@ npm run content:new -- experience my-role
 npm run content:new -- playground my-experiment
 ```
 
-Use lowercase letters, numbers and hyphens in the filename. Keep the name stable after publishing. For example, `content/projects/my-project.yaml` creates `/work/my-project/`.
+Use at most 80 lowercase letters, numbers and hyphens before the file extension. Keep the name stable after publishing. For example, `content/projects/my-project.yaml` creates `/work/my-project/`.
 
 | Field | Effect |
 | --- | --- |
@@ -68,9 +68,16 @@ Every published experience appears on the [full timeline](src/app/experience/pag
 - **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
 - **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Both `/` and `/playground/` render interactive 100% web-component CRT previews. Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
 
-Run `npm run content:check` to validate published entries, local media, internal links, and AI chat facts, and see the homepage order. For AI-assisted editing, run the local stdio MCP server (`npm run content:mcp`) and follow [skills/fidzpolio-content/SKILL.md](skills/fidzpolio-content/SKILL.md). Published projects, experience entries, and playground channels sync to the AI chat automatically; optional Indonesian translations live in [src/data/knowledge.ts](src/data/knowledge.ts).
+### Publishing safely
 
-Drafts are excluded from the website. Keep sensitive information out of the repository. Every file under [public/](public/) ships with the site, even when an unpublished entry references it.
+Keep confidential material outside this repository. For local staging, `private/` is ignored by Git and Docker. A YAML draft can still be read by anyone with repository access and by the local content editor. Never put sensitive data in a draft.
+
+- Stage only approved media in `public/projects/`. A published entry must reference each file. When retiring a project, move its unshared files out of `public/` before validating the removal. The editor never deletes media. Keep shared files while another published project references them.
+- Use PNG, JPEG, WebP, AVIF or GIF images, MP4 or WebM video, and VTT captions. Review external HTTPS destinations manually. Domain syntax checks cannot determine whether the content is safe to share.
+- `npm run content:check` verifies all published entries, links, assets and chat facts. Both `npm run build` and `npm run chat:catalog` run the same checks. Unexpected public files and symlinks stop publication. Review and add intentional site-wide files to [the asset list](src/data/publication.ts). Everything in `public/` can be served by the development server.
+- Add optional Indonesian text to each YAML entry. Experiences and channels use `descriptionId`. Projects use the `chat` block shown in [ApproveIt](content/projects/approveit.yaml). Update translations along with the source text, or omit them for English fallback. Rebuild the [backend catalog and container](backend/README.md#install-one-container-on-fidzhome) for the same revision as the static site.
+
+For AI-assisted editing, start stdio with `npm run --silent content:mcp`. Follow [the editing guide](skills/fidzpolio-content/SKILL.md). Both mutations support `dryRun: true`. Pass the returned `revision` as `ifRevision` to detect another editor’s changes. Use `null` for create-only. If a forced shutdown leaves `content/.mcp-write.lock`, verify that its recorded process is no longer running before removing that lock.
 
 ## Verify changes
 

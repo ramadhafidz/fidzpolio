@@ -29,3 +29,9 @@ notes:
     body: The approval application is deployed. The streaming change is a prepared patch. My next check
       would compare peak PHP memory and time to first preview on the same document before and after
       the change.
+chat:
+  summaryId: Aplikasi persetujuan dokumen untuk sekolah dan kantor yang berjalan di server klien.
+  statusId: Aplikasi sudah digunakan, kode sumber privat. Patch streaming PDF sudah disiapkan dan belum diterapkan.
+  statusNote: The PDF streaming patch has not been deployed.
+  detailId: Saya menyiapkan patch streaming yang menangani permintaan HTTP Range, dengan caching dan ETag untuk memeriksa apakah salinan dokumen masih terkini.
+  noteTitle: A different delivery path

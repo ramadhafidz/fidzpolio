@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
@@ -97,7 +97,7 @@ test('MCP server exposes Zod schemas, lists entries, safely upserts, and blocks 
   });
   assert.equal(badSlug.isError, true);
 
-  // Invalid URL in AI-chat-facing summary rolls back automatically.
+  // Invalid URL in AI-chat-facing summary is rejected before saving.
   const badChat = await client.tool('content_upsert', {
     collection: 'projects',
     slug: 'bad-url',
@@ -105,13 +105,13 @@ test('MCP server exposes Zod schemas, lists entries, safely upserts, and blocks 
   });
   assert.equal(badChat.isError, true);
 
-  const afterRollback = await client.tool('content_list', { collection: 'projects' });
-  assert.equal(afterRollback.data.projects.some(entry => entry.slug === 'bad-url'), false);
+  const afterRejection = await client.tool('content_list', { collection: 'projects' });
+  assert.equal(afterRejection.data.projects.some(entry => entry.slug === 'bad-url'), false);
 
   // Deleting a referenced project is rejected.
   const blockedDelete = await client.tool('content_delete', { collection: 'projects', slug: 'example' });
   assert.equal(blockedDelete.isError, true);
-  assert.match(blockedDelete.data, /referenced by experience\/job\.yaml/);
+  assert.match(blockedDelete.data, /experience\/job\.yaml: unknown or unpublished project/);
 
   // Dry-run and actual delete on unreferenced draft succeed.
   const dry = await client.tool('content_delete', { collection: 'projects', slug: 'wip-app', dryRun: true });
@@ -122,4 +122,53 @@ test('MCP server exposes Zod schemas, lists entries, safely upserts, and blocks 
   const check = await client.tool('content_check', {});
   assert.equal(check.isError, false);
   assert.deepEqual(check.data.chat.issues, []);
+});
+
+test('dry runs and writes enforce the same portfolio rules without touching invalid entries', async t => {
+  const root = setupTempRoot(t);
+  const client = mcpClient(root);
+  t.after(() => client.close());
+  const target = { collection: 'experience', slug: 'job' };
+  const path = join(root, 'content/experience/job.yaml');
+  const original = readFileSync(path, 'utf8');
+  for (const dryRun of [true, false]) {
+    const deletion = await client.tool('content_delete', { ...target, dryRun });
+    assert.equal(deletion.isError, true);
+    assert.match(deletion.data, /at least one published entry/);
+    const edit = await client.tool('content_upsert', {
+      ...target, dryRun, data: { ...base, title: 'Job', description: 'Visit https://example.org' },
+    });
+    assert.equal(edit.isError, true);
+    assert.match(edit.data, /fails wire validation/);
+    assert.equal(readFileSync(path, 'utf8'), original);
+  }
+  const preview = await client.tool('content_upsert', {
+    ...target, dryRun: true, data: { ...base, title: 'New job', description: 'Updated' },
+  });
+  assert.equal(preview.data.safe, true);
+  assert.equal(readFileSync(path, 'utf8'), original);
+  const changed = stringify({ ...base, title: 'Edited outside MCP', description: 'Updated' });
+  writeFileSync(path, changed);
+  const conflict = await client.tool('content_upsert', {
+    ...target, ifRevision: preview.data.revision, data: { ...base, title: 'New job', description: 'Updated' },
+  });
+  assert.match(conflict.data, /Entry changed/);
+  assert.equal(readFileSync(path, 'utf8'), changed);
+});
+
+test('missing publication flags are invalid and symlinks are never read as entries', async t => {
+  const root = setupTempRoot(t);
+  const client = mcpClient(root);
+  t.after(() => client.close());
+  const folder = join(root, 'content/experience');
+  const target = { collection: 'experience', slug: 'other' };
+  const path = join(folder, 'other.yaml');
+  writeFileSync(path, 'publshed: false');
+  assert.equal((await client.tool('content_get', target)).data.valid, false);
+  const list = await client.tool('content_list', { collection: 'experience' });
+  assert.equal(list.data.experience.find(item => item.slug === target.slug).valid, false);
+  rmSync(path);
+  symlinkSync(join(folder, 'job.yaml'), path);
+  assert.match((await client.tool('content_get', target)).data, /Symbolic links/);
+  assert.match((await client.tool('content_delete', target)).data, /Symbolic links/);
 });

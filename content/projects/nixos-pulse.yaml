@@ -28,3 +28,8 @@ notes:
   - title: In daily use
     body: I installed nixos-pulse in my own NixOS agent setup. The accompanying skills describe how to
       use the checks during maintenance and configuration changes.
+chat:
+  summaryId: Pemeriksaan hanya-baca untuk membantu agen AI menilai mesin NixOS sebelum rebuild.
+  statusId: Saya menggunakannya sendiri. Kode sumber tersedia untuk umum.
+  detailId: Saya membuat server MCP untuk memeriksa kesehatan sistem, kesiapan rebuild, generasi, layanan yang gagal dan input flake.
+  noteTitle: What the agent sees

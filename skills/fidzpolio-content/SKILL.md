@@ -5,7 +5,7 @@ description: Add, edit, validate, or delete portfolio entries in fidzpolio (proj
 
 # Managing fidzpolio Content
 
-Use the local stdio MCP server (`npm run content:mcp`) whenever available. Always call `content_schema` before creating or modifying an entry so you never guess required fields or presets.
+Use the local stdio MCP server (`npm run --silent content:mcp`) whenever available. Always call `content_schema` before creating or modifying an entry so you never guess required fields or presets.
 
 ## Collections
 
@@ -39,9 +39,10 @@ Use the local stdio MCP server (`npm run content:mcp`) whenever available. Alway
 
 1. Never commit secrets, API keys, private IPs, internal hostnames, credentials, or unverified metrics/client names.
 2. Never put URLs or `< > [ ]` characters in prose fields read by the AI chat (`title`, `summary`, `stack`, `status`, `description`, `notes[].body`).
-3. Always use lowercase kebab-case slugs (`^[a-z0-9]+(?:-[a-z0-9]+)*$`).
-4. Before deleting a project, run `content_delete` with `dryRun: true` or check `experience` references.
-5. Work on a feature branch—never push directly to `main`.
+3. Limit slugs to 80 characters and use lowercase kebab-case (`^[a-z0-9]+(?:-[a-z0-9]+)*$`).
+4. Preview edits and deletions with `dryRun: true`. Reuse the returned revision as `ifRevision` on the write. Use null for create-only. Resolve references and keep at least one published featured item per collection.
+5. Keep private material outside the repository. Only stage approved files under `public/projects/`. Before unpublishing, move unshared assets out of `public/` without deleting the originals.
+6. Work on a feature branch—never push directly to `main`.
 
 ## Validation Workflow
 
@@ -50,7 +51,8 @@ After any content change, run:
 ```bash
 npm run content:check
 npm run test:content
+npm run test:mcp
 npm --prefix backend test
 ```
 
-Check any Indonesian translation warnings printed by `content:check` and update `src/data/knowledge.ts` if bilingual parity is requested.
+Keep translations in each YAML entry. Projects use `chat.summaryId`, `chat.statusId`, `chat.noteTitle` and `chat.detailId` with an optional English `chat.statusNote`. For experience and playground use `descriptionId`. Remove outdated translations for English fallback. Regenerate the validated backend snapshot with `npm run chat:catalog` when packaging a release.

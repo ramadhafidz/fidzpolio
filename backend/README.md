@@ -4,7 +4,7 @@ Cloudflare Pages serves the static site. The chat opens on demand and calls a se
 
 ## Prepare the content and credentials
 
-1. Review [the bilingual facts](../src/data/knowledge.ts), especially the semester. Add verified education details, a skills list and an `availability` entry at the owner TODOs. Leave unconfirmed facts out. The chat already works without these additions.
+1. Review [the bilingual facts](../src/data/knowledge.ts), especially the semester. Confirm that education, skills and availability are current. Check project and experience translations in the relevant YAML files.
 2. Create a [Managed Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) for **ramadhafidz.cv**. Keep its secret on fidzhome. Only the site key goes to Pages. The [widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/) uses action `chat`. The service [checks the token, action and hostname](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) before accepting a question.
 3. Choose an OpenAI-compatible provider with Chat Completions, JSON object mode and `max_tokens` support. Public providers must be HTTPS; plain HTTP is accepted only for a private host, which is how the local 9router-go combo on fidzhome is reached (`http://host.docker.internal:20128/v1`, model `fidzfolio-cv`, with a dedicated 9router API key). Obtain a model ID and API key. Review the provider's retention policy and configure a spending limit there too. Questions and up to four prior questions go to that provider. Cloudflare processes the challenge.
 4. Keep secrets in a password manager and enter them directly in the server's editor. Never put credentials in chat, Git, shell arguments, the public build, or a screenshot.
@@ -14,10 +14,18 @@ Cloudflare Pages serves the static site. The chat opens on demand and calls a se
 Use an account with Docker Compose access and write access to the apps directory. From the reviewed checkout on your development machine, export the files for the **same revision** you intend to release. Run the following from the repository root. Replace `fidzhome` with your own SSH alias if needed.
 
 ```sh
+# Start from a clean, reviewed checkout with npm ci completed.
+set -eu
+npm run chat:catalog
+bundle=$(mktemp -d)
+git archive HEAD .dockerignore docker-compose.yml backend src/data/chat.ts |
+  tar -xf - -C "$bundle"
+mkdir "$bundle/build"
+cp build/chat-catalog.json "$bundle/build/"
 app=/opt/fidzhome/compose/03-apps/fidzfolio-ai-chat
 ssh fidzhome "mkdir -p '$app'"
-git archive HEAD .dockerignore docker-compose.yml backend src/data content public |
-  ssh fidzhome "tar -xf - -C '$app'"
+tar -cf - -C "$bundle" . | ssh fidzhome "tar -xf - -C '$app'"
+
 ```
 
 On fidzhome, the Compose file must now be at `/opt/fidzhome/compose/03-apps/fidzfolio-ai-chat/docker-compose.yml`. For the first installation only, create the private file and edit it locally.
@@ -64,7 +72,9 @@ To stop the service, run `docker compose stop chat`. The contact fallback remain
 
 ## Facts and safeguards
 
-The Docker build copies the same [knowledge](../src/data/knowledge.ts), [content collections](../content/) (`projects`, `experience`, `playground`), public asset index (for `loadPortfolio` validation), owner and role, and [wire contract](../src/data/chat.ts) used in the repository. There is no independent JSON snapshot to synchronize. Keep only the current revision’s YAML files in the remote content folders. Extracting an archive over an existing directory leaves renamed or removed files behind. After content changes, run `npm run content:check`, repeat the archive transfer and `docker compose up -d --build`. All published projects, non-curated experience entries, and playground channels sync automatically, using English fallback copy until optional Indonesian translations are added in [knowledge.ts](../src/data/knowledge.ts). The placeholder project array is never used as knowledge.
+`npm run chat:catalog` writes the published project titles, slugs and bilingual chat facts to `build/chat-catalog.json`. Regenerate it for each release. If validation fails, fix the source before retrying. The release bundle replaces the entire catalog at a fixed path. The Dockerfile requires that file and copies only the runtime files and shared chat contract. Older YAML and media left by a previous deployment are outside the Docker allowlist. Preserve the private environment file and the existing Compose project and volume.
+
+After edits, renames, unpublishing or deletion, repeat the transfer and `docker compose up -d --build`. Rebuilding the static site alone does not update the running chat service. Local development reads validated YAML directly when `CHAT_CATALOG_FILE` is unset.
 
 The model classifies the question and picks up to three fact IDs. Server code chooses only the associated approved text, actions, mood and follow-ups. The browser resolves links from the portfolio. Unknown facts offer direct contact. A classifier can still choose an irrelevant entry or misidentify the language. Check real questions before expanding the catalog.
 

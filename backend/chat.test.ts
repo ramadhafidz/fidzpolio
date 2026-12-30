@@ -10,7 +10,7 @@ import { createModel, respond, type Model } from './answers.ts';
 import { cooldownMs, dayMs, openStore } from './store.ts';
 
 const answer = { answer: 'Hello', mood: 'idle', actions: [], suggestions: [] };
-const selection = { language: 'en', outcome: 'answered', facts: ['approveit'] };
+const selection = { language: 'en', outcome: 'answered', facts: ['project.approveit'] };
 const query = { question: 'Have you built a document approval app?', history: [] };
 const origin = 'https://ramadhafidz.cv';
 const headers = { Origin: origin, 'Content-Type': 'application/json', 'CF-Connecting-IP': '192.0.2.1' };
@@ -59,13 +59,13 @@ test('unknowns and hallucinated or placeholder IDs get direct contact in the req
 });
 
 test('availability answers from the confirmed fact without blocking source questions', async () => {
-  const mock = async () => ({ ...selection, facts: ['availability'] });
+  const mock = async () => ({ ...selection, facts: ['profile.availability'] });
   const ask = (question: string) => respond({ question, history: [] }, mock);
   const result = await ask('Are you available for freelance work?');
   assert.equal(result.outcome, 'answered');
   assert.match(result.reply.answer, /freelance work and internships/);
   const source = await respond({ question: 'Is the ApproveIt source available?', history: [] },
-    async () => ({ ...selection, facts: ['approveit.status'] }));
+    async () => ({ ...selection, facts: ['project.approveit.status'] }));
   assert.equal(source.outcome, 'answered');
 });
 

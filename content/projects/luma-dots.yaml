@@ -25,3 +25,8 @@ notes:
   - title: Preparing a release
     body: I tested a clean activation successfully and prepared the project for a public release under
       the MIT license. The repository is still private.
+chat:
+  summaryId: Lapisan khusus untuk KDE Plasma di Wayland dengan notch Quickshell yang bisa dibuka lewat pintasan keyboard.
+  statusId: Kode sumber masih privat. Proyek disiapkan untuk rilis dengan lisensi MIT.
+  detailId: Saya membangun antarmuka dengan QML dan Quickshell. Nix dan Home Manager mengatur konfigurasinya.
+  noteTitle: Two layers

@@ -291,7 +291,7 @@ export default function Panel({ launcher, open, dismiss }: Props) {
           </div>
           <div id="chat-note" className={styles.note} role="status">
             {tooLong ? `Remove ${length - questionLimit} character${length - questionLimit === 1 ? '' : 's'} to send.` : notice ||
-              (length > 400 ? `${length} / ${questionLimit} characters` : 'Questions are saved for 30 days. Leave out personal details.')}
+              (length > 400 ? `${length} / ${questionLimit} characters` : 'The AI provider receives your question and up to 4 previous ones. We save questions for 30 days. Avoid personal details.')}
           </div>
         </form>}
       </div>
