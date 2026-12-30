@@ -58,6 +58,22 @@ test('timeline groups newest years first without reordering the homepage', t => 
   assert.deepEqual(records.map(entry => entry.slug), ['previous', 'latest', 'job']);
 });
 
+test('playground lineup keeps featured picks first and excludes drafts', t => {
+  const { add, load } = fixture(t);
+  const item = { ...base, name: 'Channel', description: 'Experiment' };
+  add('playground/draft', { ...item, published: false, order: 0 });
+  add('playground/extra-first', { ...item, featured: false, order: 1 });
+  add('playground/pick-last', { ...item, order: 20 });
+  add('playground/pick-a', { ...item, order: 5 });
+  add('playground/pick-b', { ...item, order: 5 });
+  add('playground/extra-late', { ...item, featured: false, order: 30 });
+  const { lineup, channels } = load();
+  assert.deepEqual(lineup.map(entry => entry.slug), [
+    'pick-a', 'pick-b', 'demo', 'pick-last', 'extra-first', 'extra-late',
+  ]);
+  assert.deepEqual(channels.map(entry => entry.slug), ['pick-a', 'pick-b', 'demo', 'pick-last']);
+});
+
 test('drafts can be incomplete and cannot become public link targets', t => {
   const { add, load } = fixture(t);
   add('projects/draft', { published: false, featured: true, order: 0 });

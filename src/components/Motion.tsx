@@ -173,6 +173,9 @@ export function Motion() {
       }, ({ conditions }) => {
         if (!conditions?.motion) return;
         if (conditions.wide) return animateChapters(chapters);
+        if (location.hash === '#play-monitor') {
+          document.getElementById('play-monitor')?.scrollIntoView({ behavior: 'instant' });
+        }
         chapters.querySelectorAll<HTMLElement>('.chapter:has(.chapter-mascot)').forEach(panel => {
           animateChapterMascot(panel);
         });
@@ -198,7 +201,7 @@ export function Motion() {
 
     media.add('(prefers-reduced-motion: no-preference)', () => {
       // Filtering or changing layout moves the footer without resizing the window.
-      const archive = document.querySelector('.archive');
+      const archive = document.querySelector('.archive, .channel-guide');
       const resize = archive && new ResizeObserver(() => ScrollTrigger.refresh());
       if (archive) resize?.observe(archive);
       const interactions = Array.from(

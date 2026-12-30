@@ -279,7 +279,7 @@ button { cursor: pointer; }
 /* Editorial spreads */
 .chapter-inner { padding-block: var(--section-space); }
 .feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(3rem, 11vw, 11rem); align-items: center; }
-.chapter h2, .site-footer h2, .case h1, .case-next, .archive h1, .timeline h1 {
+.chapter h2, .site-footer h2, .case h1, .case-next, .archive h1, .timeline h1, .channel-guide h1 {
   margin: 0; font-family: var(--f-display); font-size: clamp(3.4rem, 7vw, 6.5rem);
   font-weight: 900; font-stretch: 72%; line-height: 0.87; letter-spacing: -0.055em; text-transform: uppercase;
 }
@@ -430,21 +430,31 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .record a span { transition: transform 180ms var(--ease-out); }
 }
 
-.playground, .site-footer {
+.playground, .channel-guide, .site-footer {
   --c-fg: var(--cream); --c-bg: var(--ink); --c-accent: var(--c-lime);
   --c-muted: #cecbd8; color: var(--cream); background: var(--ink);
 }
-.playground { --rule: color-mix(in srgb, var(--cream) 36%, var(--ink)); }
+.playground, .channel-guide { --rule: color-mix(in srgb, var(--cream) 36%, var(--ink)); }
 .chapters:not(.is-horizontal) .playground::before {
   content: ""; display: block; position: sticky; top: 0; z-index: 2; pointer-events: none;
   height: var(--brand-height); margin-bottom: calc(-1 * var(--brand-height)); background: var(--ink);
 }
-.playground :focus-visible { outline-color: var(--c-lime); }
+.playground :focus-visible, .channel-guide :focus-visible { outline-color: var(--c-lime); }
+.play-index { min-width: 0; }
 .play-index h2 { max-width: 12ch; }
 .channels {
   scroll-margin-top: calc(var(--brand-height) + .75rem);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
 }
+.channels[data-paged=true] { grid-template-rows: repeat(2, 1fr); }
+.channel-footer, .channel-pages { display: flex; align-items: center; }
+.channel-footer { justify-content: space-between; margin-top: .6rem; font-size: .9rem; }
+.channel-pages { margin-left: -.75rem; font-variant-numeric: tabular-nums; }
+.channel-pages button {
+  display: grid; place-items: center; width: 44px; height: 44px; padding: 0; background: none;
+  color: var(--c-lime); border: none;
+}
+.channel-pages button:active { transform: scale(.94); }
 .experiment {
   display: flex; gap: clamp(.5rem, 1vw, 1rem); align-items: center;
   padding: clamp(.7rem, 1.5vw, 1.4rem); min-height: 3.6rem;
@@ -455,12 +465,15 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .experiment:nth-child(even) { border-left: 1px solid var(--rule); }
 .experiment:nth-child(n+3) { border-top: 1px solid var(--rule); }
 .experiment svg { width: 1.05em; height: 1.05em; flex: none; color: var(--c-lime); }
+.experiment span, .crt-art > span, .crt-art b { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.crt-art b { max-width: 63%; }
 .experiment[aria-pressed=true] { color: var(--ink); background: var(--c-lime); }
 .experiment[aria-pressed=true] svg { color: inherit; }
 .experiment:focus-visible { position: relative; z-index: 1; }
 .crt { min-width: 0; scroll-margin-top: calc(var(--brand-height) + 1rem); }
 .crt-frame { position: relative; padding: .65rem .65rem 0; border: 1px solid var(--rule); background: #1d1c23; }
 .crt-screen {
+  --static-duration: 320ms;
   position: relative; isolation: isolate; overflow: hidden; aspect-ratio: 3/2; container-type: inline-size;
   background: radial-gradient(#264218, #10170b); color: var(--c-lime);
 }
@@ -499,6 +512,8 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 #channel-preview { display: grid; margin-top: 1rem; }
 .channel-copy { display: grid; grid-template-columns: 1fr auto; gap: .25rem 1rem; align-items: center; align-content: start; }
 .channel-copy h3 { font-size: clamp(1.55rem, 2.3vw, 2rem); }
+.channel-copy { overflow-wrap: anywhere; }
+.channel-copy :is(a, .mono) { max-width: 12rem; }
 .channel-copy .mono, .channel-copy a { display: flex; align-items: center; min-height: 44px; }
 .channel-copy .mono { color: var(--c-lime); }
 .channel-copy a { font-size: .9rem; }
@@ -507,11 +522,12 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .channel-copy[data-active=false] { visibility: hidden; }
 }
 @media (scripting: none) {
-  .channels, .crt-controls { display: none; }
+  .channels, .channel-pages, .crt-controls { display: none; }
   #channel-preview { gap: 1.5rem; }
 }
 @media (hover: hover) and (pointer: fine) {
   .experiment[aria-pressed=false]:hover { background: #24232b; }
+  .channel-pages button:hover { color: var(--cream); }
   .crt-controls button:hover { color: var(--cream); }
   .crt-frame:has(button:hover) { border-color: var(--c-lime); }
 }
@@ -689,6 +705,10 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .is-horizontal .crt-art { width: min(100%, 66vh); margin: auto; }
 .is-horizontal .crt-art strong { font-size: min(15cqw, 10vh); }
 .is-horizontal .crt-art b { font-size: min(5cqw, 3.3vh); }
+.is-horizontal #channel-preview .channel-copy :is(h3, p) {
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden;
+}
+.is-horizontal #channel-preview .channel-copy h3 { -webkit-line-clamp: 1; }
 @media (max-height: 800px) {
   .is-horizontal .work-chapter .chapter-inner { padding-top: 1rem; }
   .is-horizontal .work-chapter .art { max-width: 76vh; margin-inline: auto; }
@@ -738,8 +758,9 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .footer-links a { justify-self: start; }
   .footer-links a:nth-of-type(even) { justify-self: end; }
   .playground .feature-grid { gap: 1.4rem; }
-  /* Leave room above the 3:2 monitor for the channel buttons on taller phones. */
-  .crt { scroll-margin-top: clamp(calc(var(--brand-height) + 1rem), 100svh - 60vw - 9.5rem, calc(var(--brand-height) + 16.5rem)); }
+  /* Leave room above the 3:2 monitor for the channel buttons and pager. */
+  .crt { scroll-margin-top: clamp(calc(var(--brand-height) + 12.25rem), 100svh - 60vw - 9.5rem, calc(var(--brand-height) + 13.5rem)); }
+  .crt:has(form) { scroll-margin-top: calc(var(--brand-height) + 1rem); }
   .play-index h2 { margin-bottom: 1rem; }
   .experience-actions { margin-top: .75rem; column-gap: 1.1rem; font-size: .9rem; }
   .chapter-inner { padding-block: var(--section-space); }

@@ -2,6 +2,7 @@ import { readFileSync, readdirSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { parse } from 'yaml';
 import { z } from 'zod';
+import { channelsPerPage } from './channels.ts';
 
 const text = z.string().trim().min(1);
 export const contentSlug = z.string().regex(/^[a-z0-9]+(?:-[a-z0-9]+)*$/);
@@ -94,12 +95,15 @@ export function loadPortfolio(root = process.cwd()) {
       throw new Error(`content/experience/${slug}.yaml: unknown or unpublished project "${link.project}"`);
     }
   }
+  // Reserve the first slots for the curated picks, then follow editorial order.
+  const picks = featured(experiments, channelsPerPage, 'playground');
+  const lineup = [...picks, ...experiments.filter(item => !picks.includes(item))];
   return {
-    studies, experiences, experiments,
+    studies, experiences, experiments, lineup,
     // Keep the editorial order within each year and for entries without dates.
     timeline: experiences.toSorted((a, b) => (b.year ?? 0) - (a.year ?? 0)),
     selected: featured(studies, 3, 'projects'),
     records: featured(experiences, 3, 'experience'),
-    channels: featured(experiments, 4, 'playground'),
+    channels: lineup.slice(0, channelsPerPage),
   };
 }

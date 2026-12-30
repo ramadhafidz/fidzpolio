@@ -8,6 +8,8 @@ type Discovery = {
   glyph: IdeaGlyph | null;
   unlocked: boolean;
   screen: Screen;
+  channel: string | null;
+  selectChannel: (slug: string) => void;
   discover: (glyph: IdeaGlyph) => void;
   tune: (screen: Screen) => void;
 };
@@ -28,6 +30,9 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
   const [glyph, setGlyph] = useState<IdeaGlyph | null>(null);
   const [completed, setCompleted] = useState(false);
   const [screen, tune] = useState<Screen>(null);
+  const [selected, setSelected] = useState<string | null>(null);
+  const linked = useSyncExternalStore(noop, () => new URLSearchParams(location.search).get('channel'), () => null);
+  const channel = selected ?? linked;
   const saved = useSyncExternalStore(noop, restored, () => false);
   const unlocked = completed || saved;
 
@@ -47,7 +52,12 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
     }
   }
 
-  return <Context value={{ glyph, unlocked, screen, discover, tune }}>{children}</Context>;
+  function selectChannel(slug: string) {
+    setSelected(slug);
+    tune(null);
+  }
+
+  return <Context value={{ glyph, unlocked, screen, channel, selectChannel, discover, tune }}>{children}</Context>;
 }
 
 export function useDiscovery() {

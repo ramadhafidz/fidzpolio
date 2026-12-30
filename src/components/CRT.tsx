@@ -1,11 +1,12 @@
 'use client';
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import Image from 'next/image';
+import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
+import Link from 'next/link';
+import { channelHref, channelNumber, channelsPerPage } from '@/data/channels';
 import type { Channel, ProjectLink } from '@/data/content';
 import { useDiscovery } from './Discovery';
 import { SecretChannel, SignalPreview } from './SecretChannel';
-import { CRTArt } from './CRTArt';
+import { ChannelFrame } from './ChannelFrame';
 
 const icons = {
   profile: 'M1 2h18v13h-8v2h4v2H5v-2h4v-2H1zm2 2v9h14V4zm5 2h2v1h2v1h2v1h-2v1h-2v1H8z',
@@ -17,51 +18,53 @@ const icons = {
 type Props = { channels: Channel[]; projects: ProjectLink[] };
 
 export function CRT({ channels, projects }: Props) {
-  const { screen: special, glyph, unlocked, tune: setSpecial } = useDiscovery();
-  const [index, setIndex] = useState(0);
+  const { screen: special, glyph, unlocked, tune: setSpecial, channel: selected, selectChannel } = useDiscovery();
+  const index = Math.max(0, channels.findIndex(entry => entry.slug === selected));
+  const page = Math.floor(index / channelsPerPage);
+  const pages = Math.ceil(channels.length / channelsPerPage);
+  const start = page * channelsPerPage;
+  const visible = channels.slice(start, start + channelsPerPage);
   const [play, setPlay] = useState(false);
   const [animate, setAnimate] = useState(false);
   const controls = useRef<HTMLDivElement>(null);
   const monitor = useRef<HTMLDivElement>(null);
-  const screen = useRef<HTMLDivElement>(null);
   const channel = channels[index];
-  const { gif } = channel;
+  const focusChannel = useRef(false);
   const focusMonitor = useRef(false);
 
   // Only transfer focus when the visitor used a monitor control. Unlocking from
   // the hero must never pull focus (or the page) down to Playground.
   useLayoutEffect(() => {
+    // Crossing a page boundary replaces the focused button.
+    if (focusChannel.current) {
+      focusChannel.current = false;
+      controls.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+    }
     if (!focusMonitor.current) return;
     focusMonitor.current = false;
     const target = monitor.current?.querySelector<HTMLElement>('#channel-command, .open-terminal')
-      ?? controls.current?.querySelectorAll('button')[index];
+      ?? controls.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]');
     target?.focus();
   }, [special, index]);
 
-  useEffect(() => {
-    if (!play || !screen.current) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setPlay(false);
-    });
-    observer.observe(screen.current);
-    return () => observer.disconnect();
-  }, [play]);
+  const pageStart = (step: number) => ((page + step + pages) % pages) * channelsPerPage;
 
   function tune(next: number, pointer: boolean) {
     if (next !== index || special) {
-      setSpecial(null);
+      const { slug } = channels[next];
+      selectChannel(slug);
       setPlay(false);
       setAnimate(pointer);
-      setIndex(next);
+      history.replaceState(history.state, '', channelHref(slug));
     }
     // Keep the heading below the fixed navigation if it fits alongside the preview.
-    if (controls.current && monitor.current && screen.current && matchMedia('(max-width: 760px)').matches) {
+    if (controls.current && monitor.current && matchMedia('(max-width: 760px)').matches) {
       const controlsTop = controls.current.getBoundingClientRect().top;
       const margin = parseFloat(getComputedStyle(controls.current).scrollMarginTop);
-      const titleTop = controls.current.parentElement!.getBoundingClientRect().top;
+      const titleTop = controls.current.closest('.play-index')!.getBoundingClientRect().top;
       const overflow = monitor.current.getBoundingClientRect().bottom - innerHeight;
       if (overflow > 0 && controlsTop > margin) {
-        const target = screen.current.getBoundingClientRect().bottom - titleTop + margin <= innerHeight
+        const target = monitor.current.querySelector('.crt-frame')!.getBoundingClientRect().bottom - titleTop + margin <= innerHeight
           ? titleTop : controlsTop;
         if (target > margin) window.scrollBy({ top: target - margin, behavior: pointer ? 'auto' : 'instant' });
       }
@@ -80,10 +83,12 @@ export function CRT({ channels, projects }: Props) {
   }
 
   function navigate(event: KeyboardEvent<HTMLButtonElement>, i: number) {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
     const count = channels.length;
-    const otherRow = i < 2 ? i + 2 : i - 2;
+    const otherRow = i - start < 2 ? i + 2 : i - 2;
     const vertical = otherRow < count ? otherRow : i;
     const keys: Record<string, number> = {
+      PageUp: pageStart(-1), PageDown: pageStart(1),
       ArrowRight: (i + 1) % count, ArrowLeft: (i + count - 1) % count,
       ArrowUp: vertical, ArrowDown: vertical,
       Home: 0, End: count - 1,
@@ -91,47 +96,56 @@ export function CRT({ channels, projects }: Props) {
     const next = keys[event.key];
     if (next === undefined) return;
     event.preventDefault();
+    if (next === index && !special) {
+      controls.current?.querySelector<HTMLButtonElement>('[aria-pressed=true]')?.focus();
+      return;
+    }
+    focusChannel.current = true;
     tune(next, false);
-    controls.current?.querySelectorAll('button')[next].focus();
   }
 
   return (
     <div className="feature-grid">
       <div className="play-index">
         <h2 id="play-title">Built out of curiosity.</h2>
-        <div className="channels" data-entry role="group" aria-label="Playground channels" ref={controls}>
-          {channels.map((entry, i) => (
-            <button key={entry.slug} className="experiment" aria-pressed={!special && index === i}
-              aria-controls="play-monitor" onClick={event => tune(i, event.detail > 0)}
-              onKeyDown={event => navigate(event, i)}>
-              <svg viewBox="0 0 20 20" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={icons[entry.art]} /></svg>
-              {entry.name}
-            </button>
-          ))}
+        <div className="channel-picker" data-entry>
+          <div className="channels" data-paged={pages > 1} role="group" aria-label="Playground channels" ref={controls}>
+            {visible.map((entry, i) => (
+              <button key={entry.slug} className="experiment" aria-pressed={!special && index === start + i}
+                aria-controls="play-monitor" onClick={event => tune(start + i, event.detail > 0)}
+                onKeyDown={event => navigate(event, start + i)}>
+                <svg viewBox="0 0 20 20" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={icons[entry.art]} /></svg>
+                <span>{entry.name}</span>
+              </button>
+            ))}
+          </div>
+          <div className="channel-footer">
+            {pages > 1 && (
+              <div className="channel-pages mono" role="group" aria-label="Channel pages">
+                <button aria-label="Previous channel page" onClick={event => tune(pageStart(-1), event.detail > 0)}>
+                  <svg width="12" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M0 6h3V4h3V2h3V0h3v14H9v-2H6v-2H3V8H0z" /></svg>
+                </button>
+                <span aria-live="polite">{channelNumber(page)} / {channelNumber(pages - 1)}</span>
+                <button aria-label="Next channel page" onClick={event => tune(pageStart(1), event.detail > 0)}>
+                  <svg width="12" viewBox="0 0 12 14" fill="currentColor" aria-hidden="true"><path d="M12 6H9V4H6V2H3V0H0v14h3v-2h3v-2h3V8h3z" /></svg>
+                </button>
+              </div>
+            )}
+            <Link className="text-link" href="/playground/">All channels <span aria-hidden="true">↗</span></Link>
+          </div>
         </div>
       </div>
       <div className="crt" id="play-monitor" ref={monitor}>
         {special === 'terminal' && <SecretChannel projects={projects} exit={exit} />}
         {special === 'preview' && <SignalPreview fixed={glyph === 'check'} exit={exit} />}
         {!special && <>
-          <div className="crt-frame" ref={screen}>
-            <div className="crt-screen" data-animate={animate} key={channel.slug}>
-              {play && gif ? <Image src={gif.src} alt={gif.alt} width={1536} height={1024} unoptimized />
-                : <CRTArt art={channel.art} name={channel.name} label={channel.category} />}
-            </div>
-            <div className="crt-controls mono">
-              <span aria-hidden="true">CH 0{index + 1}</span>
-              <span className="crt-grille" />
-              {unlocked && <button type="button" className="open-terminal" aria-label="Open Channel 00 terminal"
-                onClick={openTerminal}>&gt;_ CH 00</button>}
-              {gif ? <button className="play-gif" type="button" onClick={() => setPlay(!play)}>
-                {play ? '■ Stop preview' : '▶ ' + gif.label}
-              </button> : <span>Concept art</span>}
-            </div>
-          </div>
+          <ChannelFrame channel={channel} index={index} playing={play} onPlay={setPlay} animate={animate}>
+            {unlocked && <button type="button" className="open-terminal" aria-label="Open Channel 00 terminal"
+              onClick={openTerminal}>&gt;_ CH 00</button>}
+          </ChannelFrame>
           <div id="channel-preview" aria-live="polite" aria-atomic="true">
-            {channels.map((entry, i) => (
-              <div key={entry.slug} className="channel-copy" data-active={index === i}>
+            {visible.map((entry, i) => (
+              <div key={entry.slug} className="channel-copy" data-active={index === start + i}>
                 <h3>{entry.name}</h3>
                 {entry.href ? <a className="text-link" href={entry.href}>{entry.link} ↗</a>
                   : entry.status && <span className="mono">{entry.status}</span>}

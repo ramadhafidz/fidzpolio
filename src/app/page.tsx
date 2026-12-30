@@ -19,7 +19,7 @@ export const metadata: Metadata = {
 };
 
 export default function HomePage() {
-  const { studies, selected, records, channels } = getPortfolio();
+  const { studies, selected, records, lineup } = getPortfolio();
   const projectLinks = studies.map(({ slug, title }) => ({ slug, title }));
   const previews = selected.map(({ slug, title, category, stack, summary, media }) =>
     ({ slug, title, category, stack, summary, media }));
@@ -104,7 +104,7 @@ export default function HomePage() {
         <section className="chapter playground" aria-labelledby="play-title">
           <div className="wrap chapter-inner" data-reveal>
             <ChapterMascot action="launch" />
-            <CRT channels={channels} projects={projectLinks} />
+            <CRT channels={lineup} projects={projectLinks} />
           </div>
         </section>
 
