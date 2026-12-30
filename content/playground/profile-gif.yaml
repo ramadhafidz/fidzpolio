@@ -1,0 +1,11 @@
+published: true
+featured: true
+order: 10
+name: Profile GIF
+category: GitHub Actions
+description: I use GitHub Actions to render a new CRT banner for my profile every day.
+art: profile
+href: https://github.com/ramadhafidz
+link: GitHub profile
+chatDescription: Hafidz uses GitHub Actions to render a new CRT banner for his profile every day.
+descriptionId: Hafidz menggunakan GitHub Actions untuk membuat banner CRT baru di profilnya setiap hari.

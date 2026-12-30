@@ -1,0 +1,11 @@
+published: true
+featured: true
+order: 20
+name: ghiffarios
+category: NixOS
+description: I keep my NixOS workstation and user settings together with flakes and Home Manager.
+art: files
+href: https://github.com/ramadhafidz/ghiffarios
+link: Repository
+chatDescription: Hafidz keeps his NixOS workstation and user settings together with flakes and Home Manager.
+descriptionId: Hafidz menyimpan konfigurasi workstation NixOS dan pengguna bersama dengan flake dan Home Manager.

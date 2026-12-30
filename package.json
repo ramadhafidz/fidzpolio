@@ -4,18 +4,28 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "npm run content:check && next build",
+    "chat:catalog": "node --experimental-strip-types scripts/content.mjs catalog",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "content:new": "node --experimental-strip-types scripts/content.mjs new",
+    "content:check": "node --experimental-strip-types scripts/content.mjs check",
+    "content:mcp": "node --experimental-strip-types scripts/content-mcp.mjs",
+    "test:content": "node --experimental-strip-types --test scripts/content.test.mjs",
+    "test:mcp": "node --experimental-strip-types --test scripts/content-mcp.test.mjs",
+    "qa:study": "node scripts/study-qa.mjs",
+    "qa:site": "node scripts/site-qa.mjs",
+    "qa:chat": "node scripts/chat-qa.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",
     "lenis": "^1.3.30",
     "next": "^16.5.0",
-    "ogl": "^1.0.11",
     "react": "^19.3.0",
-    "react-dom": "^19.3.0"
+    "react-dom": "^19.3.0",
+    "yaml": "2.9.1",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^25.0.0",

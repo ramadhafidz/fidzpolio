@@ -4,7 +4,7 @@
   position: fixed;
   z-index: 121;
   inset: calc(var(--offset, 0px) + var(--top)) max(var(--gutter), (100% - var(--max-width)) / 2) auto auto;
-  width: min(27rem, 100% - 1.5rem);
+  width: min(28rem, 100% - 1.5rem);
   max-width: none;
   max-height: none;
   margin: 0;
@@ -75,6 +75,11 @@
   background: var(--ink);
   font-size: clamp(0.55rem, 2.45vw, 0.625rem);
 }
+.header span::before {
+  content: ""; display: inline-block; width: .65em; height: .65em; margin-right: .65em; background: currentColor;
+}
+.header span[data-offline=true] { color: var(--cream); }
+.header span[data-offline=true]::before { background: var(--c-accent-on-dark); }
 .character { width: 29%; flex: none; aspect-ratio: 1; }
 .actor {
   position: absolute;
@@ -105,34 +110,30 @@
   overscroll-behavior: contain;
   overflow-wrap: anywhere;
   scrollbar-width: thin;
-  max-height: 27rem;
+  height: clamp(22rem, 88vw, 24.5rem);
   min-height: 0;
 }
-.inner:has(.form) .scroll { height: clamp(21rem, 88vw, 22.75rem); }
 .scroll p { margin: 0; }
-.intro p, .turn .invite {
+.intro p {
   margin-bottom: 0.75rem;
   font: 900 clamp(2.25rem, 11vw, 3.125rem)/0.95 var(--f-display);
   font-stretch: 82%;
   letter-spacing: -0.055em;
 }
 .intro svg {
-  width: 5.5em;
-  margin: 0.09em 0 0 0.12em;
+  width: 3em;
+  vertical-align: -.09em;
   color: var(--c-accent);
-  transform: rotate(-4deg) skewX(-12deg);
-  stroke: var(--cream);
-  stroke-width: 0.65;
-  paint-order: stroke fill;
+  transform: skewX(-9deg);
 }
-.invite em { color: var(--c-accent); font-style: normal; }
 .intro > span { color: var(--c-muted); font-size: 0.9375rem; }
-.choices:not(:empty) {
-  margin-top: 1.25rem;
+.choices {
+  margin-top: 1rem;
   border-block: 1px solid var(--c-fg);
   display: grid;
 }
 .choices button {
+  width: 100%;
   justify-content: flex-start;
   gap: 0.875rem;
   min-height: 3.125rem;
@@ -140,11 +141,27 @@
   text-align: left;
   font-size: 0.9375rem;
 }
-.choices button + button { border-top: 1px solid var(--c-line); }
-.choices span { flex: none; white-space: nowrap; color: var(--c-accent); }
+.choices > div + div { border-top: 1px solid var(--c-line); }
+.choices span {
+  display: grid; place-items: center; flex: none; width: 1.6rem; height: 1.6rem;
+  color: var(--c-accent); background: var(--c-paper); white-space: nowrap;
+}
+.choices button:disabled { color: var(--c-muted); }
+.choices button:is([aria-expanded=true], :focus-visible, :enabled:active) { background: var(--c-lime); }
+.choices button:is([aria-expanded=true], :focus-visible, :enabled:active) span { background: var(--ink); color: var(--c-lime); }
+.saved { padding: 0.75rem .25rem 1rem; }
+.saved p { font-size: .9375rem; }
+.byline, .thinking { display: flex; align-items: center; color: var(--c-accent); }
+.reply .byline { gap: .65rem; margin-bottom: .5rem; }
+.byline::before { content: ""; width: .6rem; height: .6rem; background: currentColor; }
+.byline::after { content: ""; flex: 1; height: 1px; background: var(--c-line); }
+.thinking { gap: .25rem; }
+.thinking i { width: 5px; height: 5px; background: currentColor; }
+.thinking i:first-child { margin-left: .25rem; }
 .choices svg { flex: none; margin-left: auto; }
 .turn + .turn { margin-top: 2rem; }
 .turn .question {
+  position: relative;
   width: fit-content;
   max-width: 90%;
   margin: 0 0 1rem auto;
@@ -154,8 +171,21 @@
   padding: 0.75rem 1rem;
   white-space: pre-wrap;
 }
+.question::after {
+  content: ""; position: absolute; right: .75rem; top: 100%; width: 12px; height: 8px;
+  background: inherit; clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 100%, 50% 50%, 0 50%);
+}
 .actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
-.actions a { background: var(--c-fg); color: var(--c-bg); font-size: 0.875rem; padding: 0.5rem 0.875rem; }
+.actions a { gap: .375rem; background: var(--c-fg); color: var(--c-bg); font-size: 0.875rem; padding: 0.5rem 0.875rem; }
+.direct {
+  flex: none; padding: 1rem var(--pad) max(1rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+}
+.direct .actions { margin-top: 0; }
+.direct .actions a { flex: 1 0 auto; min-height: 48px; }
+.direct .actions a:first-child { color: var(--ink); background: var(--c-lime); }
+.reconnect { display: flex; align-items: center; justify-content: space-between; gap: .5rem; margin: -.5rem 0 .5rem; font-size: .875rem; }
+.reconnect button { outline-offset: 2px; text-decoration: underline var(--c-accent); text-underline-offset: .2em; white-space: nowrap; }
 .widget { margin-inline: auto; width: min(300px, 100%); }
 .form { padding: 0.5rem var(--pad) 1rem; }
 .composer { display: flex; align-items: flex-end; border: 2px solid var(--c-fg); }
@@ -181,8 +211,9 @@
 @media (hover: hover) and (pointer: fine) {
   .header button:hover { color: var(--c-lime); }
   .choices button:enabled:hover { background: var(--c-lime); }
-  .choices button:enabled:hover span { color: inherit; }
-  .actions a:hover { background: var(--c-accent); }
+  .choices button:enabled:hover span { color: var(--c-lime); background: var(--ink); }
+  .actions a:hover, .direct .actions a:first-child:hover { color: var(--cream); background: var(--c-accent); }
+  .reconnect button:hover { color: var(--c-accent); }
   .composer button:enabled:hover { background: var(--c-accent); color: var(--cream); }
 }
 @media (max-width: 380px) {
@@ -192,6 +223,7 @@
 }
 @media (max-width: 420px) {
   .choices button { font-size: 0.875rem; gap: 0.5rem; }
+  .direct .actions a { padding-inline: .5rem; }
 }
 @media (max-height: 520px) {
   .header { min-height: 0; padding-block: 0.5rem; }
@@ -199,9 +231,22 @@
   .header span { margin-top: 0.25rem; }
   .character { width: 3.25rem; }
   .skyline { height: 45%; top: auto; }
-  .form { padding-block: 0.5rem; }
+  .form, .direct { padding-block: 0.5rem; }
   .note { margin-top: 0.375rem; }
 }
+.panel[data-compact] .header { min-height: 0; padding-block: 0.5rem; }
+.panel[data-compact] .header h2 { font-size: 1.5rem; }
+.panel[data-compact] .header span { margin-top: 0.25rem; }
+.panel[data-compact] .character { width: 3.25rem; }
+.panel[data-compact] .skyline { display: none; }
+.panel[data-compact] .scroll { padding-block: 0.75rem; }
+.panel[data-compact] .intro { min-height: 0; }
+.panel[data-compact] .intro p { font-size: clamp(2rem, 11vw, 2.5rem); margin-bottom: 0.5rem; }
+.panel[data-compact] :is(.form, .direct) {
+  padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom));
+  border-top: 1px solid var(--c-line);
+}
+.panel[data-compact] .note { margin-top: 0.375rem; }
 
 /* Phones, including landscape. The visual viewport can shrink independently of the page. */
 @media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
@@ -241,29 +286,19 @@
     max-height: none;
     padding-inline: var(--left) var(--right);
   }
-  .scroll:has(.intro) {
-    display: flex;
-    flex-direction: column;
-    padding-block: min(var(--pad), 2cqh);
-  }
-  .intro { margin-block: auto; padding-bottom: var(--pad); }
-  .intro p, .turn .invite { font-size: clamp(2.25rem, min(15vw, 7.25cqh), 4.5rem); }
+  .scroll:has(.intro) { padding-block: min(var(--pad), 2cqh); }
+  /* Keep the intro in place when a saved answer opens below it. */
+  .intro { display: grid; align-content: center; min-height: clamp(8.5rem, calc(45cqh - 9.75rem), 13.5rem); padding-bottom: var(--pad); }
+  .intro p { font-size: clamp(2.25rem, min(15vw, 7.25cqh), 4.5rem); }
   .intro > span { font-size: 1rem; }
   .choices button { min-height: clamp(3rem, 7.5cqh, 4.5rem); }
-  .intro + .choices { margin-top: 0; margin-bottom: auto; }
-  .form {
+  .intro + .choices { margin-top: 0; }
+  .form, .direct {
     flex: none;
     padding: 1rem var(--right) max(1rem, env(safe-area-inset-bottom)) var(--left);
     border-top: 1px solid var(--c-line);
   }
   .composer textarea { max-height: clamp(3rem, 18cqh, 7rem); }
-  .scroll:has(.invite) {
-    display: grid;
-    align-content: safe center;
-    padding-bottom: max(var(--pad), env(safe-area-inset-bottom));
-  }
-  .invite ~ .actions { margin-top: 2rem; }
-  .invite ~ .actions a { flex: 1 0 auto; min-height: 3.5rem; }
 }
 
 /* React to the space above the keyboard even when layout viewport units don't change. */
@@ -273,7 +308,7 @@
   .header span { margin-top: 0.25rem; }
   .character { width: 3.25rem; }
   .skyline { display: none; }
-  .form { padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom)); }
+  .form, .direct { padding-block: 0.5rem max(0.5rem, env(safe-area-inset-bottom)); }
   .note { margin-top: 0.375rem; }
 }
 
@@ -285,7 +320,7 @@
     gap: var(--pad);
     padding-block: 0.75rem;
   }
-  .intro { padding-bottom: 0; }
+  .intro { min-height: 0; padding-bottom: 0; }
   .intro + .choices { margin-block: auto; }
 }
 
@@ -322,19 +357,18 @@
       pointer-events: none;
       transition: visibility 0s var(--flight-back);
     }
-    .panel:not([open]) * { animation-play-state: paused; }
   }
   .panel[open]::before, .panel[open] .inner { clip-path: var(--unfolded); }
   /* Let the mascot push off before revealing its trail. */
   .panel[open]::before { transition: clip-path var(--reveal) 80ms; }
   .panel[open] .inner { transition: clip-path var(--reveal) calc(80ms + var(--edge)); }
   .panel[open]::backdrop { --fade: 345ms; opacity: 1; }
-  .panel[open] .intro, .panel[open] .intro + .choices button {
+  .panel[open] .intro, .panel[open] .intro + .choices > div {
     transition: transform 345ms var(--ease-out) 125ms, opacity 345ms var(--ease-out) 125ms;
   }
-  .panel[open] .intro + .choices button:nth-child(1) { transition-delay: 165ms; }
-  .panel[open] .intro + .choices button:nth-child(2) { transition-delay: 220ms; }
-  .panel[open] .intro + .choices button:nth-child(3) { transition-delay: 275ms; }
+  .panel[open] .intro + .choices > div:first-child { transition-delay: 165ms; }
+  .panel[open] .intro + .choices > div:nth-child(2) { transition-delay: 220ms; }
+  .panel[open] .intro + .choices > div:nth-child(3) { transition-delay: 275ms; }
   @media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
     /* A wave of pixel columns spreads out from the launcher. Violet trails the lime edge. */
     .panel {
@@ -362,25 +396,35 @@
       transition: clip-path var(--reveal) 121ms;
     }
     .panel[open] .skyline { transition: transform 690ms var(--ease-out) 115ms; }
-    .panel[open] .form { transition: transform 414ms var(--ease-out) 220ms; }
+    .panel[open] :is(.form, .direct) { transition: transform 414ms var(--ease-out) 220ms; }
     .panel:not([open]) .skyline { transform: translateY(100%); transition: transform 400ms var(--ease-fold); }
-    .panel:not([open]) .form { transform: translateY(100%); transition: transform 255ms var(--ease-fold); }
+    .panel:not([open]) :is(.form, .direct) { transform: translateY(100%); transition: transform 255ms var(--ease-fold); }
     @starting-style {
       .panel[open]::after { clip-path: var(--folded); }
-      .panel[open] .skyline, .panel[open] .form { transform: translateY(100%); }
+      .panel[open] .skyline, .panel[open] :is(.form, .direct) { transform: translateY(100%); }
     }
   }
   @starting-style {
     .panel[open]::before, .panel[open] .inner { clip-path: var(--folded); }
     .panel[open]::backdrop { opacity: 0; }
-    .panel[open] .intro, .panel[open] .intro + .choices button { opacity: 0; transform: translateY(12px); }
+    .panel[open] .intro, .panel[open] .intro + .choices > div { opacity: 0; transform: translateY(12px); }
   }
   .panel button, .actions a { transition: scale 160ms var(--ease-out); }
   .panel button:enabled:active, .actions a:active { scale: 0.97; }
-  .choices svg, .header button svg { transition: transform 160ms var(--ease-out); }
+  .panel:not([open]) * { animation-play-state: paused; }
+  .reply, .saved, .question { animation: arrive 190ms var(--ease-out); }
+  .thinking i { animation: wait 900ms ease-in-out infinite; }
+  .thinking i:nth-child(2) { animation-delay: 100ms; }
+  .thinking i:nth-child(3) { animation-delay: 200ms; }
+  .composer button:enabled svg { animation: arrive 160ms var(--ease-out); }
+  .choices svg, .header button svg, .composer button svg { transition: transform 160ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .choices button:enabled:hover svg { transform: translate(2px, -2px); }
+    .choices button:enabled:not([aria-expanded]):hover svg { transform: translateX(3px); }
+    .choices button[aria-expanded=false]:hover svg { transform: rotate(90deg); }
+    .composer button[type=submit]:enabled:hover svg { transform: translateY(-2px); }
     .header button:hover svg { transform: rotate(90deg); }
   }
 }
 @keyframes twinkle { 50% { opacity: 0.25; } }
+@keyframes arrive { from { opacity: 0; transform: translateY(6px); } }
+@keyframes wait { 35% { transform: translateY(-4px); } }

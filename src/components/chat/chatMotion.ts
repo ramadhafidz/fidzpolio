@@ -3,7 +3,7 @@ import type { Mood } from '@/data/chat';
 import { pixelateMascot } from '../Mascot';
 
 const forms: Record<Mood, number> = {
-  idle: 0, listening: 0, sleepy: 0, thinking: 0.4, confused: 0.54,
+  idle: 1, listening: 0, sleepy: 1, thinking: 0, confused: 0.54,
   talking: 1, proud: 1, wave: 1,
 };
 
@@ -40,9 +40,6 @@ export function createChatMotion(dialog: HTMLDialogElement, button: HTMLButtonEl
       return;
     }
     expression = gsap.timeline().to(shape, { progress: forms[mood], duration: 0.32, ease: 'sine.inOut' });
-    if (mood === 'thinking') {
-      expression.to(shape, { progress: 0.72, duration: 0.6, ease: 'sine.inOut', repeat: -1, yoyo: true });
-    }
   }
 
   function settle() {

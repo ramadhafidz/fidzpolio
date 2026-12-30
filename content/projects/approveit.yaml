@@ -1,0 +1,38 @@
+published: true
+featured: true
+order: 10
+title: ApproveIt
+category: Client work
+preview: workflow
+status: Deployed · Private source
+stack: Laravel / PHP / Google authentication
+summary: A document approval app for school and office workflows, running on a client’s server.
+media:
+  image: /projects/approveit.png
+  placeholder: true
+  caption: Document review
+  alt: Sample proposal beside a review timeline and an approval button.
+notes:
+  - title: The workflow
+    body: "I built a Laravel application for handling approvals, with Google sign-in. The application
+      runs on the client’s office server. One of the most important interactions is also one of the
+      simplest: opening a document to review it."
+  - title: The bottleneck
+    body: Large PDF previews felt slow. The application downloaded the entire file into PHP memory
+      before sending it on to the viewer. Even a request for part of a document had to wait for the
+      whole file.
+  - title: A different delivery path
+    body: I prepared a streaming patch that handles HTTP Range requests. The viewer can ask for a byte
+      range, and PHP can stream that portion. I also added caching and ETags so a client can check
+      whether its cached copy is current.
+  - title: What’s live
+    body: The approval application is deployed. The streaming change is a prepared patch. My next check
+      would compare peak PHP memory and time to first preview on the same document before and after
+      the change.
+chat:
+  summaryId: Aplikasi persetujuan dokumen untuk sekolah dan kantor yang berjalan di server klien.
+  statusId: Aplikasi sudah digunakan, kode sumber privat. Patch streaming PDF sudah disiapkan dan belum diterapkan.
+  statusNote: The PDF streaming patch has not been deployed.
+  detailEn: Hafidz prepared a PDF streaming patch with HTTP Range support so the viewer can request part of a file and PHP can stream just those bytes. He added caching and ETags so clients can check whether a saved copy is current.
+  detailId: Hafidz menyiapkan patch streaming yang menangani permintaan HTTP Range, dengan caching dan ETag untuk memeriksa apakah salinan dokumen masih terkini.
+  noteTitle: A different delivery path

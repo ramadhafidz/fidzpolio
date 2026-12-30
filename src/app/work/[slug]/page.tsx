@@ -1,20 +1,25 @@
+import { ActionIcon } from '@/components/ActionIcon';
+import { archivePage, archivePath } from '@/data/archive';
+import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
 import { Motion } from '@/components/Motion';
-import { StudyDetail } from '@/components/StudyDetail';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import { ProjectArt } from '@/components/ProjectArt';
-import { studies } from '@/data/portfolio';
+import { ProjectMedia } from '@/components/ProjectMedia';
+import { StudyAnswers } from '@/components/chat/Chat';
+import { getStudyAnswers } from '@/data/knowledge';
+import { getPortfolio, getPublication } from '@/data/getPortfolio';
+import { mediaLabel } from '@/data/portfolio';
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return studies.map(({ slug }) => ({ slug }));
+  return getPortfolio().studies.map(({ slug }) => ({ slug }));
 }
 
 async function getStudy(params: Props['params']) {
   const { slug } = await params;
-  const study = studies.find(entry => entry.slug === slug);
+  const study = getPortfolio().studies.find(entry => entry.slug === slug);
   if (!study) notFound();
   return study;
 }
@@ -30,36 +35,53 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function WorkDetailPage({ params }: Props) {
   const study = await getStudy(params);
-  const next = studies[(studies.indexOf(study) + 1) % studies.length];
-  const section = study.slug === 'fidzhome' ? 'experience' : study.slug === 'cellavault' ? 'playground' : 'work';
+  const { studies, selected, records } = getPortfolio();
+  const index = studies.findIndex(project => project.slug === study.slug);
+  const next = studies[(index + 1) % studies.length];
+  const onHome = selected.some(project => project.slug === study.slug);
+  const inExperience = records.some(({ link }) => link && 'project' in link && link.project === study.slug);
   return (
     <article className="case wrap">
+      <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />
       <Motion key={study.slug} />
-      <Link className="text-link" href={'/#' + section}>← Back to {section}</Link>
+      <CaseNavigation>
+        {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
+          <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
+        ) : (
+          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}><ActionIcon name="left" /> Back to archive</Link>
+        )}
+      </CaseNavigation>
       <div className="feature-grid">
-        <div>
+        <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
           <h1>{study.title}</h1>
           <p>{study.summary}</p>
           <div className="mono">{study.stack}</div>
-          {study.repo && <a href={study.repo} className="text-link">View on GitHub ↗</a>}
+          {(study.demoUrl || study.repo) && (
+            <div className="case-actions">
+              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo <ActionIcon name="external" /></a>}
+              {study.repo && <a href={study.repo} className="text-link">View on GitHub <ActionIcon name="external" /></a>}
+            </div>
+          )}
         </div>
         <figure>
-          <ProjectArt slug={study.slug} />
-          <figcaption className="mono">Concept illustration / {study.visual}</figcaption>
+          <ProjectMedia slug={study.slug} media={study.media} />
+          <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>
-      <StudyDetail slug={study.slug} />
-      {study.notes.map(([title, body], i) => (
-        <section key={title} data-reveal>
-          <span className="mono">0{i + 1}</span>
+      {study.notes.map(({ title, body }, i) => (
+        <section key={i} data-reveal>
+          <span className="mono">{String(i + 1).padStart(2, '0')}</span>
           <h2>{title}</h2>
           <p>{body}</p>
         </section>
       ))}
-      <Link href={'/work/' + next.slug + '/'} className="case-next" data-reveal>
-        <span className="mono">Next project</span> {next.title} →
-      </Link>
+      {/* Animate outside Suspense so GSAP never styles a link awaiting hydration. */}
+      {studies.length > 1 && (
+        <div data-reveal>
+          <CaseNavigation next={{ slug: next.slug, title: next.title }} />
+        </div>
+      )}
     </article>
   );
 }

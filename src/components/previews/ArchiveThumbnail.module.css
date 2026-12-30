@@ -1,0 +1,26 @@
+.cover {
+  overflow: hidden;
+  color: var(--c-lime);
+  background: radial-gradient(ellipse at top left, #31205b, var(--ink) 75%);
+}
+.cover[data-preset=workflow], .cover[data-preset=server] {
+  background-color: var(--violet);
+  background-image: radial-gradient(circle, rgb(255 255 255 / 28%) 1px, transparent 1px);
+  background-size: 3% 4.74%;
+}
+.cover[data-preset=server] {
+  background-color: var(--c-lime);
+  background-image: radial-gradient(circle, rgb(16 16 20 / 16%) 1px, transparent 1px);
+}
+.cover > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.ink { position: absolute; inset: 63% 58% 9% 20%; display: grid; }
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .badge, .cursor, .lights { transition: transform 200ms var(--ease-out), fill 180ms; }
+  .signal { stroke-dasharray: 420; transition: stroke-dashoffset 240ms var(--ease-out); }
+  :global(.archive-project:hover) .badge { transform: translateY(-3px); }
+  :global(.archive-project:hover) .cursor { transform: translateX(5px); }
+  :global(.archive-project:hover) .lights { fill: var(--lavender); }
+  :global(.archive-project:hover) .signal { stroke-dashoffset: 50; }
+}
+:global([data-layout=list]) .cover { background-image: none; }
+:global([data-layout=list]) .cover:not([data-preset=server], [data-preset=workflow]) { background-color: var(--ink); }

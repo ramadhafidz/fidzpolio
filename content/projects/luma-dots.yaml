@@ -1,0 +1,33 @@
+published: true
+featured: true
+order: 30
+title: luma-dots
+category: Desktop UI
+preview: desktop
+status: Private source · MIT license
+stack: QML / Quickshell / Nix / Home Manager
+summary: A custom layer for KDE Plasma on Wayland, with a Quickshell notch one shortcut away.
+media:
+  image: /projects/luma-dots.png
+  video: /projects/luma-dots.webm
+  placeholder: true
+  caption: Desktop launcher
+  alt: Meta + Space opens the launcher over a pixel landscape. The selection moves from Terminal to
+    Settings before Escape closes the launcher.
+notes:
+  - title: One shortcut
+    body: I wanted a desktop interaction I could reach from the keyboard. In luma-dots, pressing Meta +
+      Space activates notch-smart, a Quickshell notch on top of KDE Plasma Wayland.
+  - title: Two layers
+    body: I built the interface with QML and Quickshell. Nix and Home Manager handle the configuration
+      around it. That separation lets me work on the visual interaction and the way it gets
+      installed independently.
+  - title: Preparing a release
+    body: I tested a clean activation successfully and prepared the project for a public release under
+      the MIT license. The repository is still private.
+chat:
+  summaryId: Lapisan khusus untuk KDE Plasma di Wayland dengan notch Quickshell yang bisa dibuka lewat pintasan keyboard.
+  statusId: Kode sumber masih privat. Proyek disiapkan untuk rilis dengan lisensi MIT.
+  detailEn: Hafidz built the interface with QML and Quickshell. Nix and Home Manager handle configuration so he can work on interactions and installation independently.
+  detailId: Hafidz membangun antarmuka dengan QML dan Quickshell. Nix dan Home Manager mengatur konfigurasinya.
+  noteTitle: Two layers

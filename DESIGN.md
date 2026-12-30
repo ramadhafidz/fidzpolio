@@ -1,6 +1,6 @@
 # fidzpolio design system
 
-**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, numbered lists, and fine rules guide readers through the work. Pixel illustrations explain each project, and the mascot responds to visitors as they move between sections.
+**Swiss editorial typography and pixel art** give Hafidz Ramadhan’s portfolio its visual identity. Large headings, clear labels, and fine rules guide readers through the work. Screenshots and short videos introduce each project, and the mascot responds to visitors as they move between sections.
 
 [Identity](#identity) · [Color](#color) · [Typography](#typography) · [Layout](#layout) · [Components](#components) · [Motion](#motion) · [Visual QA](#visual-qa)
 
@@ -23,7 +23,7 @@ The wordmark links to `/#main` and sits directly over the page without a navigat
 - Write public copy in English, in Hafidz’s first-person voice. Use sentence case in source text and let CSS handle uppercase display type.
 - Name the action in each link. Use “Explore my work,” “Download CV,” and “Back to top.”
 - Distinguish deployed features from prototypes and proposed changes. For example, ApproveIt is live. Hafidz has prepared a PDF streaming patch but has yet to deploy it.
-- Label concept illustrations and publish only verified results. Keep client documents, private hosts, network layouts, and access details out of examples. See the [portfolio scope](scope-portfolio.md).
+- Label placeholder media and publish only verified results. Keep client documents, private hosts, network layouts, and access details out of examples. See the [portfolio scope](scope-portfolio.md).
 
 ### Illustration
 
@@ -69,7 +69,7 @@ Scale the artwork to 134%, rotate it −14.5°, and skew it −18° along the x-
 
 ## Layout
 
-Center the page with `.wrap`. Align the wordmark, headings, and rules to the same left edge. Start each homepage section with its heading. Use flat surfaces, square corners, 1px row dividers, and a 3px double rule above the footer links.
+Center the page with `.wrap`. Align the wordmark, headings, and rules to the same left edge. Start each homepage section with its heading. Use flat surfaces, square corners, 1px row dividers, and a single rule above the footer links. Group GitHub, LinkedIn and the CV between the mascot signature and an outlined “Back to top” button. At 900px and below, move the three links to a second row.
 
 | Constraint | CSS token | Value |
 | --- | --- | --- |
@@ -78,7 +78,7 @@ Center the page with `.wrap`. Align the wordmark, headings, and rules to the sam
 | Vertical section padding | `--section-space` | `clamp(5rem, 10vw, 9rem)` |
 | Space for the wordmark | `--brand-height` | `72px`, reduced to `66px` at 480px and below |
 
-Use `.feature-grid` for two equal columns. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
+Use `.feature-grid` for two equal columns by default. Selected Work gives the preview 55% of the available space. The case study media expands to 60% on wide screens. In horizontal panels with a mascot, align both columns to the bottom and leave space for the entrance above the heading. In Experience records, start with an 8px row gap and a 16px column gap.
 
 ### Responsive behavior
 
@@ -87,7 +87,7 @@ Use `.feature-grid` for two equal columns. In horizontal panels with a mascot, a
 | At least 960px wide and 680px tall, with motion enabled | Native scrolling moves the five homepage panels horizontally. Contact follows vertically. |
 | Either dimension below that threshold, or reduced motion enabled | Keep the homepage sections in vertical document order. |
 | Above 760px wide | Place the hero heading at bottom left and the introduction and actions at bottom right. Keep vertical grid lines in the hero only. |
-| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and separate project previews with `--section-space`. |
+| 760px wide or less | Stack the hero and feature columns, hide the hero grid, and leave room for the fixed controls between project previews. Align the introduction and primary action with the left edge of the headline. Pair the CV link with a violet pixel download icon. |
 | 480px wide or less | Reduce the wordmark width from `9rem` to `7.25rem` and allow footer links to wrap. |
 
 Treat scrolling direction and column count independently. At 768px wide, for example, sections scroll vertically while the project index and preview remain side by side.
@@ -99,39 +99,104 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 | Section | Content and behavior |
 | --- | --- |
 | [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
-| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary, and illustration labeled “Concept art.” |
-| Experience | Pair the heading with three records covering client work, open-source contributions, and personal infrastructure. Link to public evidence where available. |
-| Playground | Pair experiments with the [CRT preview](src/components/CRT.tsx). Load the GIF on request and keep the stop control available during playback. |
-| About | Keep the bio, education, and CV current. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
-| [Contact](src/components/Footer.tsx) | Show the email address, copy action, GitHub, LinkedIn, CV, and return link. If copying fails, keep the address available for manual selection. |
+| [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary and interactive preview. Link to the case study for screenshots or video. |
+| Experience | Pair “View full timeline” and a CV download with up to three records. Introduce each category with a small violet square. Use a full-width link when a row has a public destination. |
+| Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the screen action paired with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
+| About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
+| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
+
+### Chapter navigation
+
+Center the six [section links](src/components/ChapterNav.tsx) between the wordmark and chat bubble in horizontal mode. Keep the header visible through Contact. Use title case and bold General Sans. A small pixel mascot moves beneath the current label over 240ms. The active label and mascot switch from violet on cream to lime on ink.
+
+On vertically scrolling tablets and desktops, use a borderless Menu disclosure in the same space. Open a full-width ink panel with condensed Archivo labels, superscript numbers and a lime mascot beside the current section. Dim the page behind it and use two columns on short landscape screens. Close on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
+
+On phones, keep the wordmark on the left and a two-line menu button on the right across all pages. Turn the lines into a close icon and reveal a full-screen ink menu with a stepped edge. Center the numbered sections vertically, use two columns in short landscape layouts and keep the lime “Ask Piko” speech bubble above the bottom safe area. Section links on secondary pages lead back to the homepage.
+
+Keep the [header](src/components/SiteHeader.tsx) transparent while Intro is active so the pixel field reaches the top of the hero. In vertical mode, give the other sections a solid background with a [stepped edge](src/styles/header-edge.svg) up to 8px deep. On phones, slide the wordmark, menu icon and background out together after 24px of downward travel, keeping them visible for the first 32px of the page. Bring them back after 10px of upward travel. Keep them visible while the menu or chat is open or a header control has keyboard focus. Skip the slide with reduced motion.
 
 ### Project selection
 
-The first three entries in [portfolio data](src/data/portfolio.ts) determine the order of Selected Work. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
+Use up to three published, featured [projects](content/projects/) sorted by `order`. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
 
-- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and use `aria-live="polite"` for the preview.
-- **At 760px and below, or with JavaScript disabled**, show all three previews as separate links.
+- **Above 760px with JavaScript enabled**, pair the index on the left with a preview on the right. Size the preview area to the tallest entry so switching projects keeps the layout stable. Set `aria-pressed="true"` on the active button and announce the selected title in a polite status region. Keep the selection stable while a demo control has keyboard focus. Mark the selection with a violet title and pixel arrow. Keep the category under the project title and list technologies below the preview with violet square separators. Select on click, tap, or after 85ms of mouse hover. Up, Down, Home and End change selection immediately.
+- **At 760px and below, or with JavaScript disabled**, show all selected previews as separate entries with linked titles. Give each project a fragment so visitors can return to the same preview.
+
+Keep [interactive previews](src/components/previews/) at least 16.5rem tall, with controls at least 44px in each direction. Adapt labels and decorative details to the preview width. Keep all actions available at 320px, mark simulated data, and keep keyboard focus visible. Announce changes to status, zoom and system readings separately. Escape closes the desktop launcher and restores focus to its toggle. With scripting disabled, the illustrations are inert and the case study links remain available.
+
+### Playground channels
+
+Keep the controls in a two-column grid with no outer border or background. Separate the outlined buttons with an 8px gap. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
+
+### Channel 00
+
+Keep the first visit free of hints. After the first activation of the purple hero word, show four small squares below the chat launcher on desktop. On phones, place the squares and the unlocked terminal link beside the last line of the headline. Fill one square per step. Keep the word’s hit area stable during the wipe.
+
+| Word | Reaction |
+| --- | --- |
+| bugs | The chat mascot looks puzzled and the Experience badge shows a question mark. |
+| hacks | The Playground monitor picks up a terminal signal. |
+| fixes | A pixel check appears in the launcher and on the monitor. |
+| ideas | The Contact envelope carries a bulb. Successful email copying still takes priority. The four squares become a link to Channel 00. |
+
+Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from “Terminal 00” beside “All channels”.
+
+The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+
+Pair the channel indicator with a single lime [monitor button](src/components/ChannelFrame.tsx). Label it with the action for the current illustration and let the screen trigger the same action. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
+
+### Wrong channel
+
+On the [404 page](src/app/not-found.tsx), keep “Back to home” available beside the [pixel TV](src/components/ChannelTV.tsx). The mascot stands in for the zero in 404. CH − and CH + cycle through the six chapters in index order and the lost signal. The arrow keys work while either button has focus. Open the selected chapter only when the visitor activates the screen link. On each channel change, show 750ms of monochrome static and a rolling horizontal band while the new picture settles. Play a soft burst of static only when switching channels. The speaker button stops it immediately and remembers the mute setting in this browser. Keep the page silent on load. With reduced motion, change the picture immediately.
+
+### Project archive
+
+End Selected Work with “View all projects” and the total published count. Keep the [archive](src/components/ProjectArchive.tsx) vertical. Use a two-column grid of lightweight SVG illustrations, switching to one column at 700px. List view uses compact thumbnails and fine rules. Keep project numbers stable as filters change. Derive categories and years from published entries and omit the year control until a year is available.
+
+Use the same [filter control](src/components/ArchiveFilter.tsx) for category and year. Pair the ink trigger with a pixel caret and a cream menu. Mark the applied option with a lime strip and pixel check. Keep each option at least 44px tall. Arrow keys and typing move the highlight. Enter or Space applies the filter. Escape dismisses it without changing the results.
+
+Paginate after filtering, with 12 projects per page. Share the illustration transition with the case study. Preserve the page, layout, filters and originating project on return, including after “Next project.” Keep the grid and pagination links usable with scripting disabled.
+
+### Experience timeline
+
+Keep the [full timeline](src/app/experience/page.tsx) vertical. Show the newest years first and use index numbers for undated entries. When multiple groups exist, provide jump links above the list. Align the year or number with the category on phones. Keep the CV download and a route back to the Experience chapter above the heading.
+
+Draw the violet line as each entry crosses 65% of the viewport height. Stamp the pixel check at the same point and reverse both effects on upward scroll. Keep the copy readable throughout. Show the complete line and all checks with reduced motion or scripting disabled. Return from a linked case study to the originating entry.
 
 ### Case studies
 
-Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled illustration.
+Keep [case study pages](src/app/work/%5Bslug%5D/page.tsx) vertical at every viewport size. Give the opening grid at least `80svh`. Pair the project summary, access status, and stack with a labeled screenshot or video. On phones place the media directly below the project title. Use the same 1200 × 760 frame as Selected Work and preserve the entire image.
 
-Use an optional [interactive walkthrough](src/components/StudyDetail.tsx) to explain a workflow with sample data. Follow it with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
+Let visitors expand screenshots, zoom and pan, then close with Escape. Keep the image link usable without JavaScript. Use native video controls with a poster and wait for the visitor to start playback. Show “Live demo” only for a public demo URL. Keep repository links separate. Follow the preview with numbered technical notes and verifiable outcomes. Keep a link back to the relevant homepage section and a link to the next project.
 
 ### Controls
 
 | Control | Default | Interaction |
 | --- | --- | --- |
 | Primary action | One per group, 48px minimum height, ink fill, 16px icon | Lift 2px over 180ms on hover. Use violet outside the hero. |
-| Hero action | Cream text and arrow on ink | Switch to lime with ink text and arrow on hover, keyboard focus, or press. |
-| Text link | 44px minimum height, 1px violet underline | Turn the text violet over 180ms on hover. |
+| Hero action | Cream text and lime arrow on ink | Switch to lime with ink text and arrow on hover, keyboard focus, or press. |
+| Text link | 44px minimum height, accent icon | On hover, use the section accent for text and sweep in a 2px underline over 180ms. |
 | Keyboard focus | 2px outline with a 4px offset | Show immediately. Use violet on cream and lime in the footer. |
+
+Use the shared 16px [pixel icons](src/components/ActionIcon.tsx) for actions. Point along the scroll direction for section jumps, right for internal pages, and diagonally up for external links. Use the download tray for CV links.
 
 Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
 
-### AI chat
+On screens wider than 760px with a fine pointer and hover, use the [pixel cursors](public/cursors) through native CSS. The arrow changes to a hand on controls, a diagonal arrow on project artwork, a magnifier on expandable screenshots, and a spark on the hero word and playful mascots. Keep the pixel arrow over headings and body copy, including the footer. Preserve native cursors for editable text, video, and forced colors. Keep the click point on the icon without a trailing animation.
 
-Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On phones, use a compact 72 × 44px button with just the mascot and “AI” inside a stepped bubble. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Keep the quota readable over the skyline, and keep direct contact links available when the AI is offline.
+### Piko, the portfolio guide
+
+Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. Hafidz is the developer and always a separate person.
+
+Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
+
+- “Hi! I’m Piko, Hafidz’s pixel pal. What would you like to know about his projects or CV?”
+- “Hafidz membangun antarmuka dengan QML dan Quickshell.”
+- “Aku belum tahu jawabannya. Kamu bisa tanya langsung ke Hafidz lewat email atau LinkedIn.”
+
+### Ask Piko
+
+Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask Piko” label, 24px mascot and three dots within the width of the wordmark. On phones, the final mascot in the wordmark opens the same chat as “Ask Piko” in the menu. Give the mascot a 44 × 44px target beside the home link. Return focus to the mascot or the menu button on dismissal. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with numbered question rows and the pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.
 
 On desktop, reveal the floating panel from the bubble in pixel steps over 690ms. A second layer follows 35ms later, leaving a lime edge. Reverse the steps on close over 425ms.
 
@@ -141,28 +206,29 @@ On phones, a wave of pixel columns reveals lime, violet and the conversation in 
 
 Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms. Pause the hero canvas under the dialog.
 
-Keep the face round while idle, listening or asleep. Lower the antenna when asleep. While thinking, move between the two silhouettes. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
+In chat, use the pixel face at rest and the rounded face while listening or thinking. Lower the antenna when asleep. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
 
 ## Motion
 
-Use [Motion](src/components/Motion.tsx) with native browser scrolling. Keep fragment links, focus navigation, and reverse scrolling in sync. Avoid scroll locking, forced snapping, and parallax.
+Use [Motion](src/components/Motion.tsx) with the native document scrollbar. On fine pointers, Lenis eases vertical wheel and trackpad input with `wheelMultiplier: 0.55` and `lerp: 0.065`. Reverse direction immediately. Let keyboard navigation, history and clicks interrupt the glide. Leave touch, reduced motion and nested controls native. Avoid scroll locking, forced snapping, and parallax.
 
 ### Timing and transitions
 
 | Element | Behavior |
 | --- | --- |
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
-| Hero entrance | Raise each word over 1s with a 79ms stagger. Fade in the summary and actions over 700ms each, starting at 700ms and 900ms respectively. |
-| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. |
-| Project preview | Move the artwork and summary 10px in the direction of selection over 250ms and fade over 200ms. Reveal stacked previews individually as they enter view. |
-| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 24px over 700ms with `power3.out`. |
+| Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
+| Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” cycles the pixel word between ideas, bugs, hacks and fixes with a stepped wipe, sends a ripple from the word, and briefly forms a matching symbol (lightbulb, bug, `>_`, checkmark) inside the existing dot grid before dissolving it with an echo ripple. |
+| Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
+| Project navigation | Share the [project media](src/components/ProjectMedia.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next preview from the right. Browser history restores the selection without a morph. |
+| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
 ### Panel sequence
 
-Move from Hero to Selected Work, Experience, Playground, and About. Give each transition `200vh` of native scroll distance through `--chapter-step` and use `scrub: 0.72`. Leave a reading pause at each panel. Reveal the heading letter by letter before the rows and artwork settle.
+Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, track the document position directly with `scrub: true`. Reserve 2.5% of a step on each side of interior anchors for a short reading pause. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
-Go straight from the hero to the project index. The first mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 
@@ -175,11 +241,11 @@ Go straight from the hero to the project index. The first mascot appears in Expe
 
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 
-In vertical sections, reserve the mascot width plus `--brand-height` above the heading. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
+In vertical sections, reserve the mascot width plus `--brand-height` and `2.75rem` above the heading so the antenna can jump clear of the returning header. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
 
 ### Reduced motion
 
-With `prefers-reduced-motion: reduce`, show content immediately in vertical order. Keep the vector wordmark and static chapter illustrations. Disable decorative motion and smooth scrolling, and hide the progress line and Contact mascot. Preserve project selection, links, and user-controlled media.
+With `prefers-reduced-motion: reduce`, show content immediately in vertical order. Keep the vector wordmark and static chapter illustrations. Disable page transitions, decorative motion and smooth scrolling, and hide the progress line and Contact mascot. Preserve project selection, links, and user-controlled media.
 
 ## Visual QA
 
@@ -187,8 +253,15 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Inspect the wordmark at rest, midway through the transition, and fully pixelated. Check its width and the face on both light and dark surfaces.
 - [ ] Test long titles and enlarged text. Check for clipped words, icons, and focus outlines. Verify hero contrast with the pixel field still and moving.
 - [ ] Use “Skip to content,” Tab, Shift+Tab, and direct section URLs. Confirm that each focused element is visible and that scrolling backward reverses panel transitions.
+- [ ] Activate “ideas” with touch and keyboard. Follow the header links in both layouts and close the compact menu with Escape.
+- [ ] Complete the four-word cycle, test the terminal commands and project links, then return to the profile channel. Reload and reopen Channel 00 in the same tab.
 - [ ] Switch projects with the keyboard and touch. Open each case study and return to its section. Check the stacked project links with scripting disabled.
-- [ ] Activate each interactive mascot, play and stop the CRT preview, download the CV, and test the email controls.
+- [ ] Switch archive layouts, combine and clear filters, then return to the same item with browser Back and “Back to archive.” Check the scroll indicator and Contact after filtering.
+- [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
+- [ ] Open the full timeline, jump between years when available, scroll in both directions, follow a project and return to the same entry. Check the CV download.
+- [ ] Switch Playground channels with touch and arrow keys. Check the screen action and the monitor position after “Tune in,” reload and browser history navigation.
+- [ ] Activate each interactive mascot and test the email controls.
+- [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 
 ## Design references

@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect, useRef } from 'react';
+import { useLayoutEffect, useRef } from 'react';
+import Lenis from 'lenis';
 import { gsap } from 'gsap';
-import { CustomEase } from 'gsap/CustomEase';
 import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { chapterTransition, wheelMedia } from '@/data/chapters';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
@@ -16,6 +17,17 @@ function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
   }, at);
 }
 
+// A stepped edge uncovers the preview in the same direction as the field.
+function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number, ease = 'power2.out') {
+  const edge = (offset: number) => [0, 6, 12, 6, 18, 12, 6, 0, 6, 12].map((x, i) =>
+    `${offset + x}% ${i * 10}%, ${offset + x}% ${(i + 1) * 10}%`,
+  ).join(', ');
+  const mask = (offset: number) => `polygon(0 0, ${edge(offset)}, 0 100%)`;
+  timeline.fromTo(art, { clipPath: mask(-18) }, {
+    clipPath: mask(100), duration, ease,
+  }, at);
+}
+
 function revealSection(element: HTMLElement) {
   if (element.matches('h2')) {
     revealTitle(element, gsap.timeline({
@@ -23,17 +35,53 @@ function revealSection(element: HTMLElement) {
     }));
     return;
   }
+  // Keep a returning preview visible while the shared artwork settles.
+  if (element.matches('.project-preview, .work-chapter [data-reveal]') &&
+      (location.hash === '#work' || location.hash === '#' + element.id)) return;
+  const cover = element.querySelector('.project-preview:first-of-type .art');
+  if (cover) {
+    revealPixels(cover, gsap.timeline({
+      scrollTrigger: { trigger: cover, start: 'top 90%', once: true },
+    }), 0, 0.6);
+  }
   gsap.fromTo(element,
-    { opacity: 0, y: 24 },
+    { opacity: 0, y: 16 },
     {
-      opacity: 1, y: 0, duration: 0.7, ease: 'power3.out',
+      opacity: 1, y: 0, duration: 0.48, ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: { trigger: element, start: 'top 90%', once: true },
     },
   );
 }
 
-function animateChapters(container: HTMLElement) {
+function smoothWheel() {
+  const scroll = new Lenis({
+    autoRaf: true,
+    wheelMultiplier: 0.55,
+    lerp: 0.065,
+    prevent: node => node.matches('dialog, [role="log"], .chapter-menu nav, select, textarea'),
+    virtualScroll({ event, deltaY }) {
+      if (event.type !== 'wheel' || event.ctrlKey || event.defaultPrevented) return false;
+      // Drop the previous destination immediately when the wheel reverses.
+      if (deltaY * scroll.velocity < 0) scroll.reset();
+      return true;
+    },
+  });
+  scroll.on('scroll', () => ScrollTrigger.update());
+
+  // Native focus, fragment and history jumps take priority over a pending glide.
+  const interrupt = () => {
+    if (scroll.isScrolling === 'smooth') scroll.reset();
+  };
+  const events = ['pointerdown', 'keydown', 'popstate', 'resize'];
+  events.forEach(event => window.addEventListener(event, interrupt, true));
+  return () => {
+    events.forEach(event => window.removeEventListener(event, interrupt, true));
+    scroll.destroy();
+  };
+}
+
+function animateChapters(container: HTMLElement, weighted: boolean) {
   const panels = Array.from(container.querySelectorAll<HTMLElement>('.chapter'));
   container.classList.add('is-horizontal');
 
@@ -41,17 +89,21 @@ function animateChapters(container: HTMLElement) {
   const step = () => (container.offsetHeight - innerHeight) / (panels.length - 1);
   const sequence = gsap.timeline({
     scrollTrigger: {
-      trigger: container, start: 'top top', end: 'bottom bottom', scrub: 0.72,
+      // Wheel motion is already smoothed before it reaches the timeline.
+      trigger: container, start: 'top top', end: 'bottom bottom', scrub: weighted ? true : 0.72,
       invalidateOnRefresh: true,
     },
   });
+  // Flatten the peak speed and keep the first small movement visible.
+  const sine = gsap.parseEase('sine.inOut');
+  const glide = (t: number) => 0.3 * t + 0.7 * sine(t);
   gsap.set(panels, { xPercent: (i) => i * 100 });
   panels.forEach((panel, index) => {
     if (!index) return;
-    const start = index - 1 + (index === 1 ? 0 : 0.1);
-    const end = index === panels.length - 1 ? index : index - 0.1;
+    const transition = chapterTransition(index, panels.length - 1, weighted);
+    const start = index - 1 + transition.start;
     sequence.to(panels, {
-      xPercent: (i) => (i - index) * 100, duration: end - start, ease: 'sine.inOut',
+      xPercent: (i) => (i - index) * 100, duration: transition.end - transition.start, ease: weighted ? glide : sine,
     }, start);
     // Let the title lead, with the artwork settling as the panel stops.
     const heading = panel.querySelector('h2');
@@ -62,7 +114,10 @@ function animateChapters(container: HTMLElement) {
       else revealTitle(heading, sequence, start + 0.23);
     }
     animateChapterMascot(panel, sequence, start);
-    const art = panel.querySelectorAll('#project-preview, .crt');
+    const cover = panel.querySelector('.project-preview:first-of-type .art');
+    // The preview sits in the right column. Let its edge enter the viewport first.
+    if (cover) revealPixels(cover, sequence, start + 0.52, 0.38, 'sine.inOut');
+    const art = panel.querySelectorAll('.crt');
     if (art.length) sequence.from(art, {
       rotation: 6, y: 48, opacity: 0, scale: 0.95, transformOrigin: 'right bottom',
       duration: 0.32, ease: 'power3.out',
@@ -70,7 +125,7 @@ function animateChapters(container: HTMLElement) {
     const entries = panel.querySelectorAll('[data-entry]');
     gsap.set(entries, { y: 32, opacity: 0 });
     sequence.to(entries, {
-      y: 0, opacity: 1, stagger: playground ? 0.025 : 0.045, duration: playground ? 0.12 : 0.28, ease: 'power2.out',
+      y: 0, opacity: 1, stagger: 0.045, duration: playground ? 0.19 : 0.28, ease: 'power2.out',
     }, start + (playground ? 0.6 : 0.38));
   });
   sequence.fromTo(panels[0], { '--edge-fade': 0 },
@@ -79,15 +134,23 @@ function animateChapters(container: HTMLElement) {
   sequence.fromTo(container.querySelectorAll('.hero__word-mask'),
     { translate: '0em 0px' },
     { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
-  const anchors = Array.from(container.querySelectorAll<HTMLElement>('.chapter-anchor'));
-  // A fragment can be resolved against the vertical layout before hydration.
-  const initialAnchor = window.location.hash === '#contact'
-    ? document.getElementById('contact')
-    : anchors.find(anchor => '#' + anchor.id === window.location.hash);
-  const initialFrame = requestAnimationFrame(() => {
-    initialAnchor?.scrollIntoView({ behavior: 'instant' });
-    ScrollTrigger.refresh();
-  });
+  const syncPosition = () => {
+    sequence.scrollTrigger?.update();
+    // Only the touch timeline has a trailing tween to finish on instant jumps.
+    const scrub = sequence.scrollTrigger?.getTween();
+    if (scrub) scrub.progress(1);
+  };
+  // Stacked project URLs share the Work panel in horizontal mode.
+  const target = location.hash ? document.getElementById(location.hash.slice(1)) : null;
+  const initialAnchor = target?.matches('.project-preview') ? document.getElementById('work')
+    : target?.id === 'play-monitor' ? document.getElementById('playground') : target;
+  // The return transition captures its destination before the next animation frame.
+  if (initialAnchor?.matches('.chapter-anchor, #contact')) {
+    initialAnchor.scrollIntoView({ behavior: 'instant' });
+    sequence.scrollTrigger?.refresh();
+    syncPosition();
+  }
+  const initialFrame = requestAnimationFrame(() => ScrollTrigger.refresh());
   let distance = step();
   const onResize = () => {
     const position = window.scrollY / distance;
@@ -108,6 +171,7 @@ function animateChapters(container: HTMLElement) {
     if (rect.left >= 0 && rect.right <= window.innerWidth) return;
     const top = container.getBoundingClientRect().top + window.scrollY + step() * index;
     window.scrollTo({ top, behavior: 'instant' });
+    syncPosition();
   };
   container.addEventListener('focusin', onFocus);
   return () => {
@@ -118,22 +182,39 @@ function animateChapters(container: HTMLElement) {
   };
 }
 
+function drawTimelineStep(step: HTMLElement) {
+  const track = gsap.timeline({
+    scrollTrigger: { trigger: step, start: 'top 65%', end: 'bottom 65%', scrub: true },
+  });
+  track.fromTo(step.querySelector('svg'), { opacity: 0, scale: .72 },
+    { opacity: 1, scale: 1, duration: .09, ease: 'power2.out' }, 0);
+  track.fromTo(step.querySelector('.timeline-fill'), { scaleY: 0 },
+    { scaleY: 1, duration: 1, ease: 'none' }, 0);
+}
+
 export function Motion() {
   const progressRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => {
-    gsap.registerPlugin(CustomEase, ScrollTrigger, SplitText);
+  useLayoutEffect(() => {
+    gsap.registerPlugin(ScrollTrigger, SplitText);
     const media = gsap.matchMedia();
 
+    if (location.hash.startsWith('#entry-') || (location.hash === '#play-monitor' && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
+    }
     const chapters = document.querySelector<HTMLElement>('.chapters');
     if (chapters) {
       media.add({
         motion: '(prefers-reduced-motion: no-preference)',
+        weighted: wheelMedia,
         stacked: '(max-width: 760px)',
         wide: '(min-width: 960px) and (min-height: 680px)',
       }, ({ conditions }) => {
         if (!conditions?.motion) return;
-        if (conditions.wide) return animateChapters(chapters);
+        if (conditions.wide) return animateChapters(chapters, conditions.weighted);
+        if (location.hash === '#play-monitor') {
+          document.getElementById('play-monitor')?.scrollIntoView({ behavior: 'instant' });
+        }
         chapters.querySelectorAll<HTMLElement>('.chapter:has(.chapter-mascot)').forEach(panel => {
           animateChapterMascot(panel);
         });
@@ -142,53 +223,37 @@ export function Motion() {
           ? 'h2, .project-preview, [data-entry]:not(.project-option), .crt'
           : '[data-reveal]';
         chapters.querySelectorAll<HTMLElement>(groups).forEach(revealSection);
+
+        // The browser may leave part of a tall preview below the viewport on Tab.
+        const showPreview = (event: FocusEvent) => {
+          const target = event.target;
+          if (!(target instanceof HTMLElement) || !target.matches('.project-preview:focus-visible')) return;
+          const bounds = target.getBoundingClientRect();
+          if (bounds.bottom > innerHeight || bounds.top < parseFloat(getComputedStyle(target).scrollMarginTop)) {
+            target.scrollIntoView({ block: 'center', behavior: 'instant' });
+          }
+        };
+        chapters.addEventListener('focusin', showPreview);
+        return () => chapters.removeEventListener('focusin', showPreview);
       });
     }
 
+    media.add(wheelMedia, smoothWheel);
     media.add('(prefers-reduced-motion: no-preference)', () => {
+      // Filtering or changing layout moves the footer without resizing the window.
+      const archive = document.querySelector('.archive, .channel-guide');
+      const resize = archive && new ResizeObserver(() => ScrollTrigger.refresh());
+      if (archive) resize?.observe(archive);
       const interactions = Array.from(
         document.querySelectorAll<HTMLElement>('.chapter:has(.mascot-play)'),
         enableMascotInteraction,
       );
-      const heroIntroEase = CustomEase.create('heroIntro', 'M0,0 C0.5,0 0.1,1 1,1');
       const context = gsap.context(() => {
         const main = document.getElementById('main');
-        const title = main?.querySelector('[data-hero-title]');
-
-        if (title) {
-          const words = title.querySelectorAll<HTMLElement>('[data-intro-word]');
-          const copy = main?.querySelector<HTMLElement>('[data-intro-copy]');
-          const cta = main?.querySelector<HTMLElement>('[data-intro-cta]');
-          const intro = gsap.timeline();
-
-          if (words.length) {
-            intro.fromTo(words,
-              { yPercent: 110 },
-              { yPercent: 0, duration: 1, stagger: 0.079, ease: heroIntroEase },
-              0.12,
-            );
-          }
-
-          if (copy) {
-            intro.fromTo(copy,
-              { autoAlpha: 0, y: 12 },
-              { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-              0.7,
-            );
-          }
-
-          if (cta) {
-            intro.fromTo(cta,
-              { autoAlpha: 0, y: 10 },
-              { autoAlpha: 1, y: 0, duration: 0.7, ease: 'power3.out' },
-              0.9,
-            );
-          }
-        }
-
         const footer = document.querySelector<HTMLElement>('.site-footer');
         if (footer) animateChapterMascot(footer);
-        document.querySelectorAll<HTMLElement>('.site-footer h2, .email-row').forEach(revealSection);
+        main?.querySelectorAll<HTMLElement>('.timeline-step').forEach(drawTimelineStep);
+        document.querySelectorAll<HTMLElement>('.site-footer h2, .address-label, .email-row button').forEach(revealSection);
         main?.querySelectorAll<HTMLElement>('[data-reveal]').forEach((element) => {
           if (!chapters?.contains(element)) revealSection(element);
         });
@@ -210,6 +275,7 @@ export function Motion() {
       }, document.body);
 
       return () => {
+        resize?.disconnect();
         interactions.forEach(dispose => dispose?.());
         context.revert();
       };

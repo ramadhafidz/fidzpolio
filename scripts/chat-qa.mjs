@@ -43,7 +43,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     await gate.promise;
     return question.includes('available')
       ? { language: 'en', outcome: 'unknown', facts: [] }
-      : { language: 'en', outcome: 'answered', facts: [question === 'Contact' ? 'contact' : 'approveit'] };
+      : { language: 'en', outcome: 'answered', facts: [question === 'Contact' ? 'profile.contact' : 'project.approveit'] };
   }, async token => token === 'qa', true);
 
   await page.route('**/*', async route => {
@@ -80,7 +80,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     await before.close();
   }
 
-  const launcher = page.getByRole('button', { name: 'Ask my AI about Hafidz' });
+  const launcher = page.getByRole('button', { name: 'Ask Piko about Hafidz' });
   const panel = page.getByRole('dialog');
   const input = panel.getByRole('textbox');
   const mood = name => panel.locator(`[data-mood="${name}"]`).waitFor();
@@ -89,7 +89,7 @@ async function check(browser, width, height, motion = 'no-preference') {
     if (name === 'open' || name === 'sleepy') {
       await panel.evaluate(el => Promise.all(el.getAnimations({ subtree: true })
         .filter(animation => animation instanceof CSSTransition).map(animation => animation.finished)));
-      await panel.locator('[data-actor]:not([data-flying]) [data-tip][rx="9"]').waitFor();
+      await panel.locator('[data-actor]:not([data-flying]) [data-tip][rx="0"]').waitFor();
       const actor = await panel.locator('[data-actor]').boundingBox();
       const dock = await panel.locator('[data-dock]').boundingBox();
       assert.ok(Math.abs(actor.x - dock.x) < 1 && Math.abs(actor.y - dock.y) < 1);
@@ -99,8 +99,14 @@ async function check(browser, width, height, motion = 'no-preference') {
     assert.ok(box.x >= 0 && box.x + box.width <= width && box.y + box.height <= height);
     if (name === 'closed') {
       assert.ok(box.width >= 44 && box.height >= 44);
-      if (phone) assert.ok(box.width <= 80);
-      assert.equal((await launcher.innerText()).trim(), phone ? 'AI' : 'ASK MY AI');
+      if (phone) {
+        const brand = await page.locator('.brand').boundingBox();
+        const icon = await launcher.locator('[data-icon]').boundingBox();
+        assert.ok(Math.abs(box.x - brand.x - brand.width) < 1);
+        assert.ok(Math.abs(icon.x - box.x) < 1 && icon.width > 16);
+        assert.ok(icon.x + icon.width / 2 < width / 2);
+      } else assert.ok(box.width <= (await page.locator('.brand').boundingBox()).width);
+      assert.equal((await launcher.innerText()).trim(), phone ? '' : 'ASK PIKO');
     } else {
       if (phone) assert.deepEqual(box, { x: 0, y: 0, width, height });
       else assert.ok(box.width < width && box.height < height);
@@ -112,6 +118,8 @@ async function check(browser, width, height, motion = 'no-preference') {
     if (width === 1440 || width === 390) await page.screenshot({ path: `${output}/${width}-${name}.png` });
   }
   await shot('closed');
+  const bubbleFill = () => launcher.locator('svg:first-child > path').first().evaluate(el => getComputedStyle(el).fill);
+  const restingFill = await bubbleFill();
   await launcher.locator('[data-tip][rx="9"]').waitFor();
   if (!phone && motion !== 'reduce') {
     await launcher.hover();
@@ -123,6 +131,8 @@ async function check(browser, width, height, motion = 'no-preference') {
   await page.keyboard.press('Enter');
   await panel.getByText('15 questions left today').waitFor();
   assert.ok(await panel.evaluate(el => el.contains(document.activeElement)));
+  await panel.getByRole('heading', { name: /Ask Piko/i }).waitFor();
+  await panel.getByText('Hi, I’m Piko').waitFor({ state: 'attached' });
   await shot('open');
   await page.addScriptTag({ path: 'node_modules/axe-core/axe.min.js' });
   const violations = await page.evaluate(async () => (await window.axe.run('dialog')).violations.map(v => [v.id, v.nodes.map(n => n.target)]));
@@ -150,13 +160,20 @@ async function check(browser, width, height, motion = 'no-preference') {
     });
     assert.deepEqual(await panel.boundingBox(), { x: 0, y: 0, width, height });
   }
+  if (width === 390 || width === 1440) {
+    await input.fill('Halo AI');
+    await input.press('Enter');
+    await panel.getByText(/Halo! Aku Piko/).waitFor();
+    await panel.getByText('15 questions left today').waitFor();
+    await mood('wave');
+  }
   await input.fill('a'.repeat(501));
   await mood('listening');
   assert.ok(await panel.getByRole('button', { name: 'Send question' }).isDisabled());
-  await input.fill('Have you built a document approval app?');
+  await input.fill('Has Hafidz built a document approval app?');
   await input.press('Enter');
   await mood('thinking');
-  await panel.locator('[data-tip]:not([rx="9"])').waitFor();
+  await panel.locator('[data-tip][rx="9"]').waitFor();
   await shot('thinking');
   gate.resolve();
   await mood('talking');
@@ -164,7 +181,7 @@ async function check(browser, width, height, motion = 'no-preference') {
   await panel.locator('[data-eyes] rect[data-lid][rx="0"]').waitFor();
   assert.equal(await panel.getByText('View ApproveIt', { exact: false }).getAttribute('href'), '/work/approveit/');
   await shot('project');
-  await input.fill('Are you available for freelance work?');
+  await input.fill('Is Hafidz available in December?');
   await input.press('Enter');
   await mood('confused');
   await panel.locator('[data-lid]:not([rx="0"]):not([rx="5"])').waitFor();
@@ -187,6 +204,18 @@ async function check(browser, width, height, motion = 'no-preference') {
   await page.locator('dialog').waitFor({ state: 'hidden' });
   await launcher.locator('[data-icon] [data-tip][rx="9"]').waitFor();
   assert.ok(await launcher.evaluate(el => document.activeElement === el));
+  if (phone) {
+    const menu = page.locator('.chapter-menu');
+    const toggle = menu.locator('summary');
+    await toggle.tap();
+    await menu.getByRole('button', { name: 'Ask Piko' }).tap();
+    await panel.getByText('13 questions left today').waitFor();
+    assert.equal(await menu.evaluate(el => el.open), false);
+    assert.equal(await input.inputValue(), 'Keep this draft');
+    await page.keyboard.press('Escape');
+    await page.locator('dialog').waitFor({ state: 'hidden' });
+    assert.ok(await toggle.evaluate(el => document.activeElement === el));
+  }
   down = true;
   await page.reload();
   await page.waitForTimeout(1900);
@@ -195,6 +224,14 @@ async function check(browser, width, height, motion = 'no-preference') {
   await panel.getByRole('link', { name: /LinkedIn/ }).waitFor();
   await shot('sleepy');
   await panel.getByRole('button', { name: 'Close chat' }).click();
+  // The desktop close button sits over the launcher. Leave the pointer there.
+  if (!phone && motion !== 'reduce') {
+    assert.equal(await bubbleFill(), restingFill, 'Keep the lime backdrop while the dark mascot returns');
+    await launcher.locator('[data-icon] [data-tip][rx="0"]').waitFor();
+    assert.ok(await launcher.evaluate(el => el.matches(':hover')));
+    assert.notEqual(await bubbleFill(), restingFill, 'Restore hover without a pointer movement');
+  }
+  await launcher.locator('[data-icon] [data-head]').waitFor();
   down = false;
   await launcher.click();
   await panel.getByText('13 questions left today').waitFor();

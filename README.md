@@ -29,30 +29,77 @@ See the [mascot chat setup guide](backend/README.md) for the optional fidzhome s
 
 | What to change | Where to edit |
 | --- | --- |
-| Introduction, experience, experiments, and bio | [Homepage](src/app/page.tsx) |
-| Case studies, contact details, and CV link | [Portfolio data](src/data/portfolio.ts) |
+| Featured work and case studies | [Projects](content/projects/) |
+| Work history | [Experience](content/experience/) |
+| Built out of curiosity | [Playground](content/playground/) |
+| Introduction and bio | [Homepage](src/app/page.tsx) |
+| Contact details and CV link | [Portfolio data](src/data/portfolio.ts) |
 | Site title, description, and base URL | [Site configuration](src/data/site.ts) |
 | Colors, typography, and layout | [Design tokens](src/styles/tokens.css) and [page styles](src/app/portfolio.css) |
 | Scroll transitions and mascot interactions | [Motion](src/components/Motion.tsx) and [ScrollMascot](src/components/ScrollMascot.tsx) |
-| CV, profile animation, and social preview | [Public assets](public/) |
+| CV and social preview | [Public assets](public/) · [Original profile animation](docs/crt-profile.gif) |
 
-### Add a case study
+### Add or edit content
 
-1. Add an entry with a unique `slug` to `studies` in [portfolio.ts](src/data/portfolio.ts). The first three entries appear in **Selected Work**.
-2. Use the same slug to add an illustration in [ProjectArt](src/components/ProjectArt.tsx) and, if useful, an interactive walkthrough in [StudyDetail](src/components/StudyDetail.tsx).
-3. Open `/work/<slug>/` locally. For projects outside the first three, add a link from the relevant homepage section.
+Each entry is one YAML file. Edit it directly or use one of these commands to create a draft without overwriting an existing file. Use a current Node 22 release or Node 24 for the content commands.
 
-At build time, Next.js uses `studies` to generate the [case study pages](src/app/work/%5Bslug%5D/page.tsx) and the [sitemap](src/app/sitemap.ts).
+```sh
+npm run content:new -- projects my-project
+npm run content:new -- experience my-role
+npm run content:new -- playground my-experiment
+```
+
+Use at most 80 lowercase letters, numbers and hyphens before the file extension. Keep the name stable after publishing. For example, `content/projects/my-project.yaml` creates `/work/my-project/`.
+
+| Field | Effect |
+| --- | --- |
+| `published` | Start with `false`. Set to `true` when the entry is complete and approved for public use. |
+| `featured` | Set to `true` to include a published entry in the homepage selection. Defaults to `false`. |
+| `order` | Lower numbers come first. Use 10, 20, 30 to leave room for additions. Ties sort by filename. This order also controls “Next project.” |
+| `year` | Optional four-digit year. Leave unknown dates out. |
+
+Keep at least one published, featured entry in each collection. The homepage shows up to three projects, three experience records and four channels. To replace a choice, clear its `featured` flag and feature the new entry. Additional experiments stay in the collection until featured.
+
+Every published project appears in the [project archive](src/app/work/page.tsx) at `/work/`, with its own case study, sitemap entry and terminal link. The archive generates [12 projects per page](src/data/archive.ts), with subsequent pages at `/work/page/2/` and up. Category and year filters apply to the full collection before pagination. Set `featured: false` to add a project without changing Selected Work. The homepage count and filter options update on build. Reuse the same spelling and capitalization for each category. The year filter appears as soon as one published project has a year. Undated projects stay visible under “All years.”
+
+Every published experience appears on the [full timeline](src/app/experience/page.tsx) at `/experience/`. Use `featured: false` for a timeline-only entry. The timeline shows the newest year first and places undated entries last. Within each group, `order` and filename determine the sequence. The homepage always follows the featured order independently of year. Link directly to an entry with `/experience/#entry-<filename-without-extension>`.
+
+- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `preview` (`workflow`, `terminal`, `desktop`, `server`, `code-tree`, or `ar-marker`) for an [interactive demo](src/components/previews/ProjectPreview.tsx) on `/` and a [lightweight illustration](src/components/previews/ArchiveThumbnail.tsx) on `/work/`. Set `media.image` to the local screenshot or poster shown on `/work/<slug>/`. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
+- **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
+- **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Both `/` and `/playground/` render interactive 100% web-component CRT previews. Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
+
+### Publishing safely
+
+Keep confidential material outside this repository. For local staging, `private/` is ignored by Git and Docker. A YAML draft can still be read by anyone with repository access and by the local content editor. Never put sensitive data in a draft.
+
+- Stage only approved media in `public/projects/`. A published entry must reference each file. When retiring a project, move its unshared files out of `public/` before validating the removal. The editor never deletes media. Keep shared files while another published project references them.
+- Use PNG, JPEG, WebP, AVIF or GIF images, MP4 or WebM video, and VTT captions. Review external HTTPS destinations manually. Domain syntax checks cannot determine whether the content is safe to share.
+- `npm run content:check` verifies all published entries, links, assets and chat facts. Both `npm run build` and `npm run chat:catalog` run the same checks. Unexpected public files and symlinks stop publication. Review and add intentional site-wide files to [the asset list](src/data/publication.ts). Everything in `public/` can be served by the development server.
+- Write Piko’s replies about Hafidz in the third person. For experiences and channels use `chatDescription` for English chat copy and `descriptionId` for Indonesian. In the project `chat` block, use `summaryEn` and `detailEn` when the public summary or note uses first person. See [ApproveIt](content/projects/approveit.yaml) for the Indonesian fields. Update translations along with the source text, or omit them for English fallback. Rebuild the [backend catalog and container](backend/README.md#install-one-container-on-fidzhome) for the same revision as the static site.
+
+For AI-assisted editing, start stdio with `npm run --silent content:mcp`. Follow [the editing guide](skills/fidzpolio-content/SKILL.md). Both mutations support `dryRun: true`. Pass the returned `revision` as `ifRevision` to detect another editor’s changes. Use `null` for create-only. If a forced shutdown leaves `content/.mcp-write.lock`, verify that its recorded process is no longer running before removing that lock.
 
 ## Verify changes
 
 Run these checks before opening a pull request.
 
 ```sh
+npm run test:content
+npm run test:mcp
+npm --prefix backend test
 npm run lint
 npm run typecheck
 npm run build
 ```
+
+Run these checks after the build to exercise the archive, timeline, interactive demos, Channel 00, Playground, 404 TV, accessibility (`axe-core`), security headers, and no-JS routes with Playwright on Node 24:
+
+```sh
+npm run qa:study
+npm run qa:site
+```
+
+See [local chat verification](backend/README.md#local-verification) for `npm run qa:chat`. Pull requests and pushes to `main` run the same build, unit, backend, and Playwright suites through [CI](.github/workflows/ci.yml).
 
 To preview the static export, run `npx serve out` and open the URL shown in the terminal. For layout or interaction changes, follow the [visual QA checklist](DESIGN.md#visual-qa).
 

@@ -1,0 +1,16 @@
+/* AR Marker */
+.arWrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 100%;
+  color: var(--c-lime);
+}
+.arSvg { width: 72%; height: auto; flex: 1; min-height: 0; }
+.arCube { transform-origin: 60px 32px; }
+@media (prefers-reduced-motion: no-preference) {
+  .arWrap:not(:has(:focus-visible)) .arCube { transition: transform 200ms var(--ease-out); }
+  .arWrap[data-locked=true] .arCube { transform: translateY(-4px) scale(1.04); }
+}

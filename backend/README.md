@@ -4,7 +4,7 @@ Cloudflare Pages serves the static site. The chat opens on demand and calls a se
 
 ## Prepare the content and credentials
 
-1. Review [the bilingual facts](../src/data/knowledge.ts), especially the semester. Add verified education details, a skills list and an `availability` entry at the owner TODOs. Leave unconfirmed facts out. The chat already works without these additions.
+1. Review [the bilingual facts](../src/data/knowledge.ts), especially the semester. Confirm that education, skills and availability are current. Check project and experience translations in the relevant YAML files.
 2. Create a [Managed Turnstile widget](https://developers.cloudflare.com/turnstile/get-started/widget-management/dashboard/) for **ramadhafidz.cv**. Keep its secret on fidzhome. Only the site key goes to Pages. The [widget](https://developers.cloudflare.com/turnstile/get-started/client-side-rendering/widget-configurations/) uses action `chat`. The service [checks the token, action and hostname](https://developers.cloudflare.com/turnstile/get-started/server-side-validation/) before accepting a question.
 3. Choose an OpenAI-compatible provider with Chat Completions, JSON object mode and `max_tokens` support. Public providers must be HTTPS; plain HTTP is accepted only for a private host, which is how the local 9router-go combo on fidzhome is reached (`http://host.docker.internal:20128/v1`, model `fidzfolio-cv`, with a dedicated 9router API key). Obtain a model ID and API key. Review the provider's retention policy and configure a spending limit there too. Questions and up to four prior questions go to that provider. Cloudflare processes the challenge.
 4. Keep secrets in a password manager and enter them directly in the server's editor. Never put credentials in chat, Git, shell arguments, the public build, or a screenshot.
@@ -14,10 +14,18 @@ Cloudflare Pages serves the static site. The chat opens on demand and calls a se
 Use an account with Docker Compose access and write access to the apps directory. From the reviewed checkout on your development machine, export the files for the **same revision** you intend to release. Run the following from the repository root. Replace `fidzhome` with your own SSH alias if needed.
 
 ```sh
+# Start from a clean, reviewed checkout with npm ci completed.
+set -eu
+npm run chat:catalog
+bundle=$(mktemp -d)
+git archive HEAD .dockerignore docker-compose.yml backend src/data/chat.ts |
+  tar -xf - -C "$bundle"
+mkdir "$bundle/build"
+cp build/chat-catalog.json "$bundle/build/"
 app=/opt/fidzhome/compose/03-apps/fidzfolio-ai-chat
 ssh fidzhome "mkdir -p '$app'"
-git archive HEAD .dockerignore docker-compose.yml backend src/data |
-  ssh fidzhome "tar -xf - -C '$app'"
+tar -cf - -C "$bundle" . | ssh fidzhome "tar -xf - -C '$app'"
+
 ```
 
 On fidzhome, the Compose file must now be at `/opt/fidzhome/compose/03-apps/fidzfolio-ai-chat/docker-compose.yml`. For the first installation only, create the private file and edit it locally.
@@ -64,13 +72,19 @@ To stop the service, run `docker compose stop chat`. The contact fallback remain
 
 ## Facts and safeguards
 
-The Docker build copies the same [knowledge](../src/data/knowledge.ts), [portfolio studies](../src/data/portfolio.ts), owner and role, and [wire contract](../src/data/chat.ts) used in the repository. There is no independent JSON snapshot to synchronize. After content changes, repeat the archive transfer and `docker compose up -d --build`. Review the Indonesian translations and homepage-derived entries when the English copy changes. The placeholder project array is never used as knowledge.
+The static site embeds up to three general answers plus the current study’s stack and status. A small title and slug index lets the chat link to any published project even when the backend is unavailable.
 
-The model classifies the question and picks up to three fact IDs. Server code chooses only the associated approved text, actions, mood and follow-ups. The browser resolves links from the portfolio. Unknown facts offer direct contact. A classifier can still choose an irrelevant entry or misidentify the language. Check real questions before expanding the catalog.
+The [fact selector](retrieval.ts) sends the whole approved mapping up to 32 facts. For larger catalogs it keeps Piko and profile facts and selects up to six projects, experiences or channels using names, English and Indonesian terms, and recent questions. Each selected project keeps all its facts together. A broad question may miss an entry. Test follow-ups and comparisons whenever you change the selector.
+
+`npm run chat:catalog` writes the published project titles, slugs and bilingual chat facts to `build/chat-catalog.json`. Regenerate it for each release. If validation fails, fix the source before retrying. The release bundle replaces the entire catalog at a fixed path. The Dockerfile requires that file and copies only the runtime files and shared chat contract. Older YAML and media left by a previous deployment are outside the Docker allowlist. Preserve the private environment file and the existing Compose project and volume.
+
+After edits, renames, unpublishing or deletion, repeat the transfer and `docker compose up -d --build`. Rebuilding the static site alone does not update the running chat service. Local development reads validated YAML directly when `CHAT_CATALOG_FILE` is unset.
+
+Standalone greetings, identity and model questions with exact local matches use approved Piko facts directly after verification. For other allowed requests the model classifies the complete question and picks up to three fact IDs. Server code chooses only the associated approved text, actions, mood and follow-ups. The browser resolves links from the portfolio. Unknown facts offer direct contact. A classifier can still choose an irrelevant entry or misidentify the language. Check real questions before expanding the catalog.
 
 - `GET /health` is lazy. `POST /chat` accepts JSON with `question`, `history` (previous questions as strings) and a fresh `token`. The response contains `answer`, `mood`, `actions` and `suggestions`. The exposed `X-Questions-Remaining` header reflects the smaller of the visitor and global budgets.
 - Limits are 500 Unicode code points per question, four history entries, 16 KiB per request, three seconds between accepted questions and one pending submission per visitor. Model requests time out after 12 seconds. The model has 150 output tokens for classification and the final answer is limited to 150 words.
-- Verified attempts count even on refusal or provider failure. The default global limit is 300 per UTC day. Visitors sharing a public IP share the 15-question budget. Changing networks can change the budget. The service stores a daily salted HMAC for rate limits, never the connection address. Old salts and counters expire at UTC rollover during the next request or minute of maintenance.
+- Every verified reservation counts against the global limit (default 300 per UTC day) and starts the cooldown. Visitors sharing a public IP share a 15-question budget and up to five waivers per UTC day. A standalone greeting matched locally or a validated off-topic refusal gets a waiver while any remain. A sixth such turn costs a question. Identity, model, unknown and failed requests count normally. This bounds a visitor to 20 accepted requests and 15 substantive questions per day. The remaining count also respects the global limit. Changing networks can change the budget. The service stores a daily salted HMAC for rate limits, never the connection address. Old salts and counters expire at UTC rollover during the next request or minute of maintenance.
 
 ## Read the question log
 

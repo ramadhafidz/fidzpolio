@@ -1,0 +1,34 @@
+/* Code tree */
+.treeBody {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4cqw;
+  padding: 3cqw;
+}
+.treeRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2cqw;
+  min-height: 44px;
+  padding: 1.2cqw 2.4cqw;
+  border: 1px solid transparent;
+  border-radius: .8cqw;
+  background: transparent;
+  color: var(--cream);
+  text-align: left;
+  font: 500 var(--demo-label)/1.1 var(--f-mono);
+}
+.treeRow small { color: #d4cfe3; font-size: var(--demo-label); }
+.treeRow[aria-pressed=true] {
+  border-color: var(--c-lime);
+  background: rgb(163 230 53 / 14%);
+  color: var(--c-lime);
+}
+@container (max-width: 430px) {
+  .treeBody { gap: .25rem; padding: .5rem; }
+  .treeRow { flex-direction: column; align-items: start; justify-content: center; gap: .25rem; flex: 1; }
+  .treeRow small { padding-left: 3ch; }
+}
