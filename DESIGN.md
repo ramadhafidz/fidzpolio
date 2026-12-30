@@ -156,6 +156,8 @@ Let visitors expand screenshots, zoom and pan, then close with Escape. Keep the 
 
 Keep every action available by keyboard and touch. Hover can reinforce an action, but it must never be the only way to discover or trigger it.
 
+On screens wider than 760px with a fine pointer and hover, use the [pixel cursors](public/cursors) through native CSS. The arrow changes to a hand on controls, a diagonal arrow on project artwork, a magnifier on expandable screenshots, and a spark on the hero word and playful mascots. Preserve native cursors for text, video, and forced colors. Keep the click point on the icon without a trailing animation.
+
 ### AI chat
 
 Align the lime [speech bubble](src/components/chat/Chat.tsx) with the right content edge, opposite the wordmark. On desktop, keep the full “Ask my AI” label, 24px mascot and three dots within the width of the wordmark. On phones, use a compact 60 × 44px touch target around a 60 × 32px bubble with just the mascot and “AI”. The [chat panel](src/components/chat/Panel.tsx) pairs the mascot and a violet night skyline with the same numbered rows and pixel lettering used on the homepage. Tailor starter questions to the current case study when open, and keep the quota readable over the skyline. When offline or at the daily limit, expose saved portfolio answers as an accordion above the pinned direct contact links and, when recoverable, a reconnect action that preserves drafts. Let visitors stop a pending question to restore and edit it without sending it twice, and return focus to the composer on reconnect or the reconnect button if retrying fails.

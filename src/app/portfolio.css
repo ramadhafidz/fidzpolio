@@ -790,3 +790,13 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .chapter-mascot :is([data-trail], [data-heart]) { display: none; }
   .experience [data-eyes] { transform: translateX(-5px); }
 }
+
+/* Native cursor hotspots stay on the click target, even during panel transitions. */
+@media (min-width: 761px) and (hover: hover) and (pointer: fine) and (forced-colors: none) {
+  body { cursor: url("/cursors/arrow.svg") 2 1, auto; }
+  :where(p, h1, h2, h3, input, textarea, video, [contenteditable]):not(:where(a *, button *)) { cursor: auto; }
+  a[href], button:enabled, .chapter-menu summary { cursor: url("/cursors/hand.svg") 10 2, pointer; }
+  .project-preview .art, a.case-next { cursor: url("/cursors/open.svg") 21 2, pointer; }
+  a.project-expand { cursor: url("/cursors/zoom.svg") 10 10, zoom-in; }
+  .hero__idea:enabled, .mascot-play:enabled { cursor: url("/cursors/spark.svg") 11 10, pointer; }
+}
