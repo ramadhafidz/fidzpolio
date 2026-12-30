@@ -441,7 +441,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .channels {
   scroll-margin-top: calc(var(--brand-height) + .75rem);
   display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px; border: 1px solid var(--rule); background: var(--rule);
+  border: 1px solid var(--rule);
 }
 .experiment {
   display: flex; gap: clamp(.5rem, 1vw, 1rem); align-items: center;
@@ -450,6 +450,8 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   font: 800 clamp(1.25rem, 2vw, 1.85rem)/1.1 var(--f-display);
   font-stretch: 80%; letter-spacing: -.035em;
 }
+.experiment:nth-child(even) { border-left: 1px solid var(--rule); }
+.experiment:nth-child(n+3) { border-top: 1px solid var(--rule); }
 .experiment svg { width: 1.05em; height: 1.05em; flex: none; color: var(--c-lime); }
 .experiment[aria-pressed=true] { color: var(--ink); background: var(--c-lime); }
 .experiment[aria-pressed=true] svg { color: inherit; }

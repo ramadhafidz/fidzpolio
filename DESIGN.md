@@ -120,7 +120,7 @@ The first three entries in [portfolio data](src/data/portfolio.ts) determine the
 
 ### Playground channels
 
-Keep the four controls in a two-by-two grid. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
+Keep the four controls in a two-by-two grid. Reveal the buttons and their divider lines together so the grid never appears empty. Give the selected button a lime fill and ink text. Left and Right cycle through channels, Up and Down move between rows, and Home and End select the first and last channels. On short phones, keep the controls visible as the preview comes into view. Reserve space for the tallest description and expose all descriptions when scripting is off.
 
 ### Channel 00
 

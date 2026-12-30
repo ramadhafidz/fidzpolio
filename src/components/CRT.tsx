@@ -113,9 +113,9 @@ export function CRT() {
     <div className="feature-grid">
       <div className="play-index">
         <h2 id="play-title">Built out of curiosity.</h2>
-        <div className="channels" role="group" aria-label="Playground channels" ref={controls}>
+        <div className="channels" data-entry role="group" aria-label="Playground channels" ref={controls}>
           {channels.map((entry, i) => (
-            <button key={entry.name} className="experiment" data-entry aria-pressed={!special && index === i}
+            <button key={entry.name} className="experiment" aria-pressed={!special && index === i}
               aria-controls="play-monitor" onClick={event => tune(i, event.detail > 0)}
               onKeyDown={event => navigate(event, i)}>
               <svg viewBox="0 0 20 20" fill="currentColor" fillRule="evenodd" aria-hidden="true"><path d={entry.icon} /></svg>

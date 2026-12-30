@@ -91,7 +91,7 @@ function animateChapters(container: HTMLElement) {
     const entries = panel.querySelectorAll('[data-entry]');
     gsap.set(entries, { y: 32, opacity: 0 });
     sequence.to(entries, {
-      y: 0, opacity: 1, stagger: playground ? 0.025 : 0.045, duration: playground ? 0.12 : 0.28, ease: 'power2.out',
+      y: 0, opacity: 1, stagger: 0.045, duration: playground ? 0.19 : 0.28, ease: 'power2.out',
     }, start + (playground ? 0.6 : 0.38));
   });
   sequence.fromTo(panels[0], { '--edge-fade': 0 },
