@@ -9,8 +9,12 @@
 !backend/logs.ts
 !backend/server.ts
 !backend/store.ts
+!package.json
+!package-lock.json
+!content/
+!content/**/*.yaml
+!scripts/
+!scripts/content.mjs
 !src/
 !src/data/
-!src/data/chat.ts
-!build/
-!build/chat-catalog.json
+!src/data/*.ts
