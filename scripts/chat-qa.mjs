@@ -118,6 +118,8 @@ async function check(browser, width, height, motion = 'no-preference') {
     if (width === 1440 || width === 390) await page.screenshot({ path: `${output}/${width}-${name}.png` });
   }
   await shot('closed');
+  const bubbleFill = () => launcher.locator('svg:first-child > path').first().evaluate(el => getComputedStyle(el).fill);
+  const restingFill = await bubbleFill();
   await launcher.locator('[data-tip][rx="9"]').waitFor();
   if (!phone && motion !== 'reduce') {
     await launcher.hover();
@@ -213,6 +215,14 @@ async function check(browser, width, height, motion = 'no-preference') {
   await panel.getByRole('link', { name: /LinkedIn/ }).waitFor();
   await shot('sleepy');
   await panel.getByRole('button', { name: 'Close chat' }).click();
+  // The desktop close button sits over the launcher. Leave the pointer there.
+  if (!phone && motion !== 'reduce') {
+    assert.equal(await bubbleFill(), restingFill, 'Keep the lime backdrop while the dark mascot returns');
+    await launcher.locator('[data-icon] [data-tip][rx="0"]').waitFor();
+    assert.ok(await launcher.evaluate(el => el.matches(':hover')));
+    assert.notEqual(await bubbleFill(), restingFill, 'Restore hover without a pointer movement');
+  }
+  await launcher.locator('[data-icon] [data-head]').waitFor();
   down = false;
   await launcher.click();
   await panel.getByText('13 questions left today').waitFor();

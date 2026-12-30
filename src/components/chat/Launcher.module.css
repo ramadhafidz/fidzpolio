@@ -33,11 +33,14 @@
 .launcher[aria-expanded=true] { pointer-events: none; }
 .launcher:has(~ dialog[open][aria-labelledby="chat-title"]) { opacity: 0; }
 .launcher:focus-visible { outline-offset: 5px; }
+/* The returning mascot lands in ink. Keep its lime backdrop until the handoff. */
 @media (hover: hover) and (pointer: fine) {
-  .launcher:hover { color: var(--cream); }
-  .launcher:hover .bubble { color: var(--ink); }
-  .launcher:hover .bubble path { stroke: var(--c-lime); }
-  .launcher:hover .mascot { color: var(--c-lime); --c-bg: var(--ink); }
+  .launcher:hover:not([data-flying]) {
+    color: var(--cream);
+    & .bubble { color: var(--ink); }
+    & .bubble path { stroke: var(--c-lime); }
+    & .mascot { color: var(--c-lime); --c-bg: var(--ink); }
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .launcher {
@@ -57,12 +60,14 @@
   .mascot [data-eyes] { animation: blink 4s steps(1) infinite; }
   .mascot, .mascot [data-lid] { transition: transform 200ms var(--ease-out); }
   @media (hover: hover) and (pointer: fine) {
-    .launcher:hover .sparks { animation: scatter 500ms var(--ease-out); }
-    .launcher:hover [data-tip] { fill: var(--c-accent-on-dark); }
-    .launcher:hover .signal { animation: signal 500ms var(--ease-out); }
-    .launcher:hover .mascot { transform: translateY(-3px) rotate(-12deg); }
-    .launcher:hover [data-lid] { transform: scaleY(0.2); }
-    .launcher:hover .dots rect { animation: ping 600ms var(--ease-out) var(--delay, 0ms) 2; }
+    .launcher:hover:not([data-flying]) {
+      & .sparks { animation: scatter 500ms var(--ease-out); }
+      & [data-tip] { fill: var(--c-accent-on-dark); }
+      & .signal { animation: signal 500ms var(--ease-out); }
+      & .mascot { transform: translateY(-3px) rotate(-12deg); }
+      & [data-lid] { transform: scaleY(0.2); }
+      & .dots rect { animation: ping 600ms var(--ease-out) var(--delay, 0ms) 2; }
+    }
   }
 }
 @keyframes float { 50% { transform: translateY(-4px); } }

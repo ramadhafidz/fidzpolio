@@ -71,10 +71,10 @@ function Launcher({ content, children }: { content: ChatContent; children: React
         lookX(5 * dx / distance);
         lookY(4 * dy / distance);
       };
-      const enter = () => {
-        if (!control.hasAttribute('data-flying')) shift.play();
-      };
+      const enter = () => { shift.play(); };
       const leave = () => { shift.reverse(); };
+      // The dialog can close under a stationary pointer without a new pointerenter.
+      if (control.matches(':hover')) enter();
       window.addEventListener('pointermove', follow, { passive: true });
       window.addEventListener('resize', measure);
       control.addEventListener('pointerenter', enter);
