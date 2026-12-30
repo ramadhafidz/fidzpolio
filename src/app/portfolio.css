@@ -69,14 +69,26 @@ img, svg, canvas { display: block; max-width: 100%; }
   opacity: 0; pointer-events: none;
 }
 .chapter-menu[open] .chapter-backdrop { opacity: 1; pointer-events: auto; }
-/* Keep scrolling titles clear of the wordmark and menu in stacked layouts. */
-.chapter-menu::after {
-  content: ""; position: fixed; z-index: 47; inset: 0 0 auto;
-  height: calc(var(--brand-height) + 1rem); pointer-events: none;
-  background: var(--cream); mask-image: linear-gradient(black 70%, transparent);
+/* A repeating silhouette keeps the steps small even on wide screens. */
+.site-header::before {
+  position: fixed; z-index: 47; inset: 0 0 auto; pointer-events: none;
+  height: calc(var(--brand-height) + 8px); background: var(--cream);
+  mask: url('../styles/header-edge.svg') top left / 128px 100% repeat-x;
 }
-.chapter-menu:has([aria-current]:is([href="#playground"], [href="#contact"]))::after {
+body:has(.chapters:not(.is-horizontal)) .site-header::before { content: ""; }
+body:has(.chapter-menu [aria-current]:is([href="#playground"], [href="#contact"]), .channel-guide) .site-header::before {
   background: var(--ink);
+}
+@media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .site-header::before { content: ""; }
+  body[data-header-hidden]:not(:has(.chapter-menu[open], [aria-haspopup="dialog"][aria-expanded="true"],
+    .brand:focus-visible, .chapter-menu summary:focus-visible, [aria-haspopup="dialog"]:focus-visible)) {
+    --header-y: calc(-1 * var(--brand-height) - 9px);
+  }
+  .site-header::before, .brand, .chapter-menu summary {
+    translate: 0 var(--header-y, 0px);
+    transition: translate 240ms var(--ease-out);
+  }
 }
 .chapter-menu summary {
   z-index: 50; gap: 0.5rem; min-width: 5rem; justify-content: center;
@@ -177,7 +189,8 @@ button.hero__idea {
   padding: 0; border: 0; background: transparent; text-align: inherit; color: var(--c-accent);
   text-transform: none; opacity: 1;
 }
-.discovery { position: absolute; top: var(--brand-height); right: 0; z-index: 3; }
+.discovery { position: absolute; top: calc(var(--brand-height) + 8px); right: 0; z-index: 3; }
+.is-horizontal .discovery { top: var(--brand-height); }
 .discovery-meter, .discovery a { display: flex; align-items: center; gap: .35rem; }
 .discovery-meter { padding: .5rem; background: var(--cream); }
 .discovery-meter i { width: .55rem; height: .55rem; border: 1px solid var(--violet); }
@@ -303,6 +316,20 @@ button.hero__idea {
   }
 }
 
+@media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .hero__title { grid-area: 1 / 1; }
+  .discovery {
+    position: relative; grid-area: 1 / 1; place-self: end; top: auto;
+    height: clamp(2.75rem, 14vw, 5.25rem); display: flex; align-items: center;
+  }
+  .discovery a { padding-inline: 0.375rem; font-size: 0.75rem; background: transparent; color: var(--ink); }
+  .discovery a span { color: var(--violet); }
+  .discovery a:is(:hover, :focus-visible, :active) { color: var(--cream); }
+  .discovery a:is(:hover, :focus-visible, :active) span { color: var(--c-lime); }
+}
+@media (min-width: 761px) and (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .discovery { height: 6.7vw; }
+}
 @media (max-width: 760px) {
   .hero__inner { padding-block: var(--brand-height) clamp(1.5rem, 4vh, 2rem); }
   .hero__main { grid-template-columns: minmax(0, 1fr); gap: clamp(1.1rem, 3vh, 1.5rem); }
@@ -483,10 +510,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   --c-muted: #cecbd8; color: var(--cream); background: var(--ink);
 }
 .playground, .channel-guide { --rule: color-mix(in srgb, var(--cream) 36%, var(--ink)); }
-.chapters:not(.is-horizontal) .playground::before {
-  content: ""; display: block; position: sticky; top: 0; z-index: 2; pointer-events: none;
-  height: var(--brand-height); margin-bottom: calc(-1 * var(--brand-height)); background: var(--ink);
-}
 .playground :focus-visible, .channel-guide :focus-visible { outline-color: var(--c-lime); }
 .play-index { min-width: 0; }
 .play-index h2 { max-width: 12ch; }
@@ -679,7 +702,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .case-next:hover { color: var(--c-accent); }
 .case-next span { display: block; margin-bottom: 1rem; }
 
-.chapters:not(.is-horizontal) .chapter-anchor:has(+ .chapter .chapter-mascot) { scroll-margin-top: var(--brand-height); }
 .chapters:not(.is-horizontal) .work-chapter .chapter-inner { padding-top: calc(var(--brand-height) + 2rem); }
 .chapters { --panel-inset: clamp(3.5rem, 8vh, 5rem); }
 .chapters.is-horizontal {
@@ -840,8 +862,9 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
   .site-footer { --mascot-size: min(38vw, 20svh, 12rem); padding-top: calc(var(--mascot-size) + 1.5rem); }
+  /* Leave the antenna room to rotate and jump below a returning header. */
   .chapters:not(.is-horizontal) .chapter-inner:has(.chapter-mascot) {
-    padding-top: calc(var(--mascot-size) + var(--brand-height));
+    padding-top: calc(var(--mascot-size) + var(--brand-height) + 2.75rem);
   }
 }
 .chapter-mascot [data-head], .chapter-mascot [data-tip] {

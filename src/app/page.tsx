@@ -58,8 +58,8 @@ export default function HomePage() {
                   <a className="text-link" href={cv} download>Download CV ↓</a>
                 </div>
               </div>
+              <DiscoveryHint />
             </div>
-            <DiscoveryHint />
           </div>
         </section>
 

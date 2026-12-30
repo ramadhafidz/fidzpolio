@@ -94,9 +94,10 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   const action = actor.dataset.action;
   const motion = gsap.timeline({ defaults: { ease: 'sine.inOut' } });
   const size = () => actor.offsetWidth;
+  const play = actor.querySelector('.mascot-play');
 
   const middle = () => sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
-  const lane = () => sequence ? size() * 0.53 : -26 - size() * 0.49;
+  const lane = () => sequence ? size() * 0.53 : -size() * 0.49 - (play ? 0 : 26);
   const lift = () => lane() - size() * (sequence ? 0.13 : 0.06);
 
   gsap.set(face, { transformOrigin: '46% 64%', smoothOrigin: false });
@@ -161,7 +162,6 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
       rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
     }, 0.32);
 
-  const play = actor.querySelector('.mascot-play');
   if (!play) {
     motion.to(actor, { x: 0, duration: 0.3 }, 0.33)
       .to(actor, { scale: 0.12, duration: 0.25 }, 0.44)

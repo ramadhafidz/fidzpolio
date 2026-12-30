@@ -111,6 +111,8 @@ Center the six [section links](src/components/ChapterNav.tsx) between the wordma
 
 In vertical mode, use a borderless Menu disclosure in the same space. Open a full-width ink panel with condensed Archivo labels, superscript numbers and a lime mascot beside the current section. Dim the page behind it and use two columns on short landscape screens. Close on selection, Escape, or outside interaction. Return focus to the trigger after Escape. Use native fragments in both layouts and mark the active link with `aria-current="location"`.
 
+Give the [header](src/components/SiteHeader.tsx) a solid background with a [stepped edge](src/styles/header-edge.svg) up to 8px deep. On phones, slide the wordmark, Menu, AI launcher and background out together after 24px of downward travel, keeping them visible for the first 32px of the page. Bring them back after 10px of upward travel. Keep them visible while the menu or chat is open or a header control has keyboard focus. Skip the slide with reduced motion.
+
 ### Project selection
 
 Use up to three published, featured [projects](content/projects/) sorted by `order`. The current sequence is ApproveIt, nixos-pulse, then luma-dots.
@@ -126,7 +128,7 @@ Keep the controls in a two-column grid with no outer border or background. Draw 
 
 ### Channel 00
 
-Keep the first visit free of hints. After the first activation of the purple hero word, show four small squares below the chat launcher. Fill one per step. Keep the word’s hit area stable during the wipe.
+Keep the first visit free of hints. After the first activation of the purple hero word, show four small squares below the chat launcher on desktop. On phones, place the squares and the unlocked terminal link beside the last line of the headline. Fill one square per step. Keep the word’s hit area stable during the wipe.
 
 | Word | Reaction |
 | --- | --- |
@@ -223,7 +225,7 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 
-In vertical sections, reserve the mascot width plus `--brand-height` above the heading. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
+In vertical sections, reserve the mascot width plus `--brand-height` and `2.75rem` above the heading so the antenna can jump clear of the returning header. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
 
 ### Reduced motion
 

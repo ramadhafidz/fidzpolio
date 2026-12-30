@@ -5,6 +5,9 @@
   height: calc(var(--brand-height) + 1rem); margin-inline: -.5rem;
   background: linear-gradient(var(--c-bg) calc(var(--brand-height) - .5rem), transparent);
 }
+@media (max-width: 760px), (pointer: coarse) and (max-width: 960px) and (max-height: 500px) {
+  .timeline::before { position: static; background: none; }
+}
 .timeline-actions { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem; }
 .timeline h1 { margin-block: clamp(2rem, 3vw, 2.5rem); font-size: min(15.5vw, 8rem); }
 .timeline h1 span, .timeline-years a:is(:focus-visible, :active) { color: var(--c-accent); }

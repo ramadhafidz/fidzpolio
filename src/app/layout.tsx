@@ -4,7 +4,7 @@ import { DiscoveryProvider } from '@/components/Discovery';
 import { Footer } from '@/components/Footer';
 import { WorkSelection } from '@/components/WorkSelection';
 import { Chat } from '@/components/chat/Chat';
-import { BrandLockup } from '@/components/BrandLockup';
+import { SiteHeader } from '@/components/SiteHeader';
 import { getPublication } from '@/data/getPortfolio';
 import { getChatContent } from '@/data/knowledge';
 import { site } from '@/data/site';
@@ -37,7 +37,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     <html lang="en" data-scroll-behavior="smooth" className={[archivo.variable, generalSans.variable, azeretMono.variable].join(' ')}>
       <body>
         <a href="#main" className="skip-link">Skip to content</a>
-        <BrandLockup />
+        <SiteHeader />
         <DiscoveryProvider>
           <Chat content={getChatContent(portfolio, chat.knowledge)}>
             <main id="main" className="site-main"><WorkSelection>{children}</WorkSelection></main>

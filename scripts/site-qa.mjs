@@ -144,6 +144,7 @@ async function checkChapterThresholds(browser) {
         const summary = menu.locator('summary');
         await summary.click();
         assert(await menu.evaluate(el => el.open), `Menu did not open at ${width}x${height}`);
+        await menu.getByRole('link').first().waitFor();
         assert.equal(await menu.getByRole('link').count(), 6);
         assert(await menu.locator('nav').evaluate(el => el.scrollWidth <= el.clientWidth), 'Menu clips its labels');
         await page.keyboard.press('Escape');
@@ -200,6 +201,56 @@ async function checkChapterThresholds(browser) {
     }
   }
   console.log('Passed responsive chapter thresholds & navigation');
+}
+
+async function checkMobileHeader(browser) {
+  for (const [width, height, reducedMotion] of [[390, 844, 'no-preference'], [320, 568, 'reduce']]) {
+    const { page, errors } = await openPage(browser, {
+      width, height, reducedMotion,
+      initScript: () => sessionStorage.setItem('fidzpolio.channel00', 'open'),
+    });
+    try {
+      await page.goto(origin + '/');
+      await page.locator('.discovery a').waitFor();
+      await waitSettled(page);
+      const scrollTo = y => page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), y);
+      const checkHeader = visible => page.waitForFunction(show =>
+        ['.brand', '.chapter-menu summary', '[aria-haspopup="dialog"]'].every(selector => {
+          const rect = document.querySelector(selector).getBoundingClientRect();
+          return show ? rect.top >= 0 : rect.bottom <= 0;
+        }), visible);
+      const title = await page.locator('.hero__title').boundingBox();
+      const hint = await page.locator('.discovery a').boundingBox();
+      assert(hint.y > title.y && hint.y < title.y + title.height, 'Channel 00 should sit beside the headline');
+      await scrollTo(120);
+      await checkHeader(false);
+      await scrollTo(117);
+      await waitSettled(page);
+      assert((await page.locator('.brand').boundingBox()).y < 0, 'A tiny reversal should not reveal the header');
+      await scrollTo(80);
+      await checkHeader(true);
+      await page.locator('.chapter-menu summary').tap();
+      await page.locator('.chapter-menu[open]').waitFor({ state: 'attached' });
+      await scrollTo(220);
+      await waitSettled(page);
+      await checkHeader(true);
+      await page.locator('.chapter-menu summary').tap();
+
+      const play = await page.locator('.playground').evaluate(el => el.getBoundingClientRect().top + scrollY);
+      await scrollTo(play + 100);
+      await checkHeader(false);
+      await scrollTo(play);
+      await checkHeader(true);
+      const antenna = page.locator('.playground .chapter-mascot [data-tip]');
+      await antenna.waitFor();
+      const edge = await page.locator('.site-header').evaluate(el => parseFloat(getComputedStyle(el, '::before').height));
+      assert((await antenna.boundingBox()).y >= edge, 'Returning header covers the Playground antenna');
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed mobile header direction, menu, Channel 00 & mascot clearance');
 }
 
 async function checkSelectedWorkInteractions(browser) {
@@ -587,6 +638,7 @@ const engine = { chromium, firefox, webkit }[process.argv[2] || 'chromium'];
 const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
+  await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
