@@ -9,7 +9,6 @@ import { useDiscovery } from './Discovery';
 
 export function ChannelGuide({ channels }: { channels: Channel[] }) {
   const { channel: selected, selectChannel, screen } = useDiscovery();
-  const [playing, setPlaying] = useState('');
   const [search, setSearch] = useState('');
   const input = useRef<HTMLInputElement>(null);
   const query = search.trim().toLowerCase();
@@ -18,7 +17,6 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
       .some(value => value?.toString().toLowerCase().includes(query)));
 
   function filter(value: string) {
-    setPlaying('');
     setSearch(value);
   }
 
@@ -43,8 +41,7 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
       <ul className="guide-grid">
         {results.map(({ entry, index }) => (
           <li key={entry.slug} id={'channel-' + entry.slug}>
-            <ChannelFrame channel={entry} index={index} playing={playing === entry.slug}
-              onPlay={play => setPlaying(play ? entry.slug : '')} />
+            <ChannelFrame channel={entry} index={index} />
             <div className="guide-caption">
               <h2>{entry.name}</h2>
               <Link className="text-link guide-tune" href={channelHref(entry.slug)}

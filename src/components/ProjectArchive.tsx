@@ -2,12 +2,11 @@
 
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
-import { Suspense, useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { Suspense, useLayoutEffect, useRef, ViewTransition } from 'react';
 import type { Study } from '@/data/content';
-import { mediaLabel } from '@/data/portfolio';
-import { ProjectMedia } from './ProjectMedia';
+import { ProjectPreviewArt } from './ProjectPreviewArt';
 
-type Project = Pick<Study, 'slug' | 'title' | 'category' | 'year' | 'stack' | 'media'> & { number: string };
+type Project = Pick<Study, 'slug' | 'title' | 'category' | 'year' | 'stack' | 'preview'> & { number: string };
 type Props = { projects: Project[] };
 
 function Filter({ name, options, value, onChange }: {
@@ -34,7 +33,6 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
   const list = query.get('view') === 'list';
   const matches = projects.filter(p => (!category || category === p.category) && (!year || year === String(p.year)));
   const results = useRef<HTMLUListElement>(null);
-  const [playing, setPlaying] = useState('');
 
   useLayoutEffect(() => {
     // History traversal can restore the scroll offset against the unfiltered grid.
@@ -42,23 +40,12 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
     if (target && results.current?.contains(target)) target.scrollIntoView({ behavior: 'instant' });
   }, []);
 
-  useEffect(() => {
-    const video = results.current?.querySelector('video');
-    if (!video) return;
-    const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setPlaying('');
-    });
-    observer.observe(video);
-    return () => observer.disconnect();
-  }, [playing]);
-
   const params = new URLSearchParams();
   if (list) params.set('view', 'list');
   if (category) params.set('category', category);
   if (year) params.set('year', year);
 
   function update(changes: Record<string, string>) {
-    setPlaying('');
     // replaceState updates the URL before React commits the previous selection.
     const next = new URLSearchParams(location.search);
     for (const [key, value] of Object.entries(changes)) {
@@ -69,7 +56,6 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
   }
 
   function rememberProject(slug: string) {
-    setPlaying('');
     history.replaceState(history.state, '', '#project-' + slug);
   }
 
@@ -101,34 +87,27 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
       </div>
       {!matches.length && <p>No projects match both filters. Try another category or year.</p>}
       <ul className="archive-results" data-layout={list ? 'list' : 'grid'} ref={results}>
-        {matches.map(({ slug, title, category, number, stack, year, media }) => {
+        {matches.map(({ slug, title, category, number, stack, year, preview }) => {
           const search = new URLSearchParams(params);
           search.set('archive', slug);
-          const active = playing === slug;
           return (
             <li key={slug} id={'project-' + slug}>
               <Link className="archive-project" href={'/work/' + slug + '/?' + search} prefetch={false}
                 onNavigate={() => rememberProject(slug)}>
-                <ProjectMedia slug={slug} media={media} previewing={active} onPreviewEnd={() => setPlaying('')} />
+                <ViewTransition name={'work-' + slug} default="none" share="project"
+                  enter={{ 'next-project': 'project-next', default: 'none' }}>
+                  <ProjectPreviewArt preset={preview} title={title} compact={list} />
+                </ViewTransition>
                 <span className="archive-number mono">{number}</span>
                 <h2>{title}</h2>
                 <span className="archive-category">
                   {category}{year && ' / ' + year}
                   <span className="archive-stack">{stack}</span>
                 </span>
-                <span className="archive-media mono">{mediaLabel(media)}</span>
                 <svg className="archive-arrow" width="20" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-                  <path d="M4 0h16v16h-3V5h-2v3h-3v3H9v3H6v3H3v3H0v-4h3v-3h3v-3h3V7h3V4h2V3H4z" />
+                  <path d="M4 0h16v16h-4V7h-2v2h-2v2h-2v2H8v2H6v2H4v2H0v-4h2v-2h2v-2h2V9h2V7h2V5h2V4H4z" />
                 </svg>
               </Link>
-              {media.video && (
-                <button className="archive-play" aria-label={(active ? 'Stop preview of ' : 'Play preview of ') + title}
-                  onClick={() => setPlaying(active ? '' : slug)}>
-                  <svg width="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-                    <path d={active ? 'M2 2h12v12H2z' : 'M2 0h3v2h3v2h3v2h3v4h-3v2H8v2H5v2H2z'} />
-                  </svg>
-                </button>
-              )}
             </li>
           );
         })}
@@ -137,16 +116,14 @@ function Archive({ projects, query }: Props & { query: URLSearchParams }) {
   );
 }
 
-function FilteredArchive({ projects }: Props) {
-  const query = useSearchParams();
-  return <Archive projects={projects} query={query} />;
+function FilteredArchive(props: Props) {
+  return <Archive {...props} query={useSearchParams()} />;
 }
 
-export function ProjectArchive({ projects }: Props) {
-  // Export the complete grid as HTML even when the query string is unavailable.
+export function ProjectArchive(props: Props) {
   return (
-    <Suspense fallback={<Archive projects={projects} query={new URLSearchParams()} />}>
-      <FilteredArchive projects={projects} />
+    <Suspense fallback={<Archive {...props} query={new URLSearchParams()} />}>
+      <FilteredArchive {...props} />
     </Suspense>
   );
 }

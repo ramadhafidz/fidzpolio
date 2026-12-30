@@ -3,6 +3,7 @@ featured: true
 order: 20
 title: nixos-pulse
 category: Open source
+preview: terminal
 status: In personal use · Public source
 stack: NixOS / MCP / Agent skills
 repo: https://github.com/ramadhafidz/nixos-pulse

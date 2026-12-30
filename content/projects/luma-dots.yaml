@@ -3,6 +3,7 @@ featured: true
 order: 30
 title: luma-dots
 category: Desktop UI
+preview: desktop
 status: Private source · MIT license
 stack: QML / Quickshell / Nix / Home Manager
 summary: A custom layer for KDE Plasma on Wayland, with a Quickshell notch one shortcut away.

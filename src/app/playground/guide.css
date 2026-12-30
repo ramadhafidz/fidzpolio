@@ -42,6 +42,6 @@
   .guide-caption { margin-top: .85rem; }
 }
 @media (scripting: none) {
-  .guide-search, .guide-tune, .channel-guide .play-gif { display: none; }
+  .guide-search, .guide-tune, .channel-guide .crt-action { display: none; }
   .channel-guide .crt-controls { display: flex; }
 }

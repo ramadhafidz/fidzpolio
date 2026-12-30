@@ -24,7 +24,6 @@ export function CRT({ channels, projects }: Props) {
   const pages = Math.ceil(channels.length / channelsPerPage);
   const start = page * channelsPerPage;
   const visible = channels.slice(start, start + channelsPerPage);
-  const [play, setPlay] = useState(false);
   const [animate, setAnimate] = useState(false);
   const controls = useRef<HTMLDivElement>(null);
   const monitor = useRef<HTMLDivElement>(null);
@@ -53,7 +52,6 @@ export function CRT({ channels, projects }: Props) {
     if (next !== index || special) {
       const { slug } = channels[next];
       selectChannel(slug);
-      setPlay(false);
       setAnimate(pointer);
       history.replaceState(history.state, '', channelHref(slug));
     }
@@ -78,7 +76,6 @@ export function CRT({ channels, projects }: Props) {
 
   function openTerminal(event: React.MouseEvent<HTMLButtonElement>) {
     focusMonitor.current = event.detail === 0;
-    setPlay(false);
     setSpecial('terminal');
   }
 
@@ -139,7 +136,7 @@ export function CRT({ channels, projects }: Props) {
         {special === 'terminal' && <SecretChannel projects={projects} exit={exit} />}
         {special === 'preview' && <SignalPreview fixed={glyph === 'check'} exit={exit} />}
         {!special && <>
-          <ChannelFrame channel={channel} index={index} playing={play} onPlay={setPlay} animate={animate}>
+          <ChannelFrame channel={channel} index={index} animate={animate}>
             {unlocked && <button type="button" className="open-terminal" aria-label="Open Channel 00 terminal"
               onClick={openTerminal}>&gt;_ CH 00</button>}
           </ChannelFrame>

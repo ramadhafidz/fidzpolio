@@ -10,7 +10,9 @@
     "typecheck": "tsc --noEmit",
     "content:new": "node --experimental-strip-types scripts/content.mjs new",
     "content:check": "node --experimental-strip-types scripts/content.mjs check",
-    "test:content": "node --experimental-strip-types --test scripts/content.test.mjs"
+    "content:mcp": "node --experimental-strip-types scripts/content-mcp.mjs",
+    "test:content": "node --experimental-strip-types --test scripts/content.test.mjs",
+    "test:mcp": "node --experimental-strip-types --test scripts/content-mcp.test.mjs"
   },
   "dependencies": {
     "gsap": "^3.15.1",

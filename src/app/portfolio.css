@@ -381,9 +381,11 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .preview-meta span:last-child { text-align: right; }
 .project-preview p { margin: 1rem 0; max-width: 52ch; }
 .project-preview .button span { font-size: 1.2rem; line-height: 1; }
-.project-preview:focus-visible .button { background: var(--c-accent); }
+.project-preview .button:focus-visible { background: var(--c-accent); }
+.project-preview h3 a { display: flex; align-items: center; gap: 0.85rem; }
 @media (hover: hover) and (pointer: fine) {
-  .project-preview:hover .button { background: var(--c-accent); border-color: var(--c-accent); transform: translateY(-2px); }
+  .project-preview .button:hover { background: var(--c-accent); border-color: var(--c-accent); transform: translateY(-2px); }
+  .project-preview h3 a:hover { color: var(--c-accent); }
 }
 ::view-transition { pointer-events: none; }
 ::view-transition-group(.project) {
@@ -500,9 +502,9 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .crt-controls .open-terminal { position: relative; z-index: 1; color: var(--cream); }
 .crt-controls:has(.open-terminal) { gap: .625rem; }
 .crt-controls .open-terminal:focus-visible { outline: 2px solid var(--c-lime); outline-offset: -2px; }
-.crt-controls .play-gif::after { content: ""; position: absolute; inset: 0; }
-.crt-frame:has(.play-gif:focus-visible) { outline: 2px solid var(--c-lime); outline-offset: 4px; }
-.crt-controls .play-gif:focus-visible { outline: none; }
+.crt-frame:has(.crt-action:focus-visible) { outline: 2px solid var(--c-lime); outline-offset: 4px; }
+.crt-controls .crt-action:focus-visible { outline: none; }
+.crt-controls .crt-action::after { content: ""; position: absolute; inset: 0; }
 .crt-frame + .channel-copy { margin-top: 1rem; }
 @media (max-width: 380px) {
   .crt-controls:has(.open-terminal) { gap: .4rem; font-size: .6rem; }
@@ -814,7 +816,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   html, body { cursor: url("/cursors/arrow.svg") 2 1, auto; }
   :where(input, textarea, video, [contenteditable]) { cursor: auto; }
   a[href], button:enabled, .chapter-menu summary, .archive select { cursor: url("/cursors/hand.svg") 10 2, pointer; }
-  .project-preview .art, a.case-next, a.archive-project { cursor: url("/cursors/open.svg") 21 2, pointer; }
+  a.case-next, a.archive-project { cursor: url("/cursors/open.svg") 21 2, pointer; }
   a.project-expand { cursor: url("/cursors/zoom.svg") 10 10, zoom-in; }
   .hero__idea:enabled, .mascot-play:enabled { cursor: url("/cursors/spark.svg") 11 10, pointer; }
 }

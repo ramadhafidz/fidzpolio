@@ -21,8 +21,8 @@ export const metadata: Metadata = {
 export default function HomePage() {
   const { studies, selected, records, lineup } = getPortfolio();
   const projectLinks = studies.map(({ slug, title }) => ({ slug, title }));
-  const previews = selected.map(({ slug, title, category, stack, summary, media }) =>
-    ({ slug, title, category, stack, summary, media }));
+  const previews = selected.map(({ slug, title, category, stack, summary, preview }) =>
+    ({ slug, title, category, stack, summary, preview }));
   return (
     <>
       <Motion />

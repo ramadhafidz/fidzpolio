@@ -6,7 +6,7 @@ import { validateKnowledge } from '../src/data/knowledge.ts';
 const [command, folder, slug] = process.argv.slice(2);
 const templates = {
   projects: {
-    title: '', status: '', stack: '', summary: '',
+    title: '', status: '', stack: '', summary: '', preview: 'code-tree',
     media: { image: '', alt: '', caption: '', placeholder: true },
     notes: [{ title: '', body: '' }],
   },

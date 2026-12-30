@@ -12,8 +12,8 @@ export const metadata: Metadata = {
 };
 
 export default function WorkPage() {
-  const projects = getPortfolio().studies.map(({ slug, title, category, year, stack, media }, index) =>
-    ({ slug, title, category, year, stack, media, number: String(index + 1).padStart(2, '0') }));
+  const projects = getPortfolio().studies.map(({ slug, title, category, year, stack, preview }, index) =>
+    ({ slug, title, category, year, stack, preview, number: String(index + 1).padStart(2, '0') }));
 
   return (
     <section className="archive wrap" aria-labelledby="archive-title">

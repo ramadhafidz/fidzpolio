@@ -17,8 +17,12 @@ const common = {
   category: text,
 };
 
-const project = z.strictObject({
+export const projectPreviews = ['workflow', 'terminal', 'desktop', 'server', 'code-tree', 'ar-marker'] as const;
+export const channelArts = ['profile', 'files', 'desktop', 'ar'] as const;
+
+export const projectSchema = z.strictObject({
   ...common, title: text, status: text, stack: text, summary: text,
+  preview: z.enum(projectPreviews).default('code-tree'),
   repo: https.optional(), demoUrl: https.optional(),
   media: z.strictObject({
     image: asset, alt: text, caption: text, placeholder: z.boolean().optional(),
@@ -27,7 +31,7 @@ const project = z.strictObject({
   notes: z.array(z.strictObject({ title: text, body: text })).min(1),
 });
 
-const experience = z.strictObject({
+export const experienceSchema = z.strictObject({
   ...common, title: text, description: text,
   link: z.union([
     z.strictObject({ project: contentSlug, label: text }),
@@ -35,17 +39,17 @@ const experience = z.strictObject({
   ]).optional(),
 });
 
-const channel = z.strictObject({
+export const channelSchema = z.strictObject({
   ...common, name: text, description: text, status: text.optional(),
-  art: z.enum(['profile', 'files', 'desktop', 'ar']).default('desktop'),
+  art: z.enum(channelArts).default('desktop'),
   href: https.optional(), link: text.optional(),
-  gif: z.strictObject({ src: asset, alt: text, label: text }).optional(),
 }).refine(item => Boolean(item.href) === Boolean(item.link), 'Provide both href and link, or neither');
 
 type Entry = { slug: string; featured: boolean; order: number };
-export type Study = z.infer<typeof project> & Entry;
-export type Experience = z.infer<typeof experience> & Entry;
-export type Channel = z.infer<typeof channel> & Entry;
+export type ProjectPreview = typeof projectPreviews[number];
+export type Study = z.infer<typeof projectSchema> & Entry;
+export type Experience = z.infer<typeof experienceSchema> & Entry;
+export type Channel = z.infer<typeof channelSchema> & Entry;
 export type ProjectLink = Pick<Study, 'slug' | 'title'>;
 
 function collection<T extends { order: number }>(root: string, folder: string, schema: z.ZodType<T>) {
@@ -66,7 +70,7 @@ function collection<T extends { order: number }>(root: string, folder: string, s
 }
 
 export function loadProjects(root = process.cwd()) {
-  return collection(root, 'projects', project);
+  return collection(root, 'projects', projectSchema);
 }
 
 function featured<T extends Entry>(items: T[], limit: number, folder: string) {
@@ -77,8 +81,8 @@ function featured<T extends Entry>(items: T[], limit: number, folder: string) {
 
 export function loadPortfolio(root = process.cwd()) {
   const studies = loadProjects(root);
-  const experiences = collection(root, 'experience', experience);
-  const experiments = collection(root, 'playground', channel);
+  const experiences = collection(root, 'experience', experienceSchema);
+  const experiments = collection(root, 'playground', channelSchema);
   function checkAsset(entry: string, path?: string) {
     if (path && !statSync(join(root, 'public', path), { throwIfNoEntry: false })?.isFile()) {
       throw new Error(`content/${entry}.yaml: missing public${path}`);
@@ -89,7 +93,6 @@ export function loadPortfolio(root = process.cwd()) {
     checkAsset('projects/' + slug, media.video);
     checkAsset('projects/' + slug, media.captions);
   }
-  for (const { slug, gif } of experiments) checkAsset('playground/' + slug, gif?.src);
 
   const published = new Set(studies.map(study => study.slug));
   for (const { slug, link } of experiences) {

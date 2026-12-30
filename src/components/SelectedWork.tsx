@@ -1,13 +1,12 @@
 'use client';
 
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, ViewTransition, type KeyboardEvent } from 'react';
 import Link from 'next/link';
 import type { Study } from '@/data/content';
-import { mediaLabel } from '@/data/portfolio';
-import { ProjectMedia } from './ProjectMedia';
+import { ProjectPreviewArt } from './ProjectPreviewArt';
 import { useWorkSelection } from './WorkSelection';
 
-type Preview = Pick<Study, 'slug' | 'title' | 'category' | 'stack' | 'summary' | 'media'>;
+type Preview = Pick<Study, 'slug' | 'title' | 'category' | 'stack' | 'summary' | 'preview'>;
 
 export function SelectedWork({ selected, total }: { selected: Preview[]; total: number }) {
   const [slug, select] = useWorkSelection();
@@ -81,17 +80,29 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
       </div>
       <div id="project-preview" data-switched={switched} aria-live="polite">
         {selected.map((project, i) => (
-          <Link className="project-preview" id={'project-' + project.slug} data-selected={index === i}
-            key={project.slug} href={'/work/' + project.slug + '/'} onNavigate={() => rememberProject(project.slug)}
-            aria-label={'Read case study for ' + project.title}>
-            <h3><span className="mono">0{i + 1}</span>{project.title}</h3>
-            <span className="project-image"><ProjectMedia slug={project.slug} media={project.media} /></span>
+          <article className="project-preview" id={'project-' + project.slug} data-selected={index === i}
+            key={project.slug}>
+            <h3>
+              <Link href={'/work/' + project.slug + '/'} onNavigate={() => rememberProject(project.slug)}>
+                <span className="mono">0{i + 1}</span>{project.title}
+              </Link>
+            </h3>
+            <span className="project-image">
+              <ViewTransition name={'work-' + project.slug} default="none" share="project"
+                enter={{ 'next-project': 'project-next', default: 'none' }}>
+                <ProjectPreviewArt preset={project.preview} title={project.title} interactive />
+              </ViewTransition>
+            </span>
             <div className="preview-copy">
-              <div className="mono preview-meta"><span>{mediaLabel(project.media)}</span><span>{project.stack}</span></div>
+              <div className="mono preview-meta"><span>{project.category}</span><span>{project.stack}</span></div>
               <p>{project.summary}</p>
-              <span className="button">Read case study <span aria-hidden="true">↗</span></span>
+              <Link className="button" href={'/work/' + project.slug + '/'}
+                onNavigate={() => rememberProject(project.slug)}
+                aria-label={'Read case study for ' + project.title}>
+                Read case study <span aria-hidden="true">↗</span>
+              </Link>
             </div>
-          </Link>
+          </article>
         ))}
       </div>
       <Link className="text-link archive-link" href="/work/" data-entry>

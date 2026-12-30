@@ -64,11 +64,11 @@ Every published project appears in the [project archive](src/app/work/page.tsx) 
 
 Every published experience appears on the [full timeline](src/app/experience/page.tsx) at `/experience/`. Use `featured: false` for a timeline-only entry. The timeline shows the newest year first and places undated entries last. Within each group, `order` and filename determine the sequence. The homepage always follows the featured order independently of year. Link directly to an entry with `/experience/#entry-<filename-without-extension>`.
 
-- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `media.image` to the local screenshot or poster. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
+- **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `preview` (`workflow`, `terminal`, `desktop`, `server`, `code-tree`, or `ar-marker`) for the fidzpolio-style web preview on `/` (interactive) and `/work/` (hover-reactive). Set `media.image` to the local screenshot or poster shown on `/work/<slug>/`. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
 - **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
-- **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Add an optional [GIF with its own label and alt text](content/playground/profile-gif.yaml). Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
+- **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Both `/` and `/playground/` render interactive 100% web-component CRT previews. Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
 
-Run `npm run content:check` to validate published entries, local media and internal links, and see the homepage order. Refresh the page after editing YAML during development. Run `npm run build` to regenerate the static site. The [chat knowledge](src/data/knowledge.ts) still requires separate editorial review for new projects and Indonesian translations.
+Run `npm run content:check` to validate published entries, local media, internal links, and AI chat facts, and see the homepage order. For AI-assisted editing, run the local stdio MCP server (`npm run content:mcp`) and follow [skills/fidzpolio-content/SKILL.md](skills/fidzpolio-content/SKILL.md). Published projects, experience entries, and playground channels sync to the AI chat automatically; optional Indonesian translations live in [src/data/knowledge.ts](src/data/knowledge.ts).
 
 Drafts are excluded from the website. Keep sensitive information out of the repository. Every file under [public/](public/) ships with the site, even when an unpublished entry references it.
 
@@ -78,6 +78,8 @@ Run these checks before opening a pull request.
 
 ```sh
 npm run test:content
+npm run test:mcp
+npm --prefix backend test
 npm run lint
 npm run typecheck
 npm run build

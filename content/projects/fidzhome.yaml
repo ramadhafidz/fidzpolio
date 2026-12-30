@@ -3,6 +3,7 @@ featured: false
 order: 40
 title: fidzhome
 category: Infrastructure
+preview: server
 status: Personal server · Private network
 stack: Debian / Docker / Tailscale
 summary: The Debian home server where I deploy services, run bots and maintain AI agent tools.
