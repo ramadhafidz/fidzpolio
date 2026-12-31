@@ -245,6 +245,10 @@ Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unloc
 
 For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells starting at the pointer or tap. Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final state directly for keyboard activation or reduced motion.
 
+When the mouse approaches Piko, tuck the artwork behind the shoulder over 240ms with `--ease-out`. Keep the button still. Let Piko spring out to throw the heart and peek again as the mouse moves away. On touch, fold the hiding gesture into the first tap so it still delivers the heart.
+
+Keep the period in “Hafidz.” as real punctuation. Its 44px square hover and tap area reveals a pair of pixel eyes without shifting the heading. Open the eyes over 160ms with `--ease-out`, blink once and stay open until the mouse leaves. On touch, hide the eyes after 900ms. With reduced motion, keep the eyes still and skip the hiding gesture.
+
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 
 In vertical sections, reserve the mascot width plus `--brand-height` and `2.75rem` above the heading so the antenna can jump clear of the returning header. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.

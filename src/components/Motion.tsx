@@ -18,6 +18,33 @@ function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
   }, at);
 }
 
+// SplitText replaces the title's descendants when the chapter layout changes.
+// Listen on the heading so the decorative period survives a resize or re-split.
+function enableLivingDot(heading: HTMLElement) {
+  let timeout: number | undefined;
+  const react = (event: PointerEvent) => {
+    const dot = event.target;
+    if (!(dot instanceof HTMLElement && dot.matches('.bio-dot'))) return;
+    if (event.pointerType === 'mouse') {
+      if (event.type === 'pointerup') return;
+      window.clearTimeout(timeout);
+      dot.toggleAttribute('data-awake', event.type === 'pointerover');
+      return;
+    }
+    // Only wake on release. A swipe to scroll ends in pointercancel instead.
+    if (event.type !== 'pointerup') return;
+    window.clearTimeout(timeout);
+    dot.setAttribute('data-awake', '');
+    timeout = window.setTimeout(() => dot.removeAttribute('data-awake'), 900);
+  };
+  const events = ['pointerover', 'pointerout', 'pointerup'] as const;
+  events.forEach(type => heading.addEventListener(type, react));
+  return () => {
+    window.clearTimeout(timeout);
+    events.forEach(type => heading.removeEventListener(type, react));
+  };
+}
+
 // A stepped edge uncovers the preview in the same direction as the field.
 function revealPixels(art: Element, timeline: gsap.core.Timeline, at: number, duration: number, ease = 'power2.out') {
   timeline.fromTo(art, { clipPath: pixelMask(-18) }, {
@@ -233,6 +260,8 @@ export function Motion() {
       document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: 'instant' });
     }
     const chapters = document.querySelector<HTMLElement>('.chapters');
+    const aboutTitle = chapters?.querySelector<HTMLElement>('#about-title');
+    const disposeDot = aboutTitle && enableLivingDot(aboutTitle);
     if (chapters) {
       media.add({
         motion: '(prefers-reduced-motion: no-preference)',
@@ -313,7 +342,10 @@ export function Motion() {
       };
     });
 
-    return () => media.revert();
+    return () => {
+      disposeDot?.();
+      media.revert();
+    };
   }, []);
 
   return <div className="scroll-progress" ref={progressRef} aria-hidden="true" />;

@@ -114,7 +114,11 @@ export default function HomePage() {
             <div className="feature-grid">
               <AboutPortrait />
               <div className="bio">
-                <h2 id="about-title">Hi, I’m <span className="bio-name">Hafidz.</span></h2>
+                <h2 id="about-title">
+                  Hi, I’m <span className="bio-name">Hafidz.<span className="dot-anchor" aria-hidden="true">
+                    <span className="bio-dot" />
+                  </span></span>
+                </h2>
                 <p className="bio-lead" data-entry>I build web apps for clients and Linux tools for my own machine.</p>
                 {studies.some(study => study.slug === 'nixos-pulse') && (
                   <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>

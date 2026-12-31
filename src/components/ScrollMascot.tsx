@@ -8,6 +8,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
   if (!button) return;
   const select = gsap.utils.selector(button.parentElement);
   const action = button.parentElement?.dataset.action;
+  const piko = button.closest('.portrait-piko');
   const head = select('[data-bounce]');
   const gaze = select('[data-gaze]')[0];
   const badge = select('[data-sticker]');
@@ -41,21 +42,42 @@ export function enableMascotInteraction(panel: HTMLElement) {
       .to(sparks, { opacity: 0, duration: 0.2, stagger: 0.04 }, 0.32);
   }
 
+  let nearby = false;
+  if (piko) {
+    // Come out of hiding as the crouch ends, then check the cursor again on landing.
+    jump.call(() => piko.removeAttribute('data-shy'), [], 0.1);
+    jump.eventCallback('onComplete', () => piko.toggleAttribute('data-shy', nearby));
+  }
   const hover = matchMedia('(hover: hover) and (pointer: fine)');
   const lookX = gsap.quickTo(gaze, 'x', { duration: 0.26, ease: 'power3.out' });
   const lookY = gsap.quickTo(gaze, 'y', { duration: 0.26, ease: 'power3.out' });
   const follow = (event: PointerEvent) => {
-    if (!hover.matches || event.pointerType === 'touch') return;
+    if (event.pointerType === 'touch' || (!hover.matches && event.pointerType !== 'mouse')) return;
     const { left, top, width, height } = button.getBoundingClientRect();
     const dx = (event.clientX - left) / width - 0.5;
     const dy = (event.clientY - top) / height - 0.5;
-    const distance = Math.max(0.5, Math.hypot(dx, dy));
+    const radius = Math.hypot(dx, dy);
+    if (piko) {
+      // Use a wider exit radius so small movements at the edge don't cause jitter.
+      nearby = radius < (nearby ? 1 : 0.8);
+      if (!jump.isActive()) piko.toggleAttribute('data-shy', nearby);
+    }
+    const distance = Math.max(0.5, radius);
     // The entrance leaves the eyes five SVG units left of center.
     lookX(2 + 5 * dx / distance);
     lookY(-3 + 4 * dy / distance);
   };
-  const reset = () => { lookX(0); lookY(0); };
-  const play = () => { if (!jump.isActive()) jump.restart(); };
+  const reset = () => {
+    nearby = false;
+    piko?.removeAttribute('data-shy');
+    lookX(0);
+    lookY(0);
+  };
+  const play = (event: MouseEvent) => {
+    if (jump.isActive() || (piko && !event.detail)) return;
+    piko?.setAttribute('data-shy', '');
+    jump.restart();
+  };
   const observer = new IntersectionObserver(([entry]) => {
     if (entry.isIntersecting) {
       idle.play();
@@ -72,6 +94,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
   panel.addEventListener('pointerleave', reset);
   return () => {
     observer.disconnect();
+    piko?.removeAttribute('data-shy');
     panel.removeEventListener('pointermove', follow);
     panel.removeEventListener('pointerleave', reset);
     button.removeEventListener('click', play);

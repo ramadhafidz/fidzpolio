@@ -228,26 +228,52 @@ async function checkPlaygroundScroll(browser) {
       await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start + step * fraction);
       await waitSettled(page);
     };
-    // Sample both sides of the 2.5% reading pause independently of wheel hardware.
-    await move(0.02);
+    // Native scrolling has a longer reading pause and a trailing scrub tween.
+    const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+    await move(weighted ? 0.02 : 0.05);
     assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1, 'Playground lost its reading pause');
-    await move(0.04);
-    const play = await page.locator('.playground').boundingBox();
-    const about = await page.locator('.about-chapter').boundingBox();
-    assert(play.x < -5, 'Playground did not move toward About after the pause');
-    assert(Math.abs(play.x + play.width - about.x) < 1, 'Playground and About moved out of sync');
+    await move(weighted ? 0.04 : 0.1);
+    await page.waitForFunction(() => document.querySelector('.playground').getBoundingClientRect().x < -5);
+    const gap = await page.evaluate(() =>
+      document.querySelector('.about-chapter').getBoundingClientRect().left -
+      document.querySelector('.playground').getBoundingClientRect().right);
+    assert(Math.abs(gap) < 1, 'Playground and About moved out of sync');
     await move(0);
-    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1);
+    await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     await move(1);
+    await page.waitForFunction(() =>
+      Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
+      document.querySelector('.portrait-photo img').naturalWidth > 0);
     await page.locator('.portrait-photo').hover();
     await page.locator('.portrait-photo[data-color=true]:not([data-wave])').waitFor();
     await page.mouse.move(1, 1);
     await page.locator('.portrait-photo[data-color=false]:not([data-wave])').waitFor();
+
+    const piko = page.locator('.portrait-piko button');
+    const target = await piko.boundingBox();
+    // Approach from outside the button, then catch Piko without chasing the artwork.
+    await page.mouse.move(target.x + target.width * 1.15, target.y + target.height / 2);
+    await page.waitForFunction(() => {
+      const actor = document.querySelector('.portrait-piko');
+      const inset = actor.getBoundingClientRect().x - actor.querySelector('.portrait-peek').getBoundingClientRect().x;
+      return inset > actor.offsetWidth * .18;
+    });
+    const hidden = await piko.boundingBox();
+    assert(Object.keys(target).every(key => Math.abs(hidden[key] - target[key]) < .5),
+      'Hiding must leave the button in place');
+    await piko.click();
+    assert.equal(await piko.getAttribute('aria-pressed'), 'true');
+    const dot = page.locator('.bio-dot');
+    await dot.hover();
+    await page.locator('.bio-dot[data-awake]').waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-peek')).transform === 'none');
+    await page.mouse.move(1, 1);
+    await page.locator('.bio-dot[data-awake]').waitFor({ state: 'detached' });
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
   }
-  console.log('Passed Playground reading pause and transition to About');
+  console.log('Passed Playground reading pause, transition to About and portrait hover interactions');
 }
 
 async function checkMobileHeader(browser) {
@@ -438,9 +464,19 @@ async function checkPortrait(browser) {
     assert(observed[2].includes('heart'), 'Piko should launch a heart');
     assert.deepEqual(observed[3], [], 'Keyboard toggles should settle immediately');
 
+    const dot = page.locator('.bio-dot');
+    await dot.tap();
+    const eyes = () => dot.evaluate(el => getComputedStyle(el, '::after').animationName);
+    assert.equal(await eyes(), 'dot-blink');
+    await page.locator('.bio-dot[data-awake]').waitFor({ state: 'detached' });
+
     await page.emulateMedia({ reducedMotion: 'reduce' });
+    await dot.tap();
+    assert.equal(await dot.getAttribute('data-awake'), '');
+    assert.equal(await eyes(), 'none', 'Eyes stay still in reduced motion');
     await photo.tap();
     await piko.tap();
+    assert.equal(await page.locator('.portrait-piko').getAttribute('data-shy'), null);
     assert.equal(await photo.getAttribute('aria-pressed'), 'true');
     assert.equal(await piko.getAttribute('aria-pressed'), 'true');
     assert.deepEqual((await tracks.jsonValue()).slice(-2), [[], []], 'Reduced motion skips both effects');

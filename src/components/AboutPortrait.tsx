@@ -86,9 +86,11 @@ export function AboutPortrait() {
           <path fill="var(--c-accent)" d="M81 7h3v4h4v3h-4v4h-3v-4h-4v-3h4zM91 4h3v3h-3z" />
         </svg>
         <span className="portrait-piko" data-action="wink">
-          <svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
-            <g data-bounce=""><Mascot pixel /></g>
-          </svg>
+          <span className="portrait-peek" aria-hidden="true">
+            <svg viewBox="332 0 76 84" fill="currentColor">
+              <g data-bounce=""><Mascot pixel /></g>
+            </svg>
+          </span>
           <button type="button" className="mascot-play" aria-label="Show a heart with Piko"
             aria-pressed={showHeart} disabled={!ready} onClick={toggleHeart} />
         </span>

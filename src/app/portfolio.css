@@ -713,6 +713,36 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .about-chapter .feature-grid { gap: clamp(2.25rem, 6vw, 6rem); }
 .about-chapter h2 { margin: 0 0 .1em; font-size: min(18cqw, 6.25rem); white-space: nowrap; }
 .bio-name { color: var(--c-accent); }
+/* A zero-width baseline anchor leaves the period and its spacing intact. */
+.dot-anchor { display: inline-block; position: relative; width: 0; height: 0; }
+.bio-dot {
+  --size: max(14px, .22em);
+  position: absolute; left: calc(var(--size) / 2 - .15em + 2px); top: calc(var(--size) / -2);
+  transform: translate(-50%, -50%);
+  width: 44px; height: 44px; display: grid; place-items: center;
+}
+.bio-dot::before, .bio-dot::after {
+  content: ''; grid-area: 1 / 1; opacity: 0; pointer-events: none;
+}
+.bio-dot::before {
+  width: var(--size); aspect-ratio: 1; background: currentColor;
+  transform-origin: left bottom; box-shadow: -2px 0 var(--c-bg);
+}
+.bio-dot::after {
+  width: max(2px, .035em); height: max(5px, .08em);
+  background: var(--c-bg); box-shadow: max(4px, .07em) 0 var(--c-bg);
+  margin-right: max(4px, .07em);
+}
+.bio-dot[data-awake]::before, .bio-dot[data-awake]::after { opacity: 1; }
+@media (prefers-reduced-motion: no-preference) {
+  .bio-dot::before, .bio-dot::after {
+    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out);
+  }
+  .bio-dot:not([data-awake])::before { transform: scale(.9); }
+  .bio-dot:not([data-awake])::after { transform: scaleY(.1); }
+  .bio-dot[data-awake]::after { animation: dot-blink 160ms var(--ease-out) 320ms; }
+  @keyframes dot-blink { 50% { transform: scaleY(.1); } }
+}
 .portrait {
   position: relative; width: 100%; aspect-ratio: 100 / 94; justify-self: center;
 }
@@ -741,7 +771,13 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 }
 .portrait-bubble [data-delivery] { transform-box: view-box; transform-origin: 15.5px 41px; }
 .portrait-piko { position: absolute; width: 21%; right: 13%; top: 47%; --c-accent: var(--c-lime); }
+.portrait-peek { display: block; pointer-events: none; }
 .portrait-piko svg { overflow: visible; transform: rotate(12deg); }
+@media (prefers-reduced-motion: no-preference) {
+  /* Leave the button stationary and the SVG transform free for Piko's idle motion. */
+  .portrait-peek { transition: transform 240ms var(--ease-out); }
+  .portrait-piko[data-shy] .portrait-peek { transform: translate(-22%, 13%); }
+}
 .portrait-piko .mascot-play {
   display: block; z-index: 1; inset: 0; min-width: 44px; min-height: 44px;
 }
