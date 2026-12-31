@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { createLedgerIntro } from './ledgerIntro';
+import { createLedgerIntro, fieldReadyMs, introDurationMs, introWakeMs } from './ledgerIntro';
 
 const clamp = (value: number, min: number, max: number) => Math.min(max, Math.max(min, value));
 const smoothStep = (value: number) => {
@@ -130,6 +130,7 @@ export function LedgerField() {
     const inkRgb = hexToRgb(ink);
     const accent = style.getPropertyValue('--c-accent').trim();
     const accentRgb = hexToRgb(accent);
+    const limeRgb = hexToRgb(style.getPropertyValue('--c-lime').trim());
     let width = 0;
     let height = 0;
     let scale = 1;
@@ -144,11 +145,17 @@ export function LedgerField() {
     let introStart: number | undefined;
     const interrupts = ['pointerdown', 'keydown', 'wheel', 'scroll', 'focusin', 'pagehide'];
     const finishIntro = () => {
+      const hadIntro = !!intro;
       host.dataset.intro = 'done';
-      if (!intro) return;
+      canvas.style.visibility = '';
+      for (const event of interrupts) window.removeEventListener(event, finishIntro, true);
+      if (!hadIntro) return;
       intro = undefined;
       effectContext.clearRect(0, 0, width, height);
-      for (const event of interrupts) window.removeEventListener(event, finishIntro, true);
+      restoreInactiveCells();
+      previousPointerBounds = null;
+      previousStampBounds = [];
+      previousGlyphBounds = null;
     };
     let pointerX = 0;
     let pointerY = 0;
@@ -478,18 +485,28 @@ export function LedgerField() {
       if (introStart === undefined) {
         const wake = host.querySelector('.hero-piko[data-wake]')?.getAnimations()
           .find(animation => animation instanceof CSSAnimation && animation.animationName === 'piko-wake');
-        const age = Number(wake?.currentTime ?? 0);
-        introStart = now + Math.max(0, 1000 - age);
-        if (wake && age < 1300 && !reducedMotion.matches && !location.hash && !window.scrollY &&
+        const wakeAge = Number(wake?.currentTime ?? 0);
+        introStart = now + Math.max(0, introWakeMs - wakeAge);
+        if (wake && wakeAge < 1320 && !reducedMotion.matches && !location.hash && !window.scrollY &&
             document.activeElement === document.body && !chatOpen) {
-          intro = createLedgerIntro(effectContext, width, height, step, ink, accent, style.getPropertyValue('--c-lime').trim());
-          intensity = 1;
+          canvas.style.visibility = 'hidden';
           for (const event of interrupts) window.addEventListener(event, finishIntro, { capture: true, passive: true });
         } else finishIntro();
       }
-      const age = now - introStart;
-      if (intro && age >= 1500) finishIntro();
-      if (intro && age >= 0 && !host.dataset.intro) host.dataset.intro = 'playing';
+      let age = now - introStart;
+      if (host.dataset.intro !== 'done' && age >= introDurationMs) {
+        finishIntro();
+      } else if (age >= 0 && !host.dataset.intro) {
+        intro = createLedgerIntro({
+          ctx: effectContext, host, width, height, step,
+          cells: rows.flat(), inkRgb, accentRgb, limeRgb, drawCell,
+        });
+        intensity = 0;
+        // Anchor the canvas and CSS flash to the same frame, even on a slow first paint.
+        introStart = now;
+        age = 0;
+        host.dataset.intro = 'playing';
+      }
       const elapsed = lastDrawAt ? now - lastDrawAt : 1000 / 60;
       // At cruising speed the dimmed canvas only needs about 30 paints per second.
       if (chatOpen && chatBlend === 1 && lastDrawAt && elapsed < 1000 / 30 - 1 && !reducedMotion.matches) {
@@ -502,9 +519,12 @@ export function LedgerField() {
       const delta = elapsed * (1 - (1 - chatSpeed) * smoothStep(chatBlend));
       fieldTime += delta;
       if (intro) effectContext.clearRect(0, 0, width, height);
-      const reveal = intro ? smoothStep((age - 200) / 800) : 1;
-      if (reveal > 0) draw(fieldTime, Math.min(delta / 1000, 0.05), reveal);
-      if (intro && age >= 0 && age < 1200) intro(age);
+      // The intro supplies every cell until the last fragment lands. Ease in
+      // the live field underneath as the assembled grid dims in place.
+      if (intro && age >= fieldReadyMs && canvas.style.visibility) canvas.style.visibility = '';
+      const reveal = intro ? smoothStep((age - fieldReadyMs) / (introDurationMs - fieldReadyMs)) : 1;
+      if (host.dataset.intro && reveal > 0) draw(fieldTime, Math.min(delta / 1000, 0.05), reveal);
+      intro?.(age);
       while (stamps.length && fieldTime - stamps[0].at >= rippleDuration * 1000) stamps.shift();
       if (!reducedMotion.matches) frame = requestAnimationFrame(render);
     };
@@ -516,7 +536,9 @@ export function LedgerField() {
 
     const resize = () => {
       const bounds = host.getBoundingClientRect();
-      if (intro && (width !== bounds.width || height !== bounds.height)) finishIntro();
+      // Intro targets reference the live cells. Ignore same-size observer deliveries.
+      if (intro && width === bounds.width && height === bounds.height) return;
+      if (intro) finishIntro();
       width = bounds.width;
       height = bounds.height;
       homeX = width * 0.58;
@@ -612,7 +634,8 @@ export function LedgerField() {
       schedule();
     };
     const visibilityChange = () => {
-      if (intro && (!visible || document.hidden || reducedMotion.matches || covered)) finishIntro();
+      if (introStart !== undefined && host.dataset.intro !== 'done' &&
+          (!visible || document.hidden || reducedMotion.matches || covered)) finishIntro();
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
       lastDrawAt = 0;
@@ -660,7 +683,7 @@ export function LedgerField() {
     resize();
 
     return () => {
-      if (intro) finishIntro();
+      if (introStart !== undefined && host.dataset.intro !== 'done') finishIntro();
       visible = false;
       if (frame) cancelAnimationFrame(frame);
       resizeObserver.disconnect();

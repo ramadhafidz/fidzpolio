@@ -1,4 +1,5 @@
 import { Mascot } from './Mascot';
+import { PixelFlash } from './PixelFlash';
 
 // Run during HTML parsing so the first frame doesn't depend on the client bundle.
 // Only this SVG's wake attribute is owned by the pre-hydration script.
@@ -20,6 +21,9 @@ export function HeroOpening() {
         <Mascot pixel />
       </svg>
       <script dangerouslySetInnerHTML={{ __html: wake }} />
+      <svg className="hero-flash" viewBox="-20 -20 40 40" aria-hidden="true" focusable="false">
+        <PixelFlash />
+      </svg>
     </>
   );
 }
