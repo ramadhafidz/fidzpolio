@@ -43,7 +43,8 @@ const pieces = Array.from({ length: columns * rows }, (_, i) => {
 export function animateBurst(portrait: HTMLElement, motion: gsap.core.Timeline) {
   const art = portrait.querySelector('.portrait-art')!;
   const mask = portrait.querySelector('#portrait-assembly path')!;
-  const pixels = portrait.querySelectorAll('.portrait-burst [data-pieces]');
+  const burst = portrait.querySelector('.portrait-burst')!;
+  const pixels = burst.querySelectorAll('[data-pieces]');
   const clock = { progress: 0 };
 
   // Three compound paths replace a separate element and tween for each piece.
@@ -77,7 +78,7 @@ export function animateBurst(portrait: HTMLElement, motion: gsap.core.Timeline) 
   const flash = portrait.querySelector('[data-flash]')!;
   const shock = portrait.querySelector('[data-shock]')!;
   motion.set(art, { clipPath: 'url(#portrait-assembly)' }, 0)
-    .set(portrait.querySelector('.portrait-burst'), { visibility: 'visible' }, 0.22)
+    .set(burst, { visibility: 'visible' }, 0.22)
     .fromTo(flash, { scale: 0.38, transformOrigin: 'center' },
       { scale: 1.04, duration: 0.045, ease: 'power3.out' }, 0.22)
     .to(flash, { scale: 0, duration: 0.095, ease: 'power2.in' }, 0.265)
@@ -86,5 +87,7 @@ export function animateBurst(portrait: HTMLElement, motion: gsap.core.Timeline) 
     .to(shock, { opacity: 0, duration: 0.085, ease: 'sine.inOut' }, 0.275)
     .to(clock, { progress: 1, duration: 0.44, ease: 'none', onUpdate: draw }, 0.22)
     .from(art, { opacity: 0, duration: 0.085, ease: 'sine.inOut' }, 0.365)
+    // An instant jump to #about can skip the final draw callback.
+    .set(burst, { visibility: 'hidden' }, 0.66)
     .set(art, { clipPath: 'none' }, 0.66);
 }

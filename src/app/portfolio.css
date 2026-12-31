@@ -756,19 +756,35 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   overflow: visible; pointer-events: none; z-index: 2;
 }
 .portrait-photo {
-  /* Stop at the bubble’s baseline (84), following the last step at 80. */
-  width: 100%; bottom: auto; aspect-ratio: 100 / 84; padding: 0; border: 0; background: transparent;
-  clip-path: polygon(0 0, 100% 0, 100% 95.24%, 88% 95.24%, 88% 100%, 12% 100%, 12% 95.24%, 0 95.24%);
-  overflow: hidden; filter: grayscale(1) contrast(1.08);
+  --photo-top: calc(-8.4 / 94 * 100%);
+  width: 100%; height: 100%; padding: 0; border: 0; background: transparent;
+  /* Match the frame's steps at y = 80, 84, 90 and 94. Leave the hair free. */
+  --step: calc(80 / 94 * 100%);
+  --base: calc(84 / 94 * 100%);
+  --tail: calc(90 / 94 * 100%);
+  clip-path: polygon(0 0, 100% 0, 100% var(--step), 88% var(--step), 88% var(--base),
+    80% var(--base), 80% 100%, 74% 100%, 74% var(--tail), 68% var(--tail),
+    68% var(--base), 12% var(--base), 12% var(--step), 0 var(--step));
+  pointer-events: none; z-index: 2;
+  filter: grayscale(1) contrast(1.08);
 }
-.portrait-photo img { width: 100%; height: auto; top: -10%; filter: url(#studio-cutout); }
-.portrait-photo:focus-visible { outline-offset: -4px; }
+.portrait-photo img { width: 100%; height: auto; top: var(--photo-top); filter: url(#studio-cutout); }
+.portrait-hit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.portrait-photo:enabled .portrait-hit path { pointer-events: fill; }
+.portrait-art:has(.portrait-photo:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 4px; }
+.portrait-bubble [data-ripple] { opacity: 0; }
+@media (prefers-reduced-motion: reduce) {
+  /* Switching preferences mid-reveal can leave an inline assembly mask. */
+  .portrait-art { clip-path: none !important; opacity: 1 !important; }
+  .portrait-burst, .portrait-seed { display: none; }
+  .portrait-art:has(.portrait-photo:active) .portrait-bubble [data-ripple]:first-child { opacity: 1; }
+}
 .portrait-photo:is([data-color=true], [data-wave]) { filter: none; }
 .portrait-photo[data-wave] img { filter: url(#studio-cutout) grayscale(1) contrast(1.08); }
 .portrait-wave { display: none; position: absolute; inset: 0; pointer-events: none; }
 .portrait-photo[data-wave] .portrait-wave { display: block; }
 .portrait-wave::before {
-  content: ''; position: absolute; left: 0; top: -10%; width: 100%; aspect-ratio: 1122 / 1402;
+  content: ''; position: absolute; left: 0; top: var(--photo-top); width: 100%; aspect-ratio: 1122 / 1402;
   background: var(--photo) center / cover no-repeat; filter: url(#studio-cutout);
 }
 .portrait-bubble [data-delivery] { transform-box: view-box; transform-origin: 15.5px 41px; }

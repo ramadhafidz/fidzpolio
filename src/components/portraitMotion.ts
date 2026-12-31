@@ -79,11 +79,44 @@ export function stopPortraitMotion(root: Element) {
   root.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
 }
 
-// Retarget a rapid second tap without resetting the mask or the flight path.
+// Reverse in place when the pointer leaves or Piko gets a second tap.
 function reverseRunning(element: Element) {
   const running = element.getAnimations().filter(animation => animation.playState === 'running');
   for (const animation of running) animation.reverse();
   return running.length > 0;
+}
+
+// A broken ring on the bubble's three-unit dot grid. Batch cells by shade
+// so even rapid taps only animate three layers behind the photo and Piko.
+export function rippleBubble(bubble: SVGSVGElement, point: { clientX: number; clientY: number } | null) {
+  const bounds = bubble.getBoundingClientRect();
+  const x = point ? (point.clientX - bounds.left) * 100 / bounds.width : 50;
+  const y = point ? (point.clientY - bounds.top) * 94 / bounds.height : 47;
+  const reach = Math.hypot(Math.max(x, 100 - x), Math.max(y - 22, 94 - y)) + 12;
+  const frames = Array.from({ length: 25 }, (_, i) => ({
+    radius: reach * Math.sin(i / 24 * Math.PI / 2), paths: ['', '', ''],
+  }));
+
+  for (let top = 21; top < 94; top += 3) {
+    for (let left = 0; left < 98; left += 3) {
+      const noise = (left * 19 + top * 37 + left * top) % 101 / 101;
+      const distance = Math.hypot(left + 1.5 - x, top + 1.5 - y) + 6 * noise;
+      frames.forEach(({ radius, paths }) => {
+        const age = radius - distance;
+        if (age < 0 || age > 11) return;
+        if (age > 5) paths[0] += `M${left} ${top}h3v3h-3Z`;
+        else if (noise > 0.68) paths[2] += `M${left} ${top}h2v2h-2Z`;
+        else paths[1] += `M${left} ${top}h3v3h-3Z`;
+      });
+    }
+  }
+
+  bubble.querySelectorAll('[data-ripple]').forEach((layer, i) => {
+    layer.getAnimations().forEach(animation => animation.cancel());
+    layer.animate(frames.map(({ paths }) => ({
+      clipPath: `path("${paths[i] || 'M0 0Z'}")`, opacity: 1, easing: 'steps(1, end)',
+    })), { duration: 620 });
+  });
 }
 
 // Build horizontal strips of square cells. Only the two ends of each row

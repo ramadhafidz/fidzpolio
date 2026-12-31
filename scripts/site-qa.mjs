@@ -309,10 +309,19 @@ async function checkPlaygroundScroll(browser) {
       Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
       document.querySelector('.portrait-photo img').naturalWidth > 0);
     assert.equal(await page.locator('.portrait-art').evaluate(el => getComputedStyle(el).clipPath), 'none');
-    await page.locator('.portrait-photo').hover();
+    const photo = page.locator('.portrait-photo');
+    const box = await photo.boundingBox();
+    const point = (x, y) => [box.x + box.width * x / 100, box.y + box.width * y / 100];
+    await page.mouse.move(...point(50, 12));
     await page.locator('.portrait-photo[data-color=true]:not([data-wave])').waitFor();
-    await page.mouse.move(1, 1);
+    await page.mouse.click(...point(50, 32));
+    assert.equal(await photo.getAttribute('aria-pressed'), null);
+    await page.mouse.move(...point(90, 40));
     await page.locator('.portrait-photo[data-color=false]:not([data-wave])').waitFor();
+    await page.mouse.move(...point(76, 92));
+    await page.locator('.portrait-photo[data-color=true]').waitFor();
+    await page.mouse.move(...point(70, 92));
+    await page.locator('.portrait-photo[data-color=false]').waitFor();
 
     const piko = page.locator('.portrait-piko button');
     const target = await piko.boundingBox();
@@ -504,7 +513,7 @@ async function checkPortrait(browser) {
         const animations = document.querySelector('.portrait-art').getAnimations({ subtree: true });
         // The global reduced-motion rule creates 0.01ms CSS transitions.
         observed.push(animations.filter(a => !(a instanceof CSSTransition)).map(a => a.effect.target).map(el =>
-          el.matches('.portrait-wave') ? 'color' : el.hasAttribute('data-delivery') ? 'heart' : 'other'));
+          el.hasAttribute('data-ripple') ? 'ripple' : el.hasAttribute('data-delivery') ? 'heart' : 'other'));
       });
       return observed;
     });
@@ -513,10 +522,11 @@ async function checkPortrait(browser) {
     assert.equal(await page.locator('[data-photobomb]').count(), 0, 'Photobomb requires Channel 00');
     await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
     await photo.tap();
-    assert.equal(await photo.getAttribute('aria-pressed'), 'true');
+    assert.equal(await photo.getAttribute('data-color'), 'false');
     await photo.tap();
-    assert.equal(await photo.getAttribute('aria-pressed'), 'false');
-    await page.locator('.portrait-photo:not([data-wave])').waitFor();
+    assert.equal(await photo.getAttribute('data-color'), 'false');
+    await photo.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('[data-ripple]').getAnimations().length);
     assert(await photo.evaluate(el => getComputedStyle(el).filter.includes('grayscale')));
     const box = await piko.boundingBox();
     assert(box.width >= 44 && box.height >= 44);
@@ -526,9 +536,11 @@ async function checkPortrait(browser) {
     await piko.press('Space');
     assert.equal(await piko.getAttribute('aria-pressed'), 'false');
     const observed = await tracks.jsonValue();
-    assert(observed[0].includes('color'), 'Tap should start a pixel wave');
-    assert(observed[2].includes('heart'), 'Piko should launch a heart');
-    assert.deepEqual(observed[3], [], 'Keyboard toggles should settle immediately');
+    for (const animations of observed.slice(0, 3)) {
+      assert.deepEqual(animations, ['ripple', 'ripple', 'ripple'], 'Each activation restarts one background ripple');
+    }
+    assert(observed[3].includes('heart'), 'Piko should launch a heart');
+    assert.deepEqual(observed[4], [], 'Keyboard heart toggle should settle immediately');
 
     const dot = page.locator('.bio-dot');
     await dot.tap();
@@ -543,7 +555,7 @@ async function checkPortrait(browser) {
     await photo.tap();
     await piko.tap();
     assert.equal(await page.locator('.portrait-piko').getAttribute('data-shy'), null);
-    assert.equal(await photo.getAttribute('aria-pressed'), 'true');
+    assert.equal(await photo.getAttribute('data-color'), 'false');
     assert.equal(await piko.getAttribute('aria-pressed'), 'true');
     assert.deepEqual((await tracks.jsonValue()).slice(-2), [[], []], 'Reduced motion skips both effects');
     await tracks.dispose();
@@ -551,7 +563,7 @@ async function checkPortrait(browser) {
   } finally {
     await page.close();
   }
-  console.log('Passed About portrait, touch color and Piko heart toggle');
+  console.log('Passed About portrait ripple, touch, keyboard and Piko heart toggle');
 }
 
 async function checkPhotobomb(browser) {
@@ -694,7 +706,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
       assert.equal(await page.locator('.portrait-piko button').getAttribute('aria-pressed'), 'false');
     }
     const photo = page.locator('.portrait-photo');
-    assert.equal(await photo.getAttribute('aria-pressed'), 'false');
+    assert.equal(await photo.getAttribute('data-color'), 'false');
     await photo.hover();
     await page.waitForFunction(() => {
       const target = document.querySelector('.portrait-photo:not([data-wave])');

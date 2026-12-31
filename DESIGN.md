@@ -238,10 +238,10 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
 | Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
-| About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over the portrait for color, or toggle it with a tap or keyboard. |
+| About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over Hafidz for color. Click, tap or use the keyboard to send a ripple through the bubble. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
-Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Keep the stepped bottom of the shirt inside the bubble and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
+Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Clip the shirt to the bubble including its stepped tail and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
 
 Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. Squash Piko as the fuse burns down, then snap into one lime and gold flash. A violet shockwave expands past the flash as fragments fly outward at different speeds. Keep the page steady. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
 
@@ -249,7 +249,9 @@ Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unloc
 
 **Secret Photobomb** plays once per tab after Channel 00 unlocks. Wait until the photo has loaded, its scroll reveal has finished and the portrait is in view. Piko peeks over the left shoulder, tilts and winks, ducks behind the shirt and reappears on the right over 720ms with `sine.inOut`. Keep the button stationary and give its heart action priority. Skip this entrance with reduced motion. Remember playback in session storage, falling back to memory when storage is blocked.
 
-For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells starting at the pointer or tap. Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final state directly for keyboard activation or reduced motion.
+For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells only while the mouse hovers over the hair, face or shirt. Trace the hit area again if the photo or its framing changes. Keep the portrait monochrome on touch. Clicking or tapping the silhouette sends a 620ms ripple of pixel fragments from the point of contact through the violet bubble. Enter and Space start it from the center. Keep it behind Piko and the photo. With reduced motion, darken the bubble only during the press.
+
+Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final heart state directly for keyboard activation or reduced motion.
 
 When the mouse approaches Piko, tuck the artwork behind the shoulder over 240ms with `--ease-out`. Keep the button still. Let Piko spring out to throw the heart and peek again as the mouse moves away. On touch, fold the hiding gesture into the first tap so it still delivers the heart.
 

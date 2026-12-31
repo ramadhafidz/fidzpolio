@@ -5,7 +5,7 @@ import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, typ
 import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
 import { columns, rows } from './portraitBurst';
-import { deliverHeart, enablePhotobomb, revealColor, stopPortraitMotion } from './portraitMotion';
+import { deliverHeart, enablePhotobomb, revealColor, rippleBubble, stopPortraitMotion } from './portraitMotion';
 
 const noop = () => () => {};
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
@@ -14,7 +14,6 @@ export function AboutPortrait() {
   const { unlocked } = useDiscovery();
   const ready = useSyncExternalStore(noop, () => true, () => false);
   const art = useRef<HTMLDivElement>(null);
-  const [color, setColor] = useState(false);
   const [hover, setHover] = useState(false);
   const [heart, setHeart] = useState<boolean | null>(null);
   const showHeart = heart ?? unlocked;
@@ -35,20 +34,19 @@ export function AboutPortrait() {
   }, []);
 
   function preview(event: PointerEvent<HTMLButtonElement>, enter: boolean) {
-    // A connected mouse can hover even when the primary device is a touchscreen.
+    // Touch-only WebKit can synthesize mouse entry when the layout moves.
     if (event.pointerType !== 'mouse') return;
-    if (!color && hover !== enter && !reducedMotion().matches) {
+    if (enter && matchMedia('(pointer: coarse) and (any-hover: none)').matches) return;
+    if (hover !== enter && !reducedMotion().matches) {
       revealColor(event.currentTarget, enter, event.clientX, event.clientY);
     }
     setHover(enter);
   }
 
-  function toggleColor(event: MouseEvent<HTMLButtonElement>) {
-    if (!event.detail) stopPortraitMotion(event.currentTarget);
-    else if (!hover && !reducedMotion().matches) {
-      revealColor(event.currentTarget, !color, event.clientX, event.clientY);
-    }
-    setColor(!color);
+  function ripple(event: MouseEvent<HTMLButtonElement>) {
+    if (reducedMotion().matches) return;
+    const bubble = art.current!.querySelector<SVGSVGElement>('.portrait-bubble')!;
+    rippleBubble(bubble, event.detail ? event : null);
   }
 
   function toggleHeart(event: MouseEvent<HTMLButtonElement>) {
@@ -100,9 +98,15 @@ export function AboutPortrait() {
               <rect width="1" height="1" fill="var(--c-bg)" opacity=".15" />
             </pattern>
             <path id="portrait-frame" d="M12 22H88V26H94V32H98V74H94V80H88V84H80V94H74V90H68V84H12V80H6V74H2V32H6V26H12Z" />
+            <clipPath id="portrait-ripple-mask"><use href="#portrait-frame" /></clipPath>
           </defs>
           <use href="#portrait-frame" fill="var(--c-accent)" />
           <use href="#portrait-frame" fill="url(#portrait-dots)" />
+          <g clipPath="url(#portrait-ripple-mask)">
+            <rect data-ripple="" width="100" height="94" fill="var(--violet-deep)" />
+            <rect data-ripple="" width="100" height="94" fill="var(--lavender)" />
+            <rect data-ripple="" width="100" height="94" fill="var(--c-bg)" />
+          </g>
           <g fill="var(--c-lime)">
             <path data-star="" opacity={showHeart ? 0 : 1} d="M14 32h3v5h2v2h5v3h-5v2h-2v5h-3v-5h-2v-2H7v-3h5v-2h2zM21 28h3v3h-3z" />
             <path data-delivery="" opacity={showHeart ? 1 : 0} d="M7 36h2v-2h5v2h3v-2h5v2h2v6h-2v2h-2v2h-2v2h-5v-2h-2v-2H9v-2H7z" />
@@ -123,11 +127,17 @@ export function AboutPortrait() {
           <button type="button" className="mascot-play" aria-label="Show a heart with Piko"
             aria-pressed={showHeart} disabled={!ready} onClick={toggleHeart} />
         </span>
-        <button type="button" className="portrait-photo" aria-label="Show Hafidz’s portrait in color"
-          disabled={!ready} aria-pressed={color} data-color={color || hover} onClick={toggleColor}
+        <button type="button" className="portrait-photo" aria-label="Send a pixel ripple behind Hafidz’s portrait"
+          disabled={!ready} data-color={hover} onClick={ripple}
           onPointerEnter={event => preview(event, true)} onPointerLeave={event => preview(event, false)}>
           <Image src="/portraits/hafidz.webp" width={1122} height={1402} alt="Hafidz Ramadhan" />
           <span className="portrait-wave" aria-hidden="true" />
+          {/* Trace only the hit area. The filter keeps the finer strands of hair visible. */}
+          <svg className="portrait-hit" viewBox="0 0 100 94" aria-hidden="true">
+            <path fill="transparent" d="M49 7Q57 5 62 9L69 15L71 19L74 18Q75 26 69 35L68 40L66 42
+              Q65 47 63 50L61 56Q63 59 70 61Q78 65 80 75L83 84H80V94H74V90H68V84H12V80Q17 66 31 58L41 52
+              Q38 50 39 44L34 39L33 33L29 29L32 28Q29 24 32 21Q31 15 39 11Q42 8 49 7Z" />
+          </svg>
         </button>
       </div>
     </div>
