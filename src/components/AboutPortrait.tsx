@@ -118,7 +118,7 @@ export function AboutPortrait() {
           <span className="portrait-route" aria-hidden="true">
             <span className="portrait-peek">
               <svg viewBox="332 0 76 84" fill="currentColor">
-                <g data-bounce=""><Mascot pixel /></g>
+                <g data-bounce=""><Mascot pixel reactive /></g>
               </svg>
             </span>
           </span>

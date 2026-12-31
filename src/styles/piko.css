@@ -1,0 +1,82 @@
+/* Nested groups leave the scroll, gaze and blink transforms under GSAP's control. */
+[data-reactions] path { opacity: 0; }
+
+@media (prefers-reduced-motion: no-preference) {
+  [data-reactive] [data-expression], [data-reactions] path {
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  [data-reactive] [data-expression] {
+    transition: transform 200ms var(--ease-out), translate 200ms var(--ease-out);
+  }
+  /* The chapter gaze rests five units to the left. Keep enlarged eyes inside the stepped cheeks. */
+  [data-piko] .chapter-mascot [data-reactive] [data-expression] { translate: 4px 1px; }
+  [data-reactive] [data-feeler] {
+    transform-box: fill-box;
+    transform-origin: 14% 90%;
+    transition: transform 240ms var(--ease-out);
+  }
+  @media (hover: hover) and (pointer: fine) {
+    [data-reactive] [data-dodge=left] { transform: rotate(-38deg); }
+    [data-reactive] [data-dodge=right] { transform: rotate(32deg); }
+  }
+
+  [data-piko=wide] [data-reactive] [data-expression] {
+    transform: scale(1.14, 1.28);
+    transition-duration: 100ms;
+  }
+  [data-piko=sleepy] [data-reactive] {
+    & [data-expression] { transform: translateY(2px) scaleY(.54); transition-duration: 720ms; }
+    & [data-feeler] { transform: rotate(16deg); transition-duration: 720ms; }
+  }
+  [data-piko=asleep] [data-reactive] {
+    & [data-expression] { transform: translateY(4px) scaleY(.21); transition-duration: 440ms; }
+    & [data-feeler] { transform: rotate(52deg); transition-duration: 440ms; }
+    & [data-snore] { animation: piko-doze 3s ease-in-out infinite; }
+  }
+  [data-piko=wake] [data-reactive] {
+    & [data-expression] { animation: piko-open 720ms var(--ease-out); }
+    & [data-feeler] { animation: piko-salute 720ms var(--ease-out); }
+  }
+  [data-piko=yawn] [data-reactive] {
+    & [data-expression] { animation: piko-squint 1400ms ease-in-out; }
+    & [data-yawn] { animation: piko-yawn 1400ms ease-in-out; }
+  }
+  @keyframes piko-doze {
+    0%, 100% { transform: translateY(3px); opacity: .55; }
+    50% { transform: translate(-3px, -3px); opacity: 1; }
+  }
+  @keyframes piko-open {
+    from { transform: scaleY(.2); }
+    26% { transform: scale(1.08, 1.22); }
+    60% { transform: scaleY(.8); }
+  }
+  @keyframes piko-salute {
+    from { transform: rotate(42deg); }
+    32% { transform: rotate(-20deg); }
+    64% { transform: rotate(12deg); }
+  }
+  @keyframes piko-squint {
+    30%, 63% { transform: translateY(-4px) scaleY(.22); }
+  }
+  @keyframes piko-yawn {
+    0%, 100% { transform: scale(.6, .35); opacity: 0; }
+    30%, 63% { transform: scale(1); opacity: 1; }
+  }
+  .contact-main[data-copy=copied] + .footer-links [data-mascot] {
+    animation: piko-nod 440ms var(--ease-out);
+    transform-box: fill-box;
+    transform-origin: center;
+  }
+  @keyframes piko-nod {
+    25% { transform: translateY(-5px) rotate(-10deg); }
+    60% { transform: translateY(2px) rotate(4deg); }
+  }
+}
+
+/* Pair the clipboard confirmation with a still smile even in reduced motion. */
+.contact-main[data-copy=copied] + .footer-links,
+body:has(.contact-main[data-copy=copied]) [data-icon] {
+  & [data-reactive] [data-eyes] { opacity: 0; }
+  & [data-smile] { opacity: 1; }
+}

@@ -52,7 +52,7 @@ export function ChapterMascot({ action }: { action: Action }) {
           {action === 'launch' && <FlightTrail />}
           <g data-bounce="">
             <g transform={puzzled ? 'rotate(-13 370 51)' : undefined}>
-              <Mascot pixel={action === 'launch'} />
+              <Mascot pixel={action === 'launch'} reactive={action === 'stamp' || action === 'launch'} />
             </g>
           </g>
           {action === 'stamp' && (

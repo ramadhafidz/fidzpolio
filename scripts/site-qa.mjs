@@ -924,6 +924,70 @@ async function checkPlaygroundAndGuide(browser) {
   console.log('Passed Playground channels, /playground/ guide & Tune in stability');
 }
 
+async function checkPikoReactions(browser) {
+  const { page, errors } = await openPage(browser, { width: 1440, height: 900 });
+  const mood = () => page.locator('body').getAttribute('data-piko');
+  try {
+    // The browser and test runner can have different local time zones.
+    const time = await page.evaluate(() => new Date(2026, 0, 1, 1).getTime());
+    await page.clock.install({ time });
+    await page.goto(origin + '/#experience');
+    await waitSettled(page);
+    const mascot = page.locator('.experience [data-reactive]');
+    const tip = mascot.locator('[data-tip]');
+    await tip.waitFor();
+    const box = await tip.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+      await mascot.locator('[data-dodge]').waitFor();
+    } else {
+      assert.equal(await mascot.locator('[data-dodge]').count(), 0);
+    }
+    await page.mouse.move(10, 10);
+    await mascot.locator('[data-dodge]').waitFor({ state: 'detached' });
+    await waitSettled(page);
+
+    await page.clock.fastForward(8200);
+    assert.equal(await mood(), 'yawn');
+    await page.clock.fastForward(8100);
+    assert.equal(await mood(), 'sleepy');
+    await page.clock.fastForward(8100);
+    assert.equal(await mood(), 'asleep');
+    await page.keyboard.press('Shift');
+    assert.equal(await mood(), 'wake');
+    await page.clock.fastForward(900);
+    assert.equal(await mood(), null);
+
+    // Sample a fast scroll without relying on device-specific wheel acceleration.
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++) {
+        window.scrollBy({ top: 100, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+      }
+    });
+    assert.equal(await mood(), 'wide');
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.clock.fastForward(30000);
+    assert.equal(await mood(), null);
+    await page.evaluate(() => {
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.equal(await mood(), 'wake');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => !document.body.dataset.piko);
+    await page.clock.fastForward(30000);
+    assert.equal(await mood(), null);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Piko idle, night, wake, scroll, antenna and reduced motion');
+}
+
 async function checkContactFooter(browser) {
   const { page, errors } = await openPage(browser, {
     width: 1440,
@@ -946,16 +1010,19 @@ async function checkContactFooter(browser) {
     await waitSettled(page);
     const button = page.locator('.email-row button');
     const feedback = page.locator('.copy-feedback');
+    const smile = page.locator('.footer-links [data-smile]');
     await button.click();
     await page.waitForFunction(() => document.querySelector('.email-row button')?.textContent?.includes('Copied'));
     assert.equal(await page.evaluate(() => window.__copiedText), email);
     assert.match(await feedback.textContent(), /Email address copied/);
+    assert.equal(await smile.evaluate(el => getComputedStyle(el).opacity), '1');
 
     await page.evaluate(() => { window.__copyShouldFail = true; });
     await page.waitForTimeout(2600);
     await button.click();
     await page.waitForFunction(() => document.querySelector('.copy-feedback')?.textContent?.includes('Copy the selected address manually'));
     assert.equal(await page.evaluate(() => window.getSelection()?.toString()), email);
+    assert.equal(await smile.evaluate(el => getComputedStyle(el).opacity), '0');
 
     assert.equal(await page.locator('.footer-links a[download]').getAttribute('href'), '/Hafidz-Ramadhan-CV.pdf');
     const footer = page.getByRole('navigation', { name: 'Footer' });
@@ -1089,6 +1156,7 @@ try {
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkPlaygroundAndGuide(browser);
+  await checkPikoReactions(browser);
   await checkContactFooter(browser);
   await checkNotFoundTV(browser);
   await checkAxeAndOverflow(browser);

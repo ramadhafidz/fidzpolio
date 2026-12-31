@@ -10,20 +10,31 @@ export const mascot = {
 
 export const pixelStem = 'M380 32V16H388V8H400V16H392V24H388V32Z';
 
-export function Mascot({ pixel = false }: { pixel?: boolean }) {
+export function Mascot({ pixel = false, reactive = false }: { pixel?: boolean; reactive?: boolean }) {
   return (
-    <g data-mascot="">
+    <g data-mascot="" data-reactive={reactive || undefined}>
       <g data-antenna="">
-        <path data-stem="" d={pixel ? pixelStem : 'M380 29L394 10L398 14L386 32Z'} />
-        <rect data-tip="" x="387" y="3" width="18" height="18" rx={pixel ? 0 : 9} fill="var(--c-accent)" />
+        <g data-feeler="">
+          <path data-stem="" d={pixel ? pixelStem : 'M380 29L394 10L398 14L386 32Z'} />
+          <rect data-tip="" x="387" y="3" width="18" height="18" rx={pixel ? 0 : 9} fill="var(--c-accent)" />
+        </g>
       </g>
       <path data-head="" d={pixel ? mascot.byte : mascot.rounded} />
       <g data-eyes="" fill="var(--c-bg)">
         <g data-gaze="">
-          <rect x="355" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
-          <rect data-lid="" x="375" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
+          <g data-expression="">
+            <rect x="355" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
+            <rect data-lid="" x="375" y={pixel ? 43 : 41} width={pixel ? 12 : 10} height={pixel ? 16 : 20} rx={pixel ? 0 : 5} />
+          </g>
         </g>
       </g>
+      {reactive && (
+        <g data-reactions="" fill="var(--c-bg)" pointerEvents="none">
+          <path data-snore="" fill="currentColor" d="M340 3h18v6h-4v3h-4v3h8v4h-18v-6h4v-3h4V7h-8z" />
+          <path data-yawn="" d="M365 57h10v3h3v9h-3v3h-10v-3h-3v-9h3z" />
+          <path data-smile="" d="M352 44h4v-4h8v4h4v8h-5v-6h-6v6h-5zM373 44h4v-4h8v4h4v8h-5v-6h-6v6h-5zM359 57h6v5h11v-5h6v6h-5v5h-13v-5h-5z" />
+        </g>
+      )}
     </g>
   );
 }

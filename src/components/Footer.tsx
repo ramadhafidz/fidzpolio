@@ -85,7 +85,7 @@ export function Footer() {
         </div>
         <nav className="footer-links" aria-label="Footer">
           <strong>
-            <svg width="26" height="30" viewBox="338 1 70 80" fill="currentColor" aria-hidden="true"><Mascot pixel /></svg>
+            <svg width="26" height="30" viewBox="338 1 70 80" fill="currentColor" aria-hidden="true"><Mascot pixel reactive /></svg>
             {site.owner}
           </strong>
           <div className="footer-profiles">

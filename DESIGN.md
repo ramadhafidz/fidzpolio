@@ -190,6 +190,10 @@ On screens wider than 760px with a fine pointer and hover, use the [pixel cursor
 
 Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. **Nyanpiko** is the nickname for pixel Piko flying with a lime and violet trail in Playground. Hafidz is the developer and always a separate person.
 
+The launcher, Experience, Nyanpiko, the portrait companion and the footer signature share [ambient reactions](src/components/pikoReactions.ts). After 16 seconds without input, lower the eyelids. At 24 seconds fold the antenna and show a drifting pixel Z. Wake with a 720ms antenna salute on input or return to the tab. From midnight until 04:00 in the visitor’s local time, allow a 1400ms yawn after eight quiet seconds, at most once per 90 seconds. Fast scrolling briefly widens the eyes. On a fine pointer, bend the antenna away from the cursor and hold its direction until the cursor leaves. Keep Nyanpiko flying throughout.
+
+Smile in the launcher and footer signature only after a successful email copy. Keep the smile still with reduced motion and skip all other ambient reactions. Pause the reactions in hidden tabs and while Ask Piko is open. The chat face keeps its own conversation moods.
+
 Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
 
 - “Hi! I’m Piko, Hafidz’s pixel pal. What would you like to know about his projects or CV?”
