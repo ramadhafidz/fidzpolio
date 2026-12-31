@@ -170,6 +170,28 @@ async function checkDemos(page, width, javaScriptEnabled) {
       await demo.getByRole('button', { name: 'Files' }).waitFor();
     }
   }
+
+  // The last demo is selected on desktop and has its own stacked anchor on phones.
+  const { slug } = selected.at(-1);
+  const card = page.locator('#project-' + slug);
+  await card.locator('.button').click();
+  await page.waitForURL(origin + '/work/' + slug + '/');
+  await page.getByRole('link', { name: /Back to work/ }).click();
+  await page.waitForURL(origin + (width <= 760 ? '/#project-' + slug : '/#work'));
+  await page.waitForFunction(slug => {
+    const card = document.getElementById('project-' + slug);
+    const rect = card?.querySelector('.art').getBoundingClientRect();
+    return card?.dataset.selected === 'true' && rect && rect.top < innerHeight && rect.bottom > 0 &&
+      rect.left >= 0 && rect.right <= innerWidth + 1;
+  }, slug);
+
+  if (studies.length > 1) {
+    await card.locator('.button').click();
+    const next = studies[(studies.findIndex(project => project.slug === slug) + 1) % studies.length];
+    await page.locator('.case-next').click();
+    await page.waitForURL(origin + '/work/' + next.slug + '/');
+    assert.equal(await page.locator('.case h1').textContent(), next.title);
+  }
 }
 
 async function checkApproval(page, width) {
@@ -237,11 +259,9 @@ async function check(browser, width, height, javaScriptEnabled = true) {
     if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready);
     const figure = page.locator('.case figure');
     if (studies.length > 1) {
-      const next = page.locator('.case-next');
+      // Suspense can replace the link during hydration. Check the wrapper and link together.
+      const next = page.locator('[data-reveal] > .case-next:not([data-reveal])');
       assert.equal(await next.getAttribute('href'), '/work/' + studies[(index + 1) % studies.length].slug + '/');
-      // The link hydrates inside Suspense, after the page can already start its reveals.
-      assert(await next.evaluate(link => link.parentElement.hasAttribute('data-reveal') && !link.hasAttribute('data-reveal')),
-        'Keep the reveal on the stable wrapper outside the next-project link');
     }
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth), width, slug);
     assert.equal(await figure.locator('figcaption').getByText(/placeholder/i).count(), Number(!!media.placeholder));

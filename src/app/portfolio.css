@@ -1,3 +1,4 @@
+@import '../styles/project-transitions.css';
 @import '../styles/tokens.css';
 
 :root {
@@ -632,19 +633,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .project-preview .button:hover { background: var(--c-accent); border-color: var(--c-accent); transform: translateY(-2px); }
   .project-preview h3 a:hover { color: var(--c-accent); }
 }
-::view-transition { pointer-events: none; }
-::view-transition-group(.project) {
-  animation-duration: 440ms; animation-timing-function: cubic-bezier(.32,.72,0,1);
-}
-::view-transition-old(.project) { display: none; }
-::view-transition-new(.project) { animation: none; }
-::view-transition-new(.project-next) { animation: project-next 360ms var(--ease-out) both; }
-@keyframes project-next { from { opacity: 0; transform: translateX(32px); } }
-@media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) {
-    animation-duration: 0s !important; animation-delay: 0s !important;
-  }
-}
 .experience { background: var(--c-paper); }
 .experience .feature-grid, .playground .feature-grid { gap: clamp(2.25rem, 6vw, 6rem); align-items: start; }
 .experience h2 { font-size: min(6.4vw, 5.9rem); margin-bottom: 0; }
@@ -973,7 +961,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .case .feature-grid { grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: min(5vw, 5rem); }
 }
 .case figure { margin: 0; }
-.case h1 { font-size: clamp(2.7rem, 6.5vw, 6rem); overflow-wrap: anywhere; margin-block: 1.5rem; }
+.case h1 { width: fit-content; font-size: clamp(2.7rem, 6.5vw, 6rem); overflow-wrap: anywhere; margin-block: 1.5rem; }
 .case p { font-size: clamp(1rem,1.4vw,1.25rem); max-width: 58ch; margin: 0; }
 .case .mono { line-height: 1.65; color: var(--c-muted); }
 .case p + .mono, .case-actions { margin-top: 1.3rem; }
@@ -982,8 +970,9 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .case h2 { margin: 0; font: 850 clamp(1.65rem, 2.3vw, 2.4rem)/1 var(--f-display); font-stretch: 78%; letter-spacing: -0.04em; }
 .case-next { display: block; border-top: 3px solid; padding-top: 1rem; }
 .case-next:hover { color: var(--c-accent); }
+.case-next-title { display: inline-block; overflow-wrap: anywhere; max-width: 100%; }
 .case-next .action-icon { width: .7em; height: .7em; vertical-align: baseline; }
-.case-next span { display: block; margin-bottom: 1rem; }
+.case-next .mono { display: block; margin-bottom: 1rem; }
 
 .chapters:not(.is-horizontal) .work-chapter .chapter-inner { padding-top: calc(var(--brand-height) + 2rem); }
 .chapters { --panel-inset: clamp(3.5rem, 8vh, 5rem); }

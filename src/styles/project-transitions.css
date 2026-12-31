@@ -1,0 +1,86 @@
+::view-transition { pointer-events: none; }
+
+@media (prefers-reduced-motion: no-preference) {
+  :root:is(:active-view-transition-type(open-project), :active-view-transition-type(close-project),
+           :active-view-transition-type(next-project)) {
+    /* React normally suppresses the page snapshot when artwork is shared. */
+    view-transition-name: project-page !important;
+    --project-surface: var(--violet);
+    --old-art-layer: 1;
+    --wipe-duration: 320ms;
+    --wipe-delay: 280ms;
+    /* Inline the repeating pixel edge so the first navigation needs no asset request. */
+    --pixel-edge: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 120 16' preserveAspectRatio='none' shape-rendering='crispEdges'%3E  %3Cpath d='M0 0h60v1h1v2h-2v1h-2v1h2v1h1v2h2v1h-1v1h-2v2h-1v1h2v1h2v1h-2v1H0zM62 1h1v1h-1zM60 4h1v1h-1zM61 11h1v1h-1z'/%3E%3C/svg%3E");
+    --edge-size: 212% clamp(128px, 21vw, 320px);
+  }
+  :root:is(:active-view-transition-type(terminal), :active-view-transition-type(code-tree),
+           :active-view-transition-type(ar-marker)) {
+    --project-surface: var(--ink);
+    /* Dark project titles need the lighter terminal accent while crossing the page. */
+    &:active-view-transition-type(next-project) { --project-surface: var(--lavender); }
+  }
+  :root:active-view-transition-type(server) { --project-surface: var(--c-lime); }
+  :root:active-view-transition-type(next-project) { --wipe-duration: 240ms; --wipe-delay: 200ms; }
+
+  ::view-transition-group(project-page) {
+    z-index: -1;
+    background: var(--project-surface);
+  }
+  ::view-transition-old(project-page), ::view-transition-new(project-page) {
+    mix-blend-mode: normal;
+    animation: project-wipe var(--wipe-duration) ease-in-out both;
+  }
+  ::view-transition-new(project-page) { animation-delay: var(--wipe-delay); }
+
+  /* Keep the artwork above both pages. Reveal one image at a time along the stepped edge. */
+  ::view-transition-group(.project) {
+    animation-duration: 600ms;
+    animation-timing-function: ease-in-out;
+  }
+  ::view-transition-image-pair(.project) { animation: project-lift 600ms ease-in-out both; }
+  ::view-transition-old(.project), ::view-transition-new(.project) {
+    mix-blend-mode: normal;
+    height: 100%;
+    width: 100%;
+    animation: none;
+  }
+  ::view-transition-old(.project) {
+    z-index: var(--old-art-layer, -1);
+    animation: project-wipe 240ms ease-in-out 180ms both;
+  }
+
+  ::view-transition-old(project-page), ::view-transition-new(project-page), ::view-transition-old(.project) {
+    mask: var(--pixel-edge) 0 0 / var(--edge-size) repeat-y;
+  }
+  /* Reveal the incoming page with the complementary half of the same mask. */
+  :root:not(:active-view-transition-type(close-project))::view-transition-new(project-page),
+  :root:active-view-transition-type(close-project)::view-transition-old(project-page),
+  :root:active-view-transition-type(close-project)::view-transition-old(.project) {
+    mask-image: linear-gradient(black, black), var(--pixel-edge);
+    mask-size: 100% 100%, var(--edge-size);
+    mask-composite: exclude;
+  }
+  :root:active-view-transition-type(close-project) {
+    &::view-transition-old(project-page), &::view-transition-new(project-page), &::view-transition-old(.project) {
+      animation-direction: reverse;
+    }
+  }
+  @keyframes project-wipe {
+    from { mask-position: 0% 0; }
+    to { mask-position: 100% 0; }
+  }
+  @keyframes project-lift { 50% { transform: scale(1.12); } }
+  @media (max-width: 760px) {
+    ::view-transition-image-pair(.project) { animation-name: project-lift-small; }
+    @keyframes project-lift-small { 50% { transform: scale(1.06); } }
+  }
+  /* Carry the next title up to the new heading without stretching the link or its arrow. */
+  ::view-transition-group(.project-title) { animation-duration: 440ms; animation-timing-function: ease-in-out; }
+  ::view-transition-old(.project-title) { display: none; }
+  ::view-transition-new(.project-title) { animation: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*), ::view-transition-new(*), ::view-transition-old(*) {
+    animation-duration: 0s !important; animation-delay: 0s !important;
+  }
+}

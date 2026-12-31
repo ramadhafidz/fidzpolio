@@ -93,9 +93,9 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
           return (
             <li key={slug} id={'project-' + slug}>
               <Link className="archive-project" href={'/work/' + slug + '/?' + search} prefetch={false}
+                transitionTypes={['open-project', preview]}
                 onNavigate={() => rememberProject(slug)}>
-                <ViewTransition name={'work-' + slug} default="none" share="project"
-                  enter={{ 'next-project': 'project-next', default: 'none' }}>
+                <ViewTransition name={'work-' + slug} default="none" share="project">
                   <ArchiveThumbnail preset={preview} />
                 </ViewTransition>
                 <span className="archive-number mono">{number}</span>

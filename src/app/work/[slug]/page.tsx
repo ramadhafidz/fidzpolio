@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import { ActionIcon } from '@/components/ActionIcon';
 import { archivePage, archivePath } from '@/data/archive';
 import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
@@ -44,17 +45,22 @@ export default async function WorkDetailPage({ params }: Props) {
     <article className="case wrap">
       <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />
       <Motion key={study.slug} />
-      <CaseNavigation>
-        {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
+      <CaseNavigation preview={study.preview}>
+        {onHome ? <BackToWork slug={study.slug} preview={study.preview} /> : inExperience ? (
           <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
         ) : (
-          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}><ActionIcon name="left" /> Back to archive</Link>
+          <Link className="text-link" transitionTypes={['close-project', study.preview]}
+            href={archivePath(archivePage(index)) + '#project-' + study.slug}>
+            <ActionIcon name="left" /> Back to archive
+          </Link>
         )}
       </CaseNavigation>
       <div className="feature-grid">
         <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
-          <h1>{study.title}</h1>
+          <ViewTransition name={'case-title-' + study.slug} default="none" share="project-title">
+            <h1>{study.title}</h1>
+          </ViewTransition>
           <p>{study.summary}</p>
           <div className="mono">{study.stack}</div>
           {(study.demoUrl || study.repo) && (
@@ -79,7 +85,7 @@ export default async function WorkDetailPage({ params }: Props) {
       {/* Animate outside Suspense so GSAP never styles a link awaiting hydration. */}
       {studies.length > 1 && (
         <div data-reveal>
-          <CaseNavigation next={{ slug: next.slug, title: next.title }} />
+          <CaseNavigation preview={next.preview} next={{ slug: next.slug, title: next.title }} />
         </div>
       )}
     </article>
