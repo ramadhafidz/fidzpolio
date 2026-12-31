@@ -4,6 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from 'react';
 import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
+import { columns, rows } from './portraitBurst';
 import { deliverHeart, enablePhotobomb, revealColor, stopPortraitMotion } from './portraitMotion';
 
 const noop = () => () => {};
@@ -60,6 +61,9 @@ export function AboutPortrait() {
   return (
     <div className="portrait">
       <svg width="0" height="0" aria-hidden="true">
+        <clipPath id="portrait-assembly" clipPathUnits="objectBoundingBox">
+          <path transform={`scale(${1 / columns} ${1 / rows})`} />
+        </clipPath>
         {/* Key the neutral studio backdrop in sRGB. Keep the warm skin tones
             and dark hair, with fractional alpha at the silhouette. */}
         <filter id="studio-cutout" colorInterpolationFilters="sRGB">
@@ -67,9 +71,21 @@ export function AboutPortrait() {
         </filter>
       </svg>
       <span className="portrait-seed" aria-hidden="true">
-        <svg viewBox="320 1 100 100" fill="currentColor"><Mascot pixel /></svg>
-        {Array.from({ length: 16 }, (_, i) => <i key={i} />)}
+        <svg viewBox="320 1 100 100" fill="currentColor">
+          <Mascot pixel />
+          <path data-fuse="" fill="var(--c-lime)" d="M392 -7h5v7h-5zM408 1h7v5h-7zM411 16h6v5h-6zM381 1h5v5h-5z" />
+        </svg>
       </span>
+      <svg className="portrait-burst" viewBox={`0 0 ${columns} ${rows}`} preserveAspectRatio="none" aria-hidden="true">
+        <g data-flash="" fill="var(--c-lime)">
+          <path d="M6 2h1v2h1V3h2v1H9v1h2v2H9v1h1v1H8V8H7v2H6V8H5v1H3V8h1V7H2V5h2V4H3V3h2v1h1Z" />
+          <path fill="var(--gold)" d="M6 4h1v1h2v2H7v1H6V7H4V5h2Z" />
+          <path fill="var(--c-bg)" d="M5.5 5h2v2h-2Z" />
+        </g>
+        <path data-pieces="" fill="var(--c-fg)" />
+        <path data-pieces="" fill="var(--c-accent)" />
+        <path data-pieces="" fill="var(--c-lime)" />
+      </svg>
       <div className="portrait-art" ref={art}>
         <svg className="portrait-bubble" data-heart={showHeart} viewBox="0 0 100 94" shapeRendering="crispEdges" aria-hidden="true">
           <defs>

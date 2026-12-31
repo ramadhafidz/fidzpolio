@@ -7,6 +7,7 @@ import { SplitText } from 'gsap/SplitText';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { chapterTransition, wheelMedia } from '@/data/chapters';
 import { pixelMask } from './pixelMask';
+import { animateBurst } from './portraitBurst';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
@@ -56,31 +57,25 @@ function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, st
   const select = gsap.utils.selector(portrait);
   const motion = gsap.timeline();
   const seed = select('.portrait-seed svg');
-  const pixels = select('.portrait-seed i');
-  // Start the fragments across Piko's face instead of stacking them on the eyes.
-  const spread = (i: number) => i % 2 ? 480 : 780;
-  const angle = (i: number) => i * 2 * Math.PI / pixels.length;
+  const tip = select('.portrait-seed [data-tip]');
   motion.set(select('.portrait-seed'), { visibility: 'visible' })
-    .from(seed, { yPercent: 12, rotation: -12, opacity: 0, duration: 0.16 }, 0)
-    .fromTo(seed, { clipPath: pixelMask(100) }, { clipPath: pixelMask(-18), duration: 0.22, ease: 'sine.inOut' }, 0.14)
-    .fromTo(pixels, {
-      opacity: 0,
-      xPercent: i => Math.cos(angle(i)) * 220,
-      yPercent: i => Math.sin(angle(i)) * 220,
-    }, { opacity: 1, duration: 0.08 }, 0.16)
-    .to(pixels, {
-      xPercent: i => Math.cos(angle(i)) * spread(i),
-      yPercent: i => Math.sin(angle(i)) * spread(i),
-      duration: 0.36, ease: 'power2.out',
-    }, 0.16)
-    .to(pixels, { opacity: 0, duration: 0.12 }, 0.42);
-  revealPixels(select('.portrait-art')[0], motion, 0.26, 0.38, 'sine.inOut');
+    .from(seed, { yPercent: 12, rotation: -12, opacity: 0, duration: 0.12, ease: 'power2.out' }, 0)
+    .to(tip, { fill: 'var(--c-lime)', scale: 1.15, transformOrigin: 'center', duration: 0.06 }, 0.09)
+    .to(tip, { x: -10, y: 12, scale: 0.38, duration: 0.07, ease: 'sine.inOut' }, 0.15)
+    .to(select('.portrait-seed [data-stem]'), { y: 12, opacity: 0, duration: 0.07 }, 0.15)
+    .fromTo(select('[data-fuse]'), { scale: 0.6, opacity: 0, transformOrigin: 'center' },
+      { scale: 1.2, opacity: 1, duration: 0.055, yoyo: true, repeat: 1 }, 0.1)
+    .to(select('.portrait-seed [data-eyes]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.08 }, 0.13)
+    .to(seed, { scale: 0.8, rotation: 5, duration: 0.09, ease: 'sine.inOut' }, 0.12)
+    .to(seed, { scale: 1.06, opacity: 0, duration: 0.045 }, 0.21);
+  animateBurst(portrait, motion);
   motion.from(select('.portrait-piko [data-mascot]'), { yPercent: 50, opacity: 0, duration: 0.18 }, 0.57);
   // Scroll progress, not elapsed time, determines when both shoulders are uncovered.
   motion.set(select('.portrait-art'), { attr: { 'data-revealed': 'true' } }, 0.75);
-  if (sequence) sequence.add(motion, start + 0.18);
+  // Let the fuse enter the viewport before ignition. Keep the original landing beat.
+  if (sequence) sequence.add(motion.timeScale(1.22), start + 0.315);
   else ScrollTrigger.create({
-    trigger: portrait, start: 'top 95%', end: 'clamp(center 55%)',
+    trigger: portrait, start: 'top 80%', end: 'clamp(center 55%)',
     animation: motion, scrub: 0.6, invalidateOnRefresh: true,
   });
 }

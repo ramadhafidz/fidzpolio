@@ -240,10 +240,23 @@ async function checkPlaygroundScroll(browser) {
     assert(Math.abs(gap) < 1, 'Playground and About moved out of sync');
     await move(0);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
+    // The blast and the assembled cells must follow the scroll in both directions.
+    const airborne = () => page.waitForFunction(() =>
+      document.querySelector('.portrait-burst [data-pieces]').getAttribute('d') &&
+      !document.querySelector('#portrait-assembly path').getAttribute('d'));
+    await move(.59);
+    await airborne();
+    await move(.75);
+    await page.waitForFunction(() =>
+      document.querySelector('#portrait-assembly path').getAttribute('d') &&
+      document.querySelector('.portrait-burst [data-pieces]').getAttribute('d'));
+    await move(.59);
+    await airborne();
     await move(1);
     await page.waitForFunction(() =>
       Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
       document.querySelector('.portrait-photo img').naturalWidth > 0);
+    assert.equal(await page.locator('.portrait-art').evaluate(el => getComputedStyle(el).clipPath), 'none');
     await page.locator('.portrait-photo').hover();
     await page.locator('.portrait-photo[data-color=true]:not([data-wave])').waitFor();
     await page.mouse.move(1, 1);

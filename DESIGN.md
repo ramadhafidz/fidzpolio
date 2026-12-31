@@ -236,10 +236,12 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
 | Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
-| About | Piko breaks into pixels to uncover Hafidz’s monochrome portrait, then peeks over his shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over the portrait for color, or toggle it with a tap or keyboard. |
+| About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over the portrait for color, or toggle it with a tap or keyboard. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
 Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Keep the stepped bottom of the shirt inside the bubble and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
+
+Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. A single lime and gold burst sends the pieces outward. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
 
 Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.
 
