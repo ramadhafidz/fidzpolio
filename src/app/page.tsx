@@ -1,3 +1,4 @@
+import { AboutPortrait } from '@/components/AboutPortrait';
 import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
@@ -109,25 +110,28 @@ export default function HomePage() {
 
         <div id="about" className="chapter-anchor" />
         <section className="chapter about-chapter" aria-labelledby="about-title">
-          <div className="wrap chapter-inner" data-reveal>
-            <ChapterMascot action="wink" />
+          <div className="wrap chapter-inner">
             <div className="feature-grid">
-              <h2 id="about-title">Hi, I’m<br /><em>Hafidz.</em></h2>
+              <AboutPortrait />
               <div className="bio">
-                <div className="bio-byline mono" data-entry>
-                  <span>{site.owner}</span>
-                  <span>Indonesia</span>
-                </div>
+                <h2 id="about-title">
+                  Hi, I’m <span className="bio-name">Hafidz.<span className="dot-anchor" aria-hidden="true">
+                    <span className="bio-dot" />
+                  </span></span>
+                </h2>
                 <p className="bio-lead" data-entry>I build web apps for clients and Linux tools for my own machine.</p>
                 {studies.some(study => study.slug === 'nixos-pulse') && (
                   <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
                 )}
-                <div className="bio-end" data-entry>
-                  <div className="education">
-                    <span className="mono">Informatics · Semester 7</span>
+                <div className="bio-end">
+                  <div className="education" data-entry>
+                    <div className="bio-byline mono">
+                      <span>Informatics · Semester 7</span>
+                      <span>Indonesia</span>
+                    </div>
                     Universitas Sultan Ageng Tirtayasa
                   </div>
-                  <div className="bio-actions">
+                  <div className="bio-actions" data-entry>
                     <a className="button" href="#contact">Let’s talk <ActionIcon name="down" /></a>
                     <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                   </div>

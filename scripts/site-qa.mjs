@@ -22,6 +22,7 @@ function checkExport() {
     assert(headers.includes(required), `Missing header in out/_headers: ${required}`);
   }
 
+  assert.deepEqual(readdirSync(resolve(root, 'portraits')), ['hafidz.webp']);
   for (const file of [
     'robots.txt', '404.html', 'Hafidz-Ramadhan-CV.pdf', 'og.png',
     'cursors/arrow.svg', 'cursors/hand.svg', 'cursors/open.svg', 'cursors/spark.svg', 'cursors/zoom.svg',
@@ -136,6 +137,10 @@ async function checkChapterThresholds(browser) {
       const isHorizontal = await page.locator('.chapters.is-horizontal').count() === 1;
       assert.equal(isHorizontal, expectedHorizontal, `Expected is-horizontal=${expectedHorizontal} at ${width}x${height} (${reducedMotion})`);
       await assertNoOverflow(page, width, '/');
+      const portrait = await page.locator('.portrait').boundingBox();
+      const bio = await page.locator('.bio').boundingBox();
+      assert(width <= 760 ? portrait.y + portrait.height <= bio.y : portrait.x + portrait.width <= bio.x,
+        `About portrait overlaps the introduction at ${width}px`);
       if (reducedMotion === 'reduce') {
         assert.equal(await page.locator('.scroll-progress').evaluate(el => getComputedStyle(el).display), 'none');
       }
@@ -210,6 +215,58 @@ async function checkChapterThresholds(browser) {
   console.log('Passed responsive chapter thresholds & navigation');
 }
 
+async function checkTerminalScroll(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 1440, height: 900, initScript: () => sessionStorage.setItem('fidzpolio.channel00', 'open'),
+  });
+  try {
+    await page.goto(origin + '/#playground');
+    await page.locator('.chapters.is-horizontal .open-terminal').click();
+    const log = page.getByRole('log', { name: 'Terminal output' });
+    await log.hover();
+    const start = await page.evaluate(() => scrollY);
+    const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+    const wheel = async delta => {
+      // Firefox keeps native wheel events on the same scroller for a gesture.
+      if (!weighted) await page.waitForTimeout(1600);
+      await page.mouse.wheel(0, delta);
+    };
+    const scrollPage = async direction => {
+      await wheel(direction * 320);
+      await page.waitForFunction(({ start, direction }) => (scrollY - start) * direction > 100 &&
+        !document.documentElement.classList.contains('lenis-smooth'), { start, direction });
+      if (weighted) {
+        const distance = await page.evaluate(start => Math.abs(scrollY - start), start);
+        assert(Math.abs(distance - 176) < 5, 'Wheel over terminal bypassed the chapter glide');
+      }
+      await waitSettled(page);
+      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start);
+      await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
+    };
+    assert(await log.evaluate(el => el.scrollHeight === el.clientHeight));
+    await scrollPage(1);
+
+    const input = page.locator('#channel-command');
+    for (const command of ['skills', 'projects', 'neofetch']) {
+      await input.fill(command);
+      await input.press('Enter');
+    }
+    await log.hover();
+    const bottom = await log.evaluate(el => el.scrollTop);
+    assert(bottom > 0);
+    await scrollPage(1);
+    await wheel(-120);
+    await page.waitForFunction(bottom => document.querySelector('[data-terminal-log]').scrollTop < bottom, bottom);
+    assert.equal(await page.evaluate(() => scrollY), start, 'Transcript scrolling moved the page');
+    await log.evaluate(el => { el.scrollTop = 0; });
+    await scrollPage(-1);
+    assert.deepEqual(errors, []);
+    console.log('Passed terminal wheel and chapter scroll checks');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPlaygroundScroll(browser) {
   const { page, errors } = await openPage(browser, { width: 1920, height: 1080 });
   try {
@@ -217,27 +274,191 @@ async function checkPlaygroundScroll(browser) {
     await page.locator('.chapters.is-horizontal').waitFor();
     await waitSettled(page);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().left) < 1);
+    const flyingPiko = page.locator('.playground .chapter-mascot');
+    assert.equal(await flyingPiko.locator('button').count(), 0);
+    const head = flyingPiko.locator('[data-bounce]');
+    await page.waitForFunction(() =>
+      document.querySelector('.playground [data-flying] [data-bounce]')?.getAnimations()
+        .some(animation => animation.playState === 'running' && animation.effect.getTiming().iterations === Infinity));
+    const pose = await head.evaluate(el => getComputedStyle(el).transform);
+    await page.waitForFunction(previous =>
+      getComputedStyle(document.querySelector('.playground [data-bounce]')).transform !== previous, pose);
+    const wave = await flyingPiko.locator('[data-stream]').evaluateAll(columns =>
+      new Set(columns.map(column => getComputedStyle(column).transform)).size);
+    assert(wave > 1, 'The trail should follow Piko in a wave');
+    const trail = await flyingPiko.locator('[data-trail]').boundingBox();
+    assert(trail.x + trail.width < (await page.locator('#play-monitor').boundingBox()).x, 'Trail overlaps monitor');
+    const squarePixels = await flyingPiko.locator('[data-trail] :is(path, rect):not([data-glint])').evaluateAll(pixels =>
+      pixels.length > 0 && pixels.every(pixel => pixel.getBBox().width === pixel.getBBox().height));
+    assert(squarePixels, 'Each color block in the flight trail should be square');
     const start = await page.evaluate(() => scrollY);
     const step = await page.locator('#about').evaluate(el => el.getBoundingClientRect().top);
     const move = async fraction => {
       await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start + step * fraction);
       await waitSettled(page);
     };
-    // Sample both sides of the 2.5% reading pause independently of wheel hardware.
-    await move(0.02);
-    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1, 'Playground lost its reading pause');
-    await move(0.04);
-    const play = await page.locator('.playground').boundingBox();
-    const about = await page.locator('.about-chapter').boundingBox();
-    assert(play.x < -5, 'Playground did not move toward About after the pause');
-    assert(Math.abs(play.x + play.width - about.x) < 1, 'Playground and About moved out of sync');
+    // Scrub back into the entrance. The trail unrolls without squashing its pixels.
+    const flightX = await flyingPiko.evaluate(el => el.getBoundingClientRect().x);
+    await move(-0.54);
+    await page.waitForFunction(() => {
+      const columns = document.querySelectorAll('.playground [data-stream]');
+      return getComputedStyle(columns[0]).opacity === '1' && getComputedStyle(columns[columns.length - 1]).opacity === '0';
+    });
+    assert((await flyingPiko.boundingBox()).x > flightX, 'Piko should enter from the right');
     await move(0);
-    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1);
+    await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
+    // Native scrolling has a longer reading pause and a trailing scrub tween.
+    const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+    await move(weighted ? 0.02 : 0.05);
+    assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1, 'Playground lost its reading pause');
+    await move(weighted ? 0.04 : 0.1);
+    await page.waitForFunction(() => document.querySelector('.playground').getBoundingClientRect().x < -5);
+    const gap = await page.evaluate(() =>
+      document.querySelector('.about-chapter').getBoundingClientRect().left -
+      document.querySelector('.playground').getBoundingClientRect().right);
+    assert(Math.abs(gap) < 1, 'Playground and About moved out of sync');
+    // Only the end of the wave remains on screen during this part of the slide.
+    await move(weighted ? 0.4 : 0.445);
+    await page.waitForFunction(() =>
+      document.querySelector('.playground .chapter-mascot').getBoundingClientRect().right < 0 &&
+      document.querySelector('.playground [data-trail]').getBoundingClientRect().right > 0);
+    const tip = flyingPiko.locator('[data-stream]').last();
+    const before = await tip.evaluate(el => getComputedStyle(el).transform);
+    await page.waitForFunction(previous => {
+      const columns = document.querySelectorAll('.playground [data-stream]');
+      const last = columns[columns.length - 1];
+      return last.getBoundingClientRect().right > 0 && last.getAnimations().some(a => a.playState === 'running') &&
+        getComputedStyle(last).transform !== previous;
+    }, before);
+    await move(0);
+    await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
+    // The blast and the assembled cells must follow the scroll in both directions.
+    const fuseLit = () => page.waitForFunction(() =>
+      getComputedStyle(document.querySelector('.portrait-seed')).visibility === 'visible' &&
+      getComputedStyle(document.querySelector('.portrait-burst')).visibility === 'hidden');
+    const airborne = () => page.waitForFunction(() =>
+      getComputedStyle(document.querySelector('.portrait-seed')).visibility === 'hidden' &&
+      getComputedStyle(document.querySelector('.portrait-burst')).visibility === 'visible' &&
+      document.querySelector('.portrait-burst [data-pieces]').getAttribute('d') &&
+      !document.querySelector('#portrait-assembly path').getAttribute('d'));
+    await move(.48);
+    await fuseLit();
+    await move(.59);
+    await airborne();
+    const lead = page.locator('.bio-lead');
+    assert.equal(await lead.evaluate(el => getComputedStyle(el).opacity), '0', 'Bio started before the column entered');
+    await move(.75);
+    const assembling = () => page.waitForFunction(() =>
+      document.querySelector('#portrait-assembly path').getAttribute('d') &&
+      document.querySelector('.portrait-burst [data-pieces]').getAttribute('d'));
+    await assembling();
+    // The name is still rising when the lead appears. Actions follow last.
+    await page.waitForFunction(() => {
+      const letters = document.querySelectorAll('#about-title .title-char');
+      const lead = document.querySelector('.bio-lead');
+      return lead.getBoundingClientRect().left < innerWidth && Number(getComputedStyle(lead).opacity) > 0 &&
+        letters[0].getBoundingClientRect().top < letters[letters.length - 1].getBoundingClientRect().top &&
+        getComputedStyle(document.querySelector('.bio-actions')).opacity === '0';
+    });
+    // Let ScrollTrigger's debounced resize refresh seek back to this frame.
+    await page.setViewportSize({ width: 1920, height: 1076 });
+    await page.waitForTimeout(350);
+    await assembling();
+    await move(.59);
+    await airborne();
+    await move(.48);
+    await fuseLit();
+    assert.equal(await lead.evaluate(el => getComputedStyle(el).opacity), '0', 'Bio did not reverse with scrolling');
+    await move(1);
+    await page.locator('.playground [data-flying]').waitFor({ state: 'detached' });
+    await page.waitForFunction(() =>
+      Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
+      document.querySelector('.portrait-photo img').naturalWidth > 0);
+    assert.equal(await page.locator('.portrait-art').evaluate(el => getComputedStyle(el).clipPath), 'none');
+    await page.locator('.portrait-burst').waitFor({ state: 'hidden' });
+    await page.locator('.portrait-seed').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.bio-actions').evaluate(el => getComputedStyle(el).opacity), '1');
+    const photo = page.locator('.portrait-photo');
+    const box = await photo.boundingBox();
+    const point = (x, y) => [box.x + box.width * x / 100, box.y + box.width * y / 100];
+    await page.mouse.move(...point(50, 12));
+    await page.locator('.portrait-photo[data-color=true]:not([data-wave])').waitFor();
+    await page.mouse.click(...point(50, 32));
+    assert.equal(await photo.getAttribute('aria-pressed'), null);
+    await page.mouse.move(...point(90, 40));
+    await page.locator('.portrait-photo[data-color=false]:not([data-wave])').waitFor();
+    await page.mouse.move(...point(76, 92));
+    await page.locator('.portrait-photo[data-color=true]').waitFor();
+    await page.mouse.move(...point(70, 92));
+    await page.locator('.portrait-photo[data-color=false]').waitFor();
+
+    const piko = page.locator('.portrait-piko button');
+    const target = await piko.boundingBox();
+    // Approach from outside the button, then catch Piko without chasing the artwork.
+    await page.mouse.move(target.x + target.width * 1.15, target.y + target.height / 2);
+    await page.waitForFunction(() => {
+      const actor = document.querySelector('.portrait-piko');
+      const inset = actor.getBoundingClientRect().x - actor.querySelector('.portrait-peek').getBoundingClientRect().x;
+      return inset > actor.offsetWidth * .18;
+    });
+    const hidden = await piko.boundingBox();
+    assert(Object.keys(target).every(key => Math.abs(hidden[key] - target[key]) < .5),
+      'Hiding must leave the button in place');
+    await piko.click();
+    assert.equal(await piko.getAttribute('aria-pressed'), 'true');
+    const dot = page.locator('.bio-dot');
+    await dot.hover();
+    await page.locator('.bio-dot[data-awake]').waitFor();
+    await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-peek')).transform === 'none');
+    await page.mouse.move(1, 1);
+    await page.locator('.bio-dot[data-awake]').waitFor({ state: 'detached' });
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
   }
-  console.log('Passed Playground reading pause and transition to About');
+  console.log('Passed Playground reading pause, transition to About and portrait hover interactions');
+}
+
+async function checkLedgerChat(browser) {
+  const { page, errors } = await openPage(browser, { width: 1350, height: 700 });
+  try {
+    await page.goto(origin + '/');
+    await page.locator('.hero__idea:enabled').waitFor();
+    const launcher = page.getByRole('button', { name: 'Ask Piko about Hafidz' });
+    const field = page.locator('.ledger-field__effects');
+    const changed = () => field.evaluate(async canvas => {
+      const before = canvas.toDataURL();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return before !== canvas.toDataURL();
+    });
+    await launcher.press('Enter');
+    await page.locator('dialog:modal').waitFor();
+    await page.waitForTimeout(850);
+    assert(await changed(), 'Ledger froze behind Ask Piko');
+    // Send input directly to the inert hero to test the field independently of the backdrop.
+    const pointer = { clientX: 120, clientY: 320 };
+    const hero = page.locator('.hero');
+    await hero.dispatchEvent('pointermove', pointer);
+    await hero.dispatchEvent('click', pointer);
+    await page.waitForTimeout(400);
+    const leftActive = () => field.evaluate(canvas =>
+      canvas.getContext('2d').getImageData(0, 0, canvas.width / 4, canvas.height).data.some(Boolean));
+    assert.equal(await leftActive(), false, 'The canvas responded to input through the chat');
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[aria-labelledby="chat-title"]').waitFor({ state: 'hidden' });
+    await hero.dispatchEvent('pointermove', pointer);
+    await page.waitForTimeout(550);
+    assert(await leftActive(), 'Ledger did not resume following the pointer');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await launcher.press('Enter');
+    await page.locator('dialog:modal').waitFor();
+    await waitSettled(page);
+    assert.equal(await changed(), false, 'Ask Piko should respect reduced motion');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Ledger motion and input handling with Ask Piko');
 }
 
 async function checkMobileHeader(browser) {
@@ -293,6 +514,14 @@ async function checkMobileHeader(browser) {
       await antenna.waitFor();
       const edge = await page.locator('.site-header').evaluate(el => parseFloat(getComputedStyle(el, '::before').height));
       assert((await antenna.boundingBox()).y >= edge, 'Returning header covers the Playground antenna');
+      const trail = page.locator('.playground [data-trail]');
+      if (reducedMotion === 'reduce') {
+        assert(await trail.isHidden(), 'Reduced motion should omit the flight trail');
+      } else {
+        await page.locator('.playground [data-flying]').waitFor();
+        const box = await trail.boundingBox();
+        assert(box.x + box.width <= width, 'Flight trail clipped on mobile');
+      }
       const menu = page.locator('.chapter-menu');
       await menu.locator('summary').tap();
       await menu.locator('[href="#playground"][aria-current]').waitFor();
@@ -386,13 +615,131 @@ async function checkSelectedWorkInteractions(browser) {
   console.log('Passed Selected Work keyboard, hover-lock & demo interactions');
 }
 
+async function checkPortrait(browser) {
+  const { page, errors } = await openPage(browser, { width: 360, height: 780 });
+  try {
+    await page.goto(origin + '/#about');
+    await waitSettled(page);
+    const photo = page.locator('.portrait-photo');
+    const piko = page.locator('.portrait-piko button');
+    await page.waitForFunction(() => document.querySelector('.portrait-photo img')?.naturalWidth > 0);
+    // Observe the actual tap in the same task as the React click handler.
+    // Sampling after tap() can miss a short animation on slower CI hosts.
+    const tracks = await page.evaluateHandle(() => {
+      const observed = [];
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.portrait')) return;
+        const animations = document.querySelector('.portrait-art').getAnimations({ subtree: true });
+        // The global reduced-motion rule creates 0.01ms CSS transitions.
+        observed.push(animations.filter(a => !(a instanceof CSSTransition)).map(a => a.effect.target).map(el =>
+          el.hasAttribute('data-ripple') ? 'ripple' : el.hasAttribute('data-delivery') ? 'heart' : 'other'));
+      });
+      return observed;
+    });
+    const portrait = photo.locator('img');
+    assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
+    assert.equal(await page.locator('[data-photobomb]').count(), 0, 'Photobomb requires Channel 00');
+    await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
+    await photo.tap();
+    assert.equal(await photo.getAttribute('data-color'), 'false');
+    await photo.tap();
+    assert.equal(await photo.getAttribute('data-color'), 'false');
+    await photo.press('Enter');
+    await page.waitForFunction(() => !document.querySelector('[data-ripple]').getAnimations().length);
+    assert(await photo.evaluate(el => getComputedStyle(el).filter.includes('grayscale')));
+    const box = await piko.boundingBox();
+    assert(box.width >= 44 && box.height >= 44);
+    await piko.tap();
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
+    await piko.press('Space');
+    assert.equal(await piko.getAttribute('aria-pressed'), 'false');
+    const observed = await tracks.jsonValue();
+    for (const animations of observed.slice(0, 3)) {
+      assert.deepEqual(animations, ['ripple', 'ripple', 'ripple'], 'Each activation restarts one background ripple');
+    }
+    assert(observed[3].includes('heart'), 'Piko should launch a heart');
+    assert.deepEqual(observed[4], [], 'Keyboard heart toggle should settle immediately');
+
+    const dot = page.locator('.bio-dot');
+    await dot.tap();
+    const eyes = () => dot.evaluate(el => getComputedStyle(el, '::after').animationName);
+    assert.equal(await eyes(), 'dot-blink');
+    await page.locator('.bio-dot[data-awake]').waitFor({ state: 'detached' });
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await dot.tap();
+    assert.equal(await dot.getAttribute('data-awake'), '');
+    assert.equal(await eyes(), 'none', 'Eyes stay still in reduced motion');
+    await photo.tap();
+    await piko.tap();
+    assert.equal(await page.locator('.portrait-piko').getAttribute('data-shy'), null);
+    assert.equal(await photo.getAttribute('data-color'), 'false');
+    assert.equal(await piko.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual((await tracks.jsonValue()).slice(-2), [[], []], 'Reduced motion skips both effects');
+    await tracks.dispose();
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed About portrait ripple, touch, keyboard and Piko heart toggle');
+}
+
+async function checkPhotobomb(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 390, height: 844,
+    initScript: () => sessionStorage.setItem('fidzpolio.channel00', 'open'),
+  });
+  try {
+    const piko = page.locator('.portrait-piko');
+    const route = piko.locator('.portrait-route');
+    const jump = id => page.evaluate(id => document.getElementById(id).scrollIntoView({ behavior: 'instant' }), id);
+    await page.clock.install();
+    await page.goto(origin + '/');
+    await page.locator('[data-photobomb=waiting]').waitFor({ state: 'attached' });
+    await waitSettled(page);
+    // A jump past About can complete the reveal while the portrait is offscreen.
+    await jump('contact');
+    await page.locator('.portrait-art[data-revealed=true]').waitFor({ state: 'attached' });
+    assert.equal(await piko.getAttribute('data-photobomb'), 'waiting');
+
+    // Sample the wink itself, even on hosts too slow to poll a brief pose.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await jump('about');
+    await page.locator('[data-photobomb=playing]').waitFor({ state: 'attached' });
+    await page.clock.runFor(280);
+    const photo = await page.locator('.portrait-art').boundingBox();
+    const actor = await route.boundingBox();
+    assert(actor.x < photo.x + photo.width * .25, 'Piko should peek from the left shoulder');
+    await page.clock.runFor(500);
+    await page.clock.resume();
+    await page.locator('[data-photobomb]').waitFor({ state: 'detached' });
+    assert.equal(await route.evaluate(el => getComputedStyle(el).transform), 'none');
+    assert.equal(await piko.locator('button').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('fidzpolio.channel00.photobomb')), 'seen');
+
+    await page.reload();
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    await waitSettled(page);
+    await jump('about');
+    await page.locator('.portrait-art[data-revealed=true]').waitFor({ state: 'attached' });
+    assert.equal(await piko.getAttribute('data-photobomb'), null, 'Reload must not replay the photobomb');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Channel 00 shoulder peek, offscreen entry and once-per-tab playback');
+}
+
 async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preference') {
   const size = reducedMotion === 'reduce' ? { width: 1024, height: 680 } : { width: 1440, height: 900 };
   const { page, errors } = await openPage(browser, { ...size, reducedMotion });
   try {
     await page.goto(origin + '/');
     await waitSettled(page);
-    const word = page.locator('.hero__idea');
+    const word = page.locator('.hero__idea:enabled');
+    // Avoid auto-scrolling the button into view while it is still behind its entrance mask.
+    await word.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
     const label = word.locator('.sr-only');
     assert.equal(await label.textContent(), 'ideas');
     assert.equal(await page.locator('.discovery a').count(), 0);
@@ -416,6 +763,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'ideas');
     const ch00 = page.locator('.discovery a');
     await ch00.waitFor();
+    assert.equal(await page.evaluate(() => scrollY), 0, 'Unlocking Channel 00 scrolled away from Intro');
     assert.equal(await page.locator('.site-footer [data-bulb]').count(), 1);
 
     await ch00.click();
@@ -464,6 +812,26 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await input.press('Enter');
     await page.locator('.open-terminal').waitFor();
     assert(await page.locator('.open-terminal').evaluate(el => document.activeElement === el));
+
+    await page.evaluate(() => document.getElementById('about').scrollIntoView({ behavior: 'instant' }));
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    if (reducedMotion === 'reduce') {
+      assert.equal(await page.locator('[data-photobomb]').count(), 0);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('fidzpolio.channel00.photobomb')), null);
+    } else {
+      await page.locator('[data-photobomb=playing]').waitFor();
+      await page.locator('.portrait-piko button').click();
+      assert.equal(await page.locator('[data-photobomb]').count(), 0);
+      assert.equal(await page.locator('.portrait-piko button').getAttribute('aria-pressed'), 'false');
+    }
+    const photo = page.locator('.portrait-photo');
+    assert.equal(await photo.getAttribute('data-color'), 'false');
+    await photo.hover();
+    await page.waitForFunction(() => {
+      const target = document.querySelector('.portrait-photo:not([data-wave])');
+      return target && getComputedStyle(target).filter === 'none';
+    });
+    assert.equal(await photo.locator('img').getAttribute('src'), '/portraits/hafidz.webp');
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -712,8 +1080,12 @@ const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
   await checkPlaygroundScroll(browser);
+  await checkTerminalScroll(browser);
+  await checkLedgerChat(browser);
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
+  await checkPortrait(browser);
+  await checkPhotobomb(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkPlaygroundAndGuide(browser);

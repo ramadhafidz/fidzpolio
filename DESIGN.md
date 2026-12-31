@@ -143,6 +143,8 @@ Keep the unlock in the current tab for the rest of the session. Never scroll or 
 
 The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
 
+Only scroll the transcript when it has more lines in the wheel direction. When it fits or reaches either edge, the wheel continues the chapter glide with the same weight as elsewhere on the page.
+
 Pair the channel indicator with a single lime [monitor button](src/components/ChannelFrame.tsx). Label it with the action for the current illustration and let the screen trigger the same action. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Wrong channel
@@ -186,7 +188,7 @@ On screens wider than 760px with a fine pointer and hover, use the [pixel cursor
 
 ### Piko, the portfolio guide
 
-Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. Hafidz is the developer and always a separate person.
+Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. **Nyanpiko** is the nickname for pixel Piko flying with a lime and violet trail in Playground. Hafidz is the developer and always a separate person.
 
 Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
 
@@ -204,7 +206,9 @@ At widths up to 760px, fill the visible viewport. Include landscape phones with 
 
 On phones, a wave of pixel columns reveals lime, violet and the conversation in succession, 41ms apart. The skyline rises as the mascot lands. Retract the wave toward the bubble over 530ms. Return focus to the bubble immediately on every device. Skip the transitions and mascot motion when visitors prefer reduced motion.
 
-Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms. Pause the hero canvas under the dialog.
+Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms.
+
+Ease the Ledger field to 25% speed over 320ms when Ask Piko opens. Ignore pointer input and cap drawing at about 30 frames per second while the panel is open. Ease back to normal speed on dismissal without resetting the pattern. Keep the field still for reduced motion, hidden tabs, offscreen heroes and other modal dialogs.
 
 In chat, use the pixel face at rest and the rounded face while listening or thinking. Lower the antenna when asleep. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
 
@@ -232,14 +236,32 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 
 ### Mascot behavior
 
-| Section | Scroll entrance | On activation |
+| Section | Scroll entrance | After entrance |
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
-| Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
-| About | Keep the round face, wink and release two pixel hearts. | Send another pair of hearts upward. |
+| Playground | Nyanpiko flies in from the right, dips, then eases up into a hover. Reveal the lime and violet trail one square pixel column at a time. | Fly in place automatically. Each trail column follows Nyanpiko’s bob by one 80ms frame in a 12-frame loop. Keep the wave moving until the last pixel leaves the viewport. No click target. |
+| About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over Hafidz for color. Click, tap or use the keyboard to send a ripple through the bubble. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
-After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
+Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Clip the shirt to the bubble including its stepped tail and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
+
+In the horizontal layout, let Piko’s flash lead. Start the upright letters rising when the bio column enters view, 62% of the way from Playground to About. Bring in the lead, supporting paragraph, education and actions in reading order. Finish as the panel settles and reverse with the scroll. In vertical layouts, reveal each group once as it enters the viewport.
+
+Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. Squash Piko as the fuse burns down, then snap into one lime and gold flash. A violet shockwave expands past the flash as fragments fly outward at different speeds. Keep the page steady. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
+
+Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.
+
+**Secret Photobomb** plays once per tab after Channel 00 unlocks. Wait until the photo has loaded, its scroll reveal has finished and the portrait is in view. Piko peeks over the left shoulder, tilts and winks, ducks behind the shirt and reappears on the right over 720ms with `sine.inOut`. Keep the button stationary and give its heart action priority. Skip this entrance with reduced motion. Remember playback in session storage, falling back to memory when storage is blocked.
+
+For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells only while the mouse hovers over the hair, face or shirt. Trace the hit area again if the photo or its framing changes. Keep the portrait monochrome on touch. Clicking or tapping the silhouette sends a 620ms ripple of pixel fragments from the point of contact through the violet bubble. Enter and Space start it from the center. Keep it behind Piko and the photo. With reduced motion, darken the bubble only during the press.
+
+Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final heart state directly for keyboard activation or reduced motion.
+
+When the mouse approaches Piko, tuck the artwork behind the shoulder over 240ms with `--ease-out`. Keep the button still. Let Piko spring out to throw the heart and peek again as the mouse moves away. On touch, fold the hiding gesture into the first tap so it still delivers the heart.
+
+Keep the period in “Hafidz.” as real punctuation. Its 44px square hover and tap area reveals a pair of pixel eyes without shifting the heading. Open the eyes over 160ms with `--ease-out`, blink once and stay open until the mouse leaves. On touch, hide the eyes after 900ms. With reduced motion, keep the eyes still and skip the hiding gesture.
+
+After landing, [Piko](src/components/ScrollMascot.tsx) blinks and follows a fine pointer with his eyes. Keep jump interactions in Experience and About. Center the entire flight silhouette above the Playground heading on phones. Stop idle motion offscreen and show a still Piko without a trail for reduced motion.
 
 In vertical sections, reserve the mascot width plus `--brand-height` and `2.75rem` above the heading so the antenna can jump clear of the returning header. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
 
@@ -260,7 +282,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Open the full timeline, jump between years when available, scroll in both directions, follow a project and return to the same entry. Check the CV download.
 - [ ] Switch Playground channels with touch and arrow keys. Check the screen action and the monitor position after “Tune in,” reload and browser history navigation.
-- [ ] Activate each interactive mascot and test the email controls.
+- [ ] Enter About after unlocking Channel 00. Check the wink, the return behind the shirt and the ordinary entrance on a second visit. Activate each interactive mascot and test the email controls.
 - [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 
