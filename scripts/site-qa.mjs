@@ -293,22 +293,38 @@ async function checkPlaygroundScroll(browser) {
     await move(0);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     // The blast and the assembled cells must follow the scroll in both directions.
+    const fuseLit = () => page.waitForFunction(() =>
+      getComputedStyle(document.querySelector('.portrait-seed')).visibility === 'visible' &&
+      getComputedStyle(document.querySelector('.portrait-burst')).visibility === 'hidden');
     const airborne = () => page.waitForFunction(() =>
+      getComputedStyle(document.querySelector('.portrait-seed')).visibility === 'hidden' &&
+      getComputedStyle(document.querySelector('.portrait-burst')).visibility === 'visible' &&
       document.querySelector('.portrait-burst [data-pieces]').getAttribute('d') &&
       !document.querySelector('#portrait-assembly path').getAttribute('d'));
+    await move(.48);
+    await fuseLit();
     await move(.59);
     await airborne();
     await move(.75);
-    await page.waitForFunction(() =>
+    const assembling = () => page.waitForFunction(() =>
       document.querySelector('#portrait-assembly path').getAttribute('d') &&
       document.querySelector('.portrait-burst [data-pieces]').getAttribute('d'));
+    await assembling();
+    // Let ScrollTrigger's debounced resize refresh seek back to this frame.
+    await page.setViewportSize({ width: 1920, height: 1076 });
+    await page.waitForTimeout(350);
+    await assembling();
     await move(.59);
     await airborne();
+    await move(.48);
+    await fuseLit();
     await move(1);
     await page.waitForFunction(() =>
       Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
       document.querySelector('.portrait-photo img').naturalWidth > 0);
     assert.equal(await page.locator('.portrait-art').evaluate(el => getComputedStyle(el).clipPath), 'none');
+    await page.locator('.portrait-burst').waitFor({ state: 'hidden' });
+    await page.locator('.portrait-seed').waitFor({ state: 'hidden' });
     const photo = page.locator('.portrait-photo');
     const box = await photo.boundingBox();
     const point = (x, y) => [box.x + box.width * x / 100, box.y + box.width * y / 100];

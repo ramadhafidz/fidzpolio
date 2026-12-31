@@ -755,6 +755,12 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   position: absolute; inset: 0; width: 100%; height: 100%; visibility: hidden;
   overflow: visible; pointer-events: none; z-index: 2;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .portrait[data-phase="fuse"] .portrait-seed,
+  .portrait[data-phase="burst"] .portrait-burst { visibility: visible; }
+  .portrait[data-phase="fuse"] .portrait-art { clip-path: inset(100%); }
+  .portrait[data-phase="burst"] .portrait-art { clip-path: url(#portrait-assembly); }
+}
 .portrait-photo {
   --photo-top: calc(-8.4 / 94 * 100%);
   width: 100%; height: 100%; padding: 0; border: 0; background: transparent;
@@ -774,9 +780,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .portrait-art:has(.portrait-photo:focus-visible) { outline: 2px solid var(--c-accent); outline-offset: 4px; }
 .portrait-bubble [data-ripple] { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
-  /* Switching preferences mid-reveal can leave an inline assembly mask. */
-  .portrait-art { clip-path: none !important; opacity: 1 !important; }
-  .portrait-burst, .portrait-seed { display: none; }
   .portrait-art:has(.portrait-photo:active) .portrait-bubble [data-ripple]:first-child { opacity: 1; }
 }
 .portrait-photo:is([data-color=true], [data-wave]) { filter: none; }

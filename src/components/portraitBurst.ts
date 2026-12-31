@@ -45,11 +45,9 @@ export function animateBurst(portrait: HTMLElement, motion: gsap.core.Timeline) 
   const mask = portrait.querySelector('#portrait-assembly path')!;
   const burst = portrait.querySelector('.portrait-burst')!;
   const pixels = burst.querySelectorAll('[data-pieces]');
-  const clock = { progress: 0 };
 
   // Three compound paths replace a separate element and tween for each piece.
-  function draw() {
-    const t = clock.progress;
+  function draw(t: number) {
     const layers = ['', '', ''];
     let windows = '';
     for (const piece of pieces) {
@@ -75,19 +73,28 @@ export function animateBurst(portrait: HTMLElement, motion: gsap.core.Timeline) 
     mask.setAttribute('d', windows);
   }
 
-  const flash = portrait.querySelector('[data-flash]')!;
-  const shock = portrait.querySelector('[data-shock]')!;
-  motion.set(art, { clipPath: 'url(#portrait-assembly)' }, 0)
-    .set(burst, { visibility: 'visible' }, 0.22)
+  // ScrollTrigger can seek with callbacks suppressed during a refresh. Tween
+  // a setter so both visibility and geometry always come from the same frame.
+  const ignition = 0.22;
+  const assembled = 0.66;
+  let time = 0;
+  const clock = {
+    get time() { return time; },
+    set time(value: number) {
+      time = value;
+      const phase = time < ignition ? 'fuse' : time < assembled ? 'burst' : 'assembled';
+      if (portrait.dataset.phase !== phase) portrait.dataset.phase = phase;
+      if (phase === 'burst') draw((time - ignition) / (assembled - ignition));
+    },
+  };
+  const flash = burst.querySelector('[data-flash]')!;
+  const shock = burst.querySelector('[data-shock]')!;
+  motion.fromTo(clock, { time: 0 }, { time: assembled, duration: assembled, ease: 'none' }, 0)
     .fromTo(flash, { scale: 0.38, transformOrigin: 'center' },
-      { scale: 1.04, duration: 0.045, ease: 'power3.out' }, 0.22)
+      { scale: 1.04, duration: 0.045, ease: 'power3.out' }, ignition)
     .to(flash, { scale: 0, duration: 0.095, ease: 'power2.in' }, 0.265)
     .fromTo(shock, { scale: 0.4, transformOrigin: 'center' },
       { scaleX: 1.24, scaleY: 1.1, duration: 0.135, ease: 'power2.out' }, 0.225)
     .to(shock, { opacity: 0, duration: 0.085, ease: 'sine.inOut' }, 0.275)
-    .to(clock, { progress: 1, duration: 0.44, ease: 'none', onUpdate: draw }, 0.22)
-    .from(art, { opacity: 0, duration: 0.085, ease: 'sine.inOut' }, 0.365)
-    // An instant jump to #about can skip the final draw callback.
-    .set(burst, { visibility: 'hidden' }, 0.66)
-    .set(art, { clipPath: 'none' }, 0.66);
+    .from(art, { opacity: 0, duration: 0.085, ease: 'sine.inOut' }, 0.365);
 }

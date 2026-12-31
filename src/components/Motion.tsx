@@ -58,8 +58,7 @@ function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, st
   const motion = gsap.timeline();
   const seed = select('.portrait-seed svg');
   const tip = select('.portrait-seed [data-tip]');
-  motion.set(select('.portrait-seed'), { visibility: 'visible' })
-    .from(seed, { yPercent: 12, rotation: -12, opacity: 0, duration: 0.12, ease: 'power2.out' }, 0)
+  motion.from(seed, { yPercent: 12, rotation: -12, opacity: 0, duration: 0.12, ease: 'power2.out' }, 0)
     .to(tip, { fill: 'var(--c-lime)', scale: 1.15, transformOrigin: 'center', duration: 0.06 }, 0.09)
     .to(tip, { x: -10, y: 12, scale: 0.38, duration: 0.07, ease: 'sine.inOut' }, 0.15)
     .to(select('.portrait-seed [data-stem]'), { y: 12, opacity: 0, duration: 0.07 }, 0.15)
@@ -67,8 +66,7 @@ function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, st
       { scale: 1.2, opacity: 1, duration: 0.055, yoyo: true, repeat: 1 }, 0.1)
     .to(select('.portrait-seed [data-eyes]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.08 }, 0.13)
     .to(seed, { scaleX: 0.88, scaleY: 0.61, rotation: 7, duration: 0.09, ease: 'power2.in' }, 0.12)
-    .to(seed, { scale: 1.28, rotation: 0, duration: 0.01, ease: 'power3.out' }, 0.21)
-    .set(seed, { opacity: 0 }, 0.22);
+    .to(seed, { scale: 1.28, rotation: 0, duration: 0.01, ease: 'power3.out' }, 0.21);
   animateBurst(portrait, motion);
   motion.from(select('.portrait-piko [data-mascot]'), { yPercent: 50, opacity: 0, duration: 0.18 }, 0.57);
   // Scroll progress, not elapsed time, determines when both shoulders are uncovered.
