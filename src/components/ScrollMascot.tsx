@@ -115,23 +115,41 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   const size = () => actor.offsetWidth;
   const play = actor.querySelector('.mascot-play');
 
-  const stays = action === 'launch' || action === 'stamp';
+  const flying = action === 'launch';
+  const stays = flying || action === 'stamp';
   const middle = () => {
-    // Center the full silhouette, including the trail extending behind Piko.
-    if (!sequence) return origin.clientWidth / 2 - (action === 'launch' ? size() * 0.4 : 0);
-    const x = panel.clientWidth * 0.12;
-    return action === 'launch' ? Math.min(x, origin.clientWidth * 0.34) : x;
+    // The flight spans SVG x=340..550. Its center is 75 units behind Piko.
+    if (flying) return origin.clientWidth / 2 - size() * 0.75;
+    return sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
   };
   const lane = () => sequence ? size() * 0.53 : -size() * 0.49 - (stays ? 0 : 26);
   const lift = () => lane() - size() * (sequence ? 0.13 : 0.06);
 
-  gsap.set(face, { transformOrigin: '46% 64%', smoothOrigin: false });
-  motion.fromTo(actor, {
-    xPercent: -50, yPercent: -50, x: () => sequence ? 0 : origin.clientWidth - size() / 2,
-    y: lane, autoAlpha: 0,
-  }, { autoAlpha: 1, duration: 0.11 }, 0)
-    .to(actor, { x: middle, duration: 0.3 }, 0)
-    .fromTo(eyes, { x: 4 }, { x: -5, duration: 0.22 }, 0.13);
+  if (flying) {
+    // Bank the whole silhouette together. Reveal full-size pixels behind
+    // the head while the independent flight loop keeps the wave moving.
+    gsap.set(eyes, { x: -5 });
+    motion.fromTo(actor, {
+      xPercent: -50, yPercent: -50, autoAlpha: 0, rotation: -10,
+      x: () => sequence ? origin.clientWidth * 0.8 : origin.clientWidth + size() * 0.5,
+      y: () => lane() - size() * 0.16,
+    }, { autoAlpha: 1, duration: 0.08 }, 0)
+      .to(actor, { x: middle, duration: 0.48, ease: 'power2.out' }, 0)
+      .to(actor, { y: () => lane() + size() * 0.04, rotation: 0, duration: 0.2, ease: 'sine.out' }, 0)
+      .to(actor, { y: lane, duration: 0.28 }, 0.2)
+      .to(actor, { rotation: 5, duration: 0.14, repeat: 1, yoyo: true }, 0.2)
+      .fromTo(select('[data-stream]'), { opacity: 0 },
+        { opacity: 1, duration: 0.04, stagger: { amount: 0.22 } }, 0.08)
+      .from(select('[data-glint]'), { visibility: 'hidden', duration: 0.04 }, 0.32);
+  } else {
+    gsap.set(face, { transformOrigin: '46% 64%', smoothOrigin: false });
+    motion.fromTo(actor, {
+      xPercent: -50, yPercent: -50, x: () => sequence ? 0 : origin.clientWidth - size() / 2,
+      y: lane, autoAlpha: 0,
+    }, { autoAlpha: 1, duration: 0.11 }, 0)
+      .to(actor, { x: middle, duration: 0.3 }, 0)
+      .fromTo(eyes, { x: 4 }, { x: -5, duration: 0.22 }, 0.13);
+  }
 
   switch (action) {
     case 'chase':
@@ -154,13 +172,6 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
         }, 0.21)
         .to(face, { scale: 1, y: 0, duration: 0.12 }, 0.39);
       break;
-    case 'launch':
-      motion.from(face, { rotation: 360, scale: 0.4, duration: 0.3 }, 0)
-        .to(face, { rotation: -12, scaleX: 1.1, scaleY: 0.93, duration: 0.11 }, 0.3)
-        .to(face, { rotation: 0, scale: 1, duration: 0.16 }, 0.41)
-        .fromTo(select('[data-trail]'), { scaleX: 0.1, opacity: 0, transformOrigin: 'left center' },
-          { scaleX: 1, opacity: 1, duration: 0.19 }, 0.22);
-      break;
     case 'mail':
       motion.add(pixelateMascot(actor, 0.2), 0.14)
         .from(face, { rotation: -20, scale: 0.42, duration: 0.22 }, 0)
@@ -171,13 +182,15 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
       break;
   }
 
-  const wink = action === 'mail';
-  motion.to(wink ? select('[data-lid]') : eyes, {
-    scaleY: 0.1, transformOrigin: 'center', duration: 0.04, repeat: 1, yoyo: true,
-  }, wink ? 0.28 : 0.21)
-    .to(select('[data-antenna]'), {
-      rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
-    }, 0.32);
+  if (!flying) {
+    const wink = action === 'mail';
+    motion.to(wink ? select('[data-lid]') : eyes, {
+      scaleY: 0.1, transformOrigin: 'center', duration: 0.04, repeat: 1, yoyo: true,
+    }, wink ? 0.28 : 0.21)
+      .to(select('[data-antenna]'), {
+        rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
+      }, 0.32);
+  }
 
   if (!stays) {
     motion.to(actor, { x: 0, duration: 0.3 }, 0.33)
@@ -189,7 +202,7 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   }
 
   if (sequence) {
-    sequence.add(motion, start + 0.08);
+    sequence.add(motion, start + (flying ? 0.26 : 0.08));
   } else {
     ScrollTrigger.create({
       trigger: origin, start: 'top bottom', endTrigger: panel, end: stays ? 'clamp(top 15%)' : 'clamp(top top)',

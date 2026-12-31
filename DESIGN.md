@@ -237,7 +237,7 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | Section | Scroll entrance | After entrance |
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
-| Playground | Roll pixel Piko into view and extend the lime and violet trail. | Fly in place automatically. Each trail column follows Piko’s bob by one 80ms frame in a 12-frame loop. No click target. |
+| Playground | Fly in from the right, dip, then ease up into a hover. Reveal the wide lime and violet trail one full-size pixel column at a time. | Fly in place automatically. Each trail column follows Piko’s bob by one 80ms frame in a 12-frame loop. No click target. |
 | About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over Hafidz for color. Click, tap or use the keyboard to send a ripple through the bubble. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 

@@ -188,7 +188,7 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
     }
     const playground = panel.classList.contains('playground');
     if (heading) {
-      // Give the barrel roll room before the two-line Playground title rises.
+      // Let Piko level out before the two-line Playground title rises.
       if (playground) revealTitle(heading, sequence, start + 0.59, { duration: 0.128, stagger: 0.072 });
       else revealTitle(heading, sequence, start + 0.23);
     }

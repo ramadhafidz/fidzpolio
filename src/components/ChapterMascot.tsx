@@ -10,29 +10,29 @@ function FlightTrail() {
     <g data-trail="" shapeRendering="crispEdges">
       <defs>
         <g id="piko-stripes">
-          <path d="M0 39h6v6H0z" fill="var(--c-lime)" />
-          <path d="M0 45h6v6H0z" fill="var(--lavender)" />
-          <path d="M0 51h6v6H0z" fill="var(--c-accent-on-dark)" />
-          <path d="M0 57h6v6H0z" fill="var(--violet-deep)" />
+          <path d="M0 27h12v12H0z" fill="var(--c-lime)" />
+          <path d="M0 39h12v12H0z" fill="var(--lavender)" />
+          <path d="M0 51h12v12H0z" fill="var(--c-accent-on-dark)" />
+          <path d="M0 63h12v12H0z" fill="var(--violet-deep)" />
         </g>
       </defs>
       {Array.from({ length: 14 }, (_, i) => {
-        const x = 396 + i * 6;
+        const x = 382 + i * 12;
         // Start mid-cycle so the whole wave is visible on the first frame.
         const animationDelay = `${(i % 12 - 12) * 80}ms`;
         return (
           <g key={i} data-stream="" style={{ animationDelay }}>
             {i < 11 ? <use href="#piko-stripes" x={x} /> : (
               <>
-                {i !== 12 && <rect x={x} y="45" width="6" height="6" fill="var(--lavender)" />}
-                {i !== 13 && <rect x={x} y="51" width="6" height="6" fill="var(--c-accent-on-dark)" />}
+                {i !== 12 && <rect x={x} y="39" width="12" height="12" fill="var(--lavender)" />}
+                {i !== 13 && <rect x={x} y="51" width="12" height="12" fill="var(--c-accent-on-dark)" />}
               </>
             )}
           </g>
         );
       })}
-      <path data-glint="" d="M396 22h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
-      <path data-glint="" d="M387 77h4v4h-4z" fill="var(--c-lime)" />
+      <path data-glint="" d="M396 7h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
+      <path data-glint="" d="M387 89h4v4h-4z" fill="var(--c-lime)" />
     </g>
   );
 }

@@ -288,12 +288,25 @@ async function checkPlaygroundScroll(browser) {
     assert(wave > 1, 'The trail should follow Piko in a wave');
     const trail = await flyingPiko.locator('[data-trail]').boundingBox();
     assert(trail.x + trail.width < (await page.locator('#play-monitor').boundingBox()).x, 'Trail overlaps monitor');
+    const squarePixels = await flyingPiko.locator('[data-trail] :is(path, rect):not([data-glint])').evaluateAll(pixels =>
+      pixels.length > 0 && pixels.every(pixel => pixel.getBBox().width === pixel.getBBox().height));
+    assert(squarePixels, 'Each color block in the flight trail should be square');
     const start = await page.evaluate(() => scrollY);
     const step = await page.locator('#about').evaluate(el => el.getBoundingClientRect().top);
     const move = async fraction => {
       await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start + step * fraction);
       await waitSettled(page);
     };
+    // Scrub back into the entrance. The trail unrolls without squashing its pixels.
+    const flightX = await flyingPiko.evaluate(el => el.getBoundingClientRect().x);
+    await move(-0.54);
+    await page.waitForFunction(() => {
+      const columns = document.querySelectorAll('.playground [data-stream]');
+      return getComputedStyle(columns[0]).opacity === '1' && getComputedStyle(columns[columns.length - 1]).opacity === '0';
+    });
+    assert((await flyingPiko.boundingBox()).x > flightX, 'Piko should enter from the right');
+    await move(0);
+    await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     // Native scrolling has a longer reading pause and a trailing scrub tween.
     const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
     await move(weighted ? 0.02 : 0.05);
