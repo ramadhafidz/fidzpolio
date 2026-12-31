@@ -236,12 +236,14 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
 | Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
-| About | Piko breaks into pixels to uncover Hafidz’s monochrome portrait, then peeks over his shoulder. | Select Piko to send hearts and toggle the lime sparkle between a star and a heart. Hover over the portrait for color, or toggle it with a tap or keyboard. |
+| About | Piko breaks into pixels to uncover Hafidz’s monochrome portrait, then peeks over his shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over the portrait for color, or toggle it with a tap or keyboard. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
 Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Keep the stepped bottom of the shirt inside the bubble and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
 
 Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.
+
+For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells starting at the pointer or tap. Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final state directly for keyboard activation or reduced motion.
 
 After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
 

@@ -34,11 +34,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
       .fromTo(select('[data-trail]'), { scaleX: 0.2, opacity: 0 },
         { scaleX: 1, opacity: 1, duration: 0.16, stagger: 0.04, immediateRender: false }, 0.1)
       .to(select('[data-trail]'), { opacity: 0, scaleX: 0.2, duration: 0.2 }, 0.34);
-  } else if (action === 'wink') {
-    jump.fromTo(select('[data-heart]'), { y: 12, scale: 0.4, opacity: 0 },
-      { y: 0, scale: 1, opacity: 1, duration: 0.2, stagger: 0.08, immediateRender: false }, 0.1)
-      .to(select('[data-heart]'), { y: -16, opacity: 0, duration: 0.32, stagger: 0.08 }, 0.38);
-  } else {
+  } else if (action === 'stamp') {
     jump.to(badge, { scale: 1.18, rotation: 14, duration: 0.16, repeat: 1, yoyo: true }, 0.18)
       .to(sparks, { opacity: 1, duration: 0.1, stagger: 0.04 }, 0.1)
       .to(sparks, { x: i => i === 1 ? 10 : -10, y: i => i === 2 ? 6 : -12, rotation: 90, duration: 0.42, stagger: 0.04 }, 0.1)

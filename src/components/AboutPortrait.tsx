@@ -1,18 +1,57 @@
 'use client';
 
 import Image from 'next/image';
-import { useState, useSyncExternalStore } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from 'react';
 import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
+import { deliverHeart, revealColor, stopPortraitMotion } from './portraitMotion';
 
 const noop = () => () => {};
+const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
 
 export function AboutPortrait() {
   const { unlocked } = useDiscovery();
   const ready = useSyncExternalStore(noop, () => true, () => false);
+  const art = useRef<HTMLDivElement>(null);
   const [color, setColor] = useState(false);
+  const [hover, setHover] = useState(false);
   const [heart, setHeart] = useState<boolean | null>(null);
   const showHeart = heart ?? unlocked;
+
+  useEffect(() => {
+    const root = art.current!;
+    const preference = reducedMotion();
+    const cancel = () => stopPortraitMotion(root);
+    preference.addEventListener('change', cancel);
+    return () => {
+      preference.removeEventListener('change', cancel);
+      cancel();
+    };
+  }, []);
+
+  function preview(event: PointerEvent<HTMLButtonElement>, enter: boolean) {
+    // A connected mouse can hover even when the primary device is a touchscreen.
+    if (event.pointerType !== 'mouse') return;
+    if (!color && hover !== enter && !reducedMotion().matches) {
+      revealColor(event.currentTarget, enter, event.clientX, event.clientY);
+    }
+    setHover(enter);
+  }
+
+  function toggleColor(event: MouseEvent<HTMLButtonElement>) {
+    if (!event.detail) stopPortraitMotion(event.currentTarget);
+    else if (!hover && !reducedMotion().matches) {
+      revealColor(event.currentTarget, !color, event.clientX, event.clientY);
+    }
+    setColor(!color);
+  }
+
+  function toggleHeart(event: MouseEvent<HTMLButtonElement>) {
+    const bubble = art.current!.querySelector<SVGSVGElement>('.portrait-bubble')!;
+    if (!event.detail) stopPortraitMotion(bubble);
+    else if (!reducedMotion().matches) deliverHeart(bubble, !showHeart);
+    setHeart(!showHeart);
+  }
 
   return (
     <div className="portrait">
@@ -27,8 +66,8 @@ export function AboutPortrait() {
         <svg viewBox="320 1 100 100" fill="currentColor"><Mascot pixel /></svg>
         {Array.from({ length: 16 }, (_, i) => <i key={i} />)}
       </span>
-      <div className="portrait-art">
-        <svg className="portrait-bubble" viewBox="0 0 100 94" shapeRendering="crispEdges" aria-hidden="true">
+      <div className="portrait-art" ref={art}>
+        <svg className="portrait-bubble" data-heart={showHeart} viewBox="0 0 100 94" shapeRendering="crispEdges" aria-hidden="true">
           <defs>
             <pattern id="portrait-dots" width="3" height="3" patternUnits="userSpaceOnUse">
               <rect width="1" height="1" fill="var(--c-bg)" opacity=".15" />
@@ -37,25 +76,27 @@ export function AboutPortrait() {
           </defs>
           <use href="#portrait-frame" fill="var(--c-accent)" />
           <use href="#portrait-frame" fill="url(#portrait-dots)" />
-          <path fill="var(--c-lime)" d={showHeart
-            ? 'M7 36h2v-2h5v2h3v-2h5v2h2v6h-2v2h-2v2h-2v2h-5v-2h-2v-2H9v-2H7z'
-            : 'M14 32h3v5h2v2h5v3h-5v2h-2v5h-3v-5h-2v-2H7v-3h5v-2h2zM21 28h3v3h-3z'} />
+          <g fill="var(--c-lime)">
+            <path data-star="" opacity={showHeart ? 0 : 1} d="M14 32h3v5h2v2h5v3h-5v2h-2v5h-3v-5h-2v-2H7v-3h5v-2h2zM21 28h3v3h-3z" />
+            <path data-delivery="" opacity={showHeart ? 1 : 0} d="M7 36h2v-2h5v2h3v-2h5v2h2v6h-2v2h-2v2h-2v2h-5v-2h-2v-2H9v-2H7z" />
+            {Array.from({ length: 6 }, (_, i) => (
+              <rect key={i} data-spark="" x="14.5" y="40" width="2" height="2" opacity="0" />
+            ))}
+          </g>
           <path fill="var(--c-accent)" d="M81 7h3v4h4v3h-4v4h-3v-4h-4v-3h4zM91 4h3v3h-3z" />
         </svg>
         <span className="portrait-piko" data-action="wink">
           <svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
             <g data-bounce=""><Mascot pixel /></g>
-            <g fill="var(--c-accent)">
-              <path data-heart="" opacity="0" d="M320 30v-9h4v-4h7v4h4v-4h7v4h4v9h-4v4h-4v4h-3v3h-4v-3h-3v-4h-4v-4z" />
-              <path data-heart="" opacity="0" d="M403 55v-6h3v-3h5v3h3v-3h5v3h3v6h-3v3h-3v3h-2v2h-3v-2h-2v-3h-3v-3z" />
-            </g>
           </svg>
           <button type="button" className="mascot-play" aria-label="Show a heart with Piko"
-            aria-pressed={showHeart} disabled={!ready} onClick={() => setHeart(!showHeart)} />
+            aria-pressed={showHeart} disabled={!ready} onClick={toggleHeart} />
         </span>
         <button type="button" className="portrait-photo" aria-label="Show Hafidz’s portrait in color"
-          disabled={!ready} aria-pressed={color} onClick={() => setColor(!color)}>
+          disabled={!ready} aria-pressed={color} data-color={color || hover} onClick={toggleColor}
+          onPointerEnter={event => preview(event, true)} onPointerLeave={event => preview(event, false)}>
           <Image src="/portraits/hafidz.webp" width={1122} height={1402} alt="Hafidz Ramadhan" />
+          <span className="portrait-wave" aria-hidden="true" />
         </button>
       </div>
     </div>

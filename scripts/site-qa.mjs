@@ -238,6 +238,11 @@ async function checkPlaygroundScroll(browser) {
     assert(Math.abs(play.x + play.width - about.x) < 1, 'Playground and About moved out of sync');
     await move(0);
     assert(Math.abs((await page.locator('.playground').boundingBox()).x) < 1);
+    await move(1);
+    await page.locator('.portrait-photo').hover();
+    await page.locator('.portrait-photo[data-color=true]:not([data-wave])').waitFor();
+    await page.mouse.move(1, 1);
+    await page.locator('.portrait-photo[data-color=false]:not([data-wave])').waitFor();
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -399,6 +404,19 @@ async function checkPortrait(browser) {
     const photo = page.locator('.portrait-photo');
     const piko = page.locator('.portrait-piko button');
     await page.waitForFunction(() => document.querySelector('.portrait-photo img')?.naturalWidth > 0);
+    // Observe the actual tap in the same task as the React click handler.
+    // Sampling after tap() can miss a short animation on slower CI hosts.
+    const tracks = await page.evaluateHandle(() => {
+      const observed = [];
+      document.addEventListener('click', event => {
+        if (!event.target.closest('.portrait')) return;
+        const animations = document.querySelector('.portrait-art').getAnimations({ subtree: true });
+        // The global reduced-motion rule creates 0.01ms CSS transitions.
+        observed.push(animations.filter(a => !(a instanceof CSSTransition)).map(a => a.effect.target).map(el =>
+          el.matches('.portrait-wave') ? 'color' : el.hasAttribute('data-delivery') ? 'heart' : 'other'));
+      });
+      return observed;
+    });
     const portrait = photo.locator('img');
     assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
     await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
@@ -406,6 +424,8 @@ async function checkPortrait(browser) {
     assert.equal(await photo.getAttribute('aria-pressed'), 'true');
     await photo.tap();
     assert.equal(await photo.getAttribute('aria-pressed'), 'false');
+    await page.locator('.portrait-photo:not([data-wave])').waitFor();
+    assert(await photo.evaluate(el => getComputedStyle(el).filter.includes('grayscale')));
     const box = await piko.boundingBox();
     assert(box.width >= 44 && box.height >= 44);
     await piko.tap();
@@ -413,6 +433,18 @@ async function checkPortrait(browser) {
     assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
     await piko.press('Space');
     assert.equal(await piko.getAttribute('aria-pressed'), 'false');
+    const observed = await tracks.jsonValue();
+    assert(observed[0].includes('color'), 'Tap should start a pixel wave');
+    assert(observed[2].includes('heart'), 'Piko should launch a heart');
+    assert.deepEqual(observed[3], [], 'Keyboard toggles should settle immediately');
+
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await photo.tap();
+    await piko.tap();
+    assert.equal(await photo.getAttribute('aria-pressed'), 'true');
+    assert.equal(await piko.getAttribute('aria-pressed'), 'true');
+    assert.deepEqual((await tracks.jsonValue()).slice(-2), [[], []], 'Reduced motion skips both effects');
+    await tracks.dispose();
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
@@ -504,7 +536,10 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     const photo = page.locator('.portrait-photo');
     assert.equal(await photo.getAttribute('aria-pressed'), 'false');
     await photo.hover();
-    await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-photo')).filter === 'none');
+    await page.waitForFunction(() => {
+      const target = document.querySelector('.portrait-photo:not([data-wave])');
+      return target && getComputedStyle(target).filter === 'none';
+    });
     assert.equal(await photo.locator('img').getAttribute('src'), '/portraits/hafidz.webp');
     assert.deepEqual(errors, []);
   } finally {
