@@ -32,7 +32,7 @@ export function Mascot({ pixel = false, reactive = false }: { pixel?: boolean; r
         <g data-reactions="" fill="var(--c-bg)" pointerEvents="none">
           <path data-snore="" fill="currentColor" d="M340 3h18v6h-4v3h-4v3h8v4h-18v-6h4v-3h4V7h-8z" />
           <path data-yawn="" d="M365 57h10v3h3v9h-3v3h-10v-3h-3v-9h3z" />
-          <path data-smile="" d="M352 44h4v-4h8v4h4v8h-5v-6h-6v6h-5zM373 44h4v-4h8v4h4v8h-5v-6h-6v6h-5zM359 57h6v5h11v-5h6v6h-5v5h-13v-5h-5z" />
+          <path data-smile="" d="M352 44h4v-4h8v4h4v8h-5v-6h-6v6h-5zM373 44h4v-4h8v4h4v8h-5v-6h-6v6h-5z" />
         </g>
       )}
     </g>
