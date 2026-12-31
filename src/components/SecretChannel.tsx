@@ -1,5 +1,6 @@
 import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ProjectLink } from '@/data/content';
 import { site } from '@/data/site';
@@ -26,14 +27,16 @@ function Achievements({ found }: { found: Collection }) {
     <ul className={styles.badges} aria-label="Achievements">
       {badges.map(({ key, title, hint }) => {
         const earned = found.has(key);
+        const launch = key === 'hunter' && earned;
         return (
           <li key={key} data-earned={earned}>
             <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" fillRule="evenodd" aria-hidden="true">
               <path d={earned ? icons[key] : icons.lock} />
             </svg>
             {title}
-            {earned ? <><span className="sr-only">, unlocked</span><ActionIcon name="check" /></>
-              : <span><span className="sr-only">, locked. Hint — </span>{hint}</span>}
+            {launch ? <Link className={styles.boot} href="/pikoos/">Boot <ActionIcon name="right" /></Link>
+              : earned ? <><span className="sr-only">, unlocked</span><ActionIcon name="check" /></>
+                : <span><span className="sr-only">, locked. Hint — </span>{hint}</span>}
           </li>
         );
       })}
@@ -65,8 +68,12 @@ function Output({ command, projects, found }: { command: string; projects: Proje
         <svg viewBox="328 -2 84 90" fill="currentColor" aria-hidden="true"><Mascot pixel /></svg>
         <div><strong>{site.owner}</strong><br />{site.role}<br />Indonesia · NixOS</div>
       </div>;
+    case 'pikoos':
+      return found.has('hunter')
+        ? <p>Launching <Link className={styles.boot} href="/pikoos/">PikoOS 1.0 <ActionIcon name="right" /></Link>…</p>
+        : <p>Access denied — find all {badges.length} badges first ({found.size}/{badges.length}).</p>;
     case 'help':
-      return <p>{commands.join(' · ')}</p>;
+      return <p>{(found.has('hunter') ? [...commands, 'pikoos'] : commands).join(' · ')}</p>;
     default:
       return <p>Unknown command. Try <strong>help</strong>.</p>;
   }
@@ -75,6 +82,7 @@ function Output({ command, projects, found }: { command: string; projects: Proje
 type Props = { exit: () => void };
 
 export function SecretChannel({ exit, projects }: Props & { projects: ProjectLink[] }) {
+  const router = useRouter();
   const found = useAchievements();
   const [draft, setDraft] = useState('');
   const [entries, setEntries] = useState([{ id: 0, command: 'neofetch' }]);
@@ -94,6 +102,11 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
     setCursor(undefined);
     if (command === 'exit') return exit();
     if (command === 'clear') return setEntries([]);
+    if (command === 'pikoos' && found.has('hunter')) {
+      setEntries(previous => [...previous.slice(-19), { id: (previous.at(-1)?.id ?? 0) + 1, command }]);
+      router.push('/pikoos/');
+      return;
+    }
     setEntries(previous => [...previous.slice(-19), { id: (previous.at(-1)?.id ?? 0) + 1, command }]);
   }
 

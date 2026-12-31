@@ -898,6 +898,10 @@ async function checkAchievements(browser) {
         await input.press('Enter');
         assert.equal(await list.locator('[data-earned=true]').count(), 5);
         assert.match(await list.innerText(), /Pixel Hunter/);
+        assert.equal(await list.getByRole('link', { name: /Boot/ }).getAttribute('href'), '/pikoos/');
+        await input.fill('help');
+        await input.press('Enter');
+        assert.match(await page.locator('[data-terminal-log]').innerText(), /pikoos/);
         await input.fill('clear');
         await input.press('Enter');
         await counter(5).waitFor();
@@ -912,6 +916,81 @@ async function checkAchievements(browser) {
     }
   }
   console.log('Passed hidden achievements, night visits, persistence and blocked storage');
+}
+
+async function checkPikoOS(browser) {
+  const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
+  assert(!sitemap.includes('/pikoos'), 'Secret /pikoos/ route must stay out of sitemap.xml');
+
+  const locked = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce' });
+  try {
+    await locked.page.goto(origin + '/pikoos/');
+    await locked.page.getByText('Locked · 0/5 achievements found').waitFor();
+    assert.equal(await locked.page.getByRole('link', { name: /Back to portfolio/ }).getAttribute('href'), '/#playground');
+    assert.equal(await locked.page.locator('.site-header').isVisible(), false);
+    await assertNoOverflow(locked.page, 390, '/pikoos/ (locked)');
+    await assertNoAxeViolations(locked.page, '/pikoos/ (locked)');
+    assert.deepEqual(locked.errors, []);
+  } finally {
+    await locked.page.close();
+  }
+
+  const unlockAll = () => {
+    for (const id of ['channel', 'heart', 'night', 'lost']) localStorage.setItem('fidzpolio.achievements.' + id, '1');
+  };
+
+  const desk = await openPage(browser, { width: 1440, height: 900, reducedMotion: 'reduce', initScript: unlockAll });
+  try {
+    await desk.page.goto(origin + '/pikoos/');
+    await desk.page.locator('.piko-dock-item').first().waitFor();
+    await desk.page.waitForFunction(() => !document.querySelector('.piko-boot'));
+    assert.equal(await desk.page.locator('.piko-dock-item').count(), 7);
+    assert.equal(await desk.page.locator('.site-header').isVisible(), false);
+    await assertNoOverflow(desk.page, 1440, '/pikoos/ (desktop)');
+
+    await desk.page.locator('.piko-win[aria-label="Projects"] .piko-exp-entry', { hasText: 'nixos-pulse' }).click();
+    const gh = desk.page.locator('.piko-win[aria-label="Projects"] a', { hasText: 'GitHub' });
+    assert.equal(await gh.getAttribute('target'), '_blank');
+    assert.equal(await gh.getAttribute('rel'), 'noopener noreferrer');
+
+    await desk.page.locator('#piko-cmd').fill('wallpaper cream');
+    await desk.page.locator('#piko-cmd').press('Enter');
+    assert.equal(await desk.page.locator('.pikoos-root').getAttribute('data-wallpaper'), 'cream');
+
+    await desk.page.locator('.piko-win[aria-label="note.txt"] button', { hasText: 'ID' }).click();
+    assert.match(await desk.page.locator('.piko-win[aria-label="note.txt"]').innerText(), /kelima rahasianya/);
+
+    // First click focuses terminal (note.txt was focused above); second click minimizes it.
+    await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').click();
+    await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').click();
+    assert.equal(await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').getAttribute('data-minimized'), 'true');
+    await desk.page.locator('.piko-dock-item[data-dock-app="cv"]').click();
+    await desk.page.locator('.piko-win[aria-label="CV Document"] a[download]').waitFor();
+    await assertExternalLinksNewTab(desk.page, '/pikoos/ (desktop)');
+
+    await desk.page.locator('.piko-dock-item[data-dock-app="game"]').click();
+    await desk.page.getByRole('button', { name: 'Start game' }).click();
+    assert.equal(await desk.page.locator('.piko-game-overlay').count(), 0);
+    await desk.page.screenshot({ path: '.shots/pikoos-live-1440.png' });
+    await assertNoAxeViolations(desk.page, '/pikoos/ (desktop)');
+    assert.deepEqual(desk.errors, []);
+  } finally {
+    await desk.page.close();
+  }
+
+  const mob = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce', initScript: unlockAll });
+  try {
+    await mob.page.goto(origin + '/pikoos/');
+    await mob.page.waitForFunction(() => !document.querySelector('.piko-boot'));
+    assert.equal(await mob.page.locator('.piko-dock-item:visible').count(), 5);
+    await assertNoOverflow(mob.page, 390, '/pikoos/ (mobile)');
+    await mob.page.screenshot({ path: '.shots/pikoos-live-390.png' });
+    await assertNoAxeViolations(mob.page, '/pikoos/ (mobile)');
+    assert.deepEqual(mob.errors, []);
+  } finally {
+    await mob.page.close();
+  }
+  console.log('Passed PikoOS gate, desktop apps, dock, game, accessibility and mobile layout');
 }
 
 async function checkPlaygroundAndGuide(browser) {
@@ -1310,6 +1389,7 @@ try {
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkAchievements(browser);
+  await checkPikoOS(browser);
   await checkPlaygroundAndGuide(browser);
   await checkPikoReactions(browser);
   await checkContactFooter(browser);
