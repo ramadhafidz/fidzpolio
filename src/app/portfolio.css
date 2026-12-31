@@ -280,15 +280,39 @@ button.hero__idea {
 @media (hover: hover) and (pointer: fine) {
   .hero__idea:enabled:hover { color: var(--ink); }
 }
-@media (prefers-reduced-motion: no-preference) {
-  /* Let the opening run at first paint, even while the scroll timeline hydrates. */
-  .hero__word { animation: hero-word 780ms cubic-bezier(.5, 0, .1, 1) backwards; }
-  .hero__idea { animation-delay: 65ms; }
-  .hero__word-mask + .hero__word-mask .hero__word { animation-delay: 130ms; }
-  .hero__title-line:last-child .hero__word { animation-delay: 195ms; }
-  .hero__aside p, .hero__cta { animation: hero-copy 480ms var(--ease-out) 240ms backwards; }
-  .hero__cta { animation-delay: 360ms; }
-  .hero__main:has(:focus-visible) :is(.hero__word, .hero__aside p, .hero__cta) { animation-duration: 0s; animation-delay: 0s; }
+.hero-piko { display: none; }
+@media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
+  .hero:not([data-intro]):has(.hero-piko[data-wake]):not(:focus-within) {
+    .hero-piko {
+      display: block; position: absolute; pointer-events: none;
+      width: min(193.6px, 31.43vw, 27.5dvh); left: 50%; top: min(50%, 50dvh); translate: -50% -50%;
+      animation: piko-wake 1500ms linear both;
+    }
+    .hero-piko [data-eyes] {
+      fill: var(--c-lime); transform-box: fill-box; transform-origin: center;
+      animation: piko-eyes 160ms var(--ease-out) 100ms backwards;
+    }
+    .hero-piko [data-tip] { animation: piko-signal 220ms steps(1) 260ms; }
+    /* Release the content even if hydration never completes. */
+    .hero__inner { animation: hero-ready 200ms var(--ease-out) 1300ms backwards; }
+  }
+  @keyframes piko-wake {
+    0% { opacity: 0; transform: translateY(10px) scale(.85); animation-timing-function: var(--ease-out); }
+    14%, 86% { opacity: 1; transform: none; }
+    100% { opacity: 0; }
+  }
+  @keyframes piko-eyes { from { transform: scaleY(0); } }
+  @keyframes piko-signal { 20%, 60% { fill: var(--c-lime); } 61% { fill: var(--c-accent); } }
+  .hero[data-intro="playing"] {
+    .hero__inner { animation: hero-copy 220ms var(--ease-out) backwards; }
+    .hero__word { animation: hero-word 780ms cubic-bezier(.5, 0, .1, 1) backwards; }
+    .hero__idea { animation-delay: 65ms; }
+    .hero__word-mask + .hero__word-mask .hero__word { animation-delay: 130ms; }
+    .hero__title-line:last-child .hero__word { animation-delay: 195ms; }
+    .hero__aside p, .hero__cta { animation: hero-copy 480ms var(--ease-out) 240ms backwards; }
+    .hero__cta { animation-delay: 360ms; }
+  }
+  @keyframes hero-ready { from { opacity: 0; } }
   @keyframes hero-word { from { transform: translateY(110%); } }
   @keyframes hero-copy { from { opacity: 0; transform: translateY(12px); } }
 }

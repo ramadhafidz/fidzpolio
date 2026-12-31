@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
 import { ChapterMascot } from '@/components/ChapterMascot';
 import { DiscoveryHint } from '@/components/Discovery';
+import { HeroOpening } from '@/components/HeroOpening';
 import { HeroIdea } from '@/components/HeroIdea';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
@@ -31,6 +32,7 @@ export default function HomePage() {
       <div className="chapters">
         <ChapterNav />
         <section className="hero chapter" aria-labelledby="hero-title">
+          <HeroOpening />
           <LedgerField />
           <div className="hero__inner wrap">
             <div className="hero__main">

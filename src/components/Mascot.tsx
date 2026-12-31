@@ -3,12 +3,12 @@
 import { gsap } from 'gsap';
 import { MorphSVGPlugin } from 'gsap/MorphSVGPlugin';
 
-const mascot = {
+export const mascot = {
   rounded: 'M400 51A30 29 0 1 1 340 51A30 29 0 1 1 400 51Z',
   byte: 'M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z',
 };
 
-const pixelStem = 'M380 32V16H388V8H400V16H392V24H388V32Z';
+export const pixelStem = 'M380 32V16H388V8H400V16H392V24H388V32Z';
 
 export function Mascot({ pixel = false }: { pixel?: boolean }) {
   return (
