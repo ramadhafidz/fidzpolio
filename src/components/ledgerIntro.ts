@@ -32,7 +32,7 @@ export function createLedgerIntro(ctx: CanvasRenderingContext2D, width: number, 
         x: cx + dx * scale, y: cy + dy * scale,
         endX: snap(width * (0.56 + 0.4 * Math.cos(angle) * spread)),
         endY: snap(height * (0.35 + 0.27 * Math.sin(angle) * spread)),
-        delay: 70 * seed + Math.max(0, 38 - Math.hypot(dx, dy)) * 2,
+        delay: 120 * seed + Math.max(0, 38 - Math.hypot(dx, dy)) * 3,
         arc: (seed - 0.5) * step * 2,
         color: tip || eye ? lime : seed < 0.65 ? accent : ink, lit: tip || eye,
       });
@@ -43,7 +43,7 @@ export function createLedgerIntro(ctx: CanvasRenderingContext2D, width: number, 
   return (ms: number) => {
     ctx.save();
     for (const piece of pieces) {
-      const t = progress((ms - piece.delay) / 520);
+      const t = progress((ms - piece.delay) / 900);
       const travel = out(t);
       const bend = Math.sin(Math.PI * travel) * piece.arc;
       const x = piece.x + (piece.endX - piece.x) * travel + bend;

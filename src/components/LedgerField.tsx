@@ -479,7 +479,7 @@ export function LedgerField() {
         const wake = host.querySelector('.hero-piko[data-wake]')?.getAnimations()
           .find(animation => animation instanceof CSSAnimation && animation.animationName === 'piko-wake');
         const age = Number(wake?.currentTime ?? 0);
-        introStart = now + Math.max(0, 480 - age);
+        introStart = now + Math.max(0, 1000 - age);
         if (wake && age < 1300 && !reducedMotion.matches && !location.hash && !window.scrollY &&
             document.activeElement === document.body && !chatOpen) {
           intro = createLedgerIntro(effectContext, width, height, step, ink, accent, style.getPropertyValue('--c-lime').trim());
@@ -488,7 +488,7 @@ export function LedgerField() {
         } else finishIntro();
       }
       const age = now - introStart;
-      if (intro && age >= 1020) finishIntro();
+      if (intro && age >= 1500) finishIntro();
       if (intro && age >= 0 && !host.dataset.intro) host.dataset.intro = 'playing';
       const elapsed = lastDrawAt ? now - lastDrawAt : 1000 / 60;
       // At cruising speed the dimmed canvas only needs about 30 paints per second.
@@ -502,9 +502,9 @@ export function LedgerField() {
       const delta = elapsed * (1 - (1 - chatSpeed) * smoothStep(chatBlend));
       fieldTime += delta;
       if (intro) effectContext.clearRect(0, 0, width, height);
-      const reveal = intro ? smoothStep((age - 120) / 480) : 1;
+      const reveal = intro ? smoothStep((age - 200) / 800) : 1;
       if (reveal > 0) draw(fieldTime, Math.min(delta / 1000, 0.05), reveal);
-      if (intro && age >= 0 && age < 720) intro(age);
+      if (intro && age >= 0 && age < 1200) intro(age);
       while (stamps.length && fieldTime - stamps[0].at >= rippleDuration * 1000) stamps.shift();
       if (!reducedMotion.matches) frame = requestAnimationFrame(render);
     };

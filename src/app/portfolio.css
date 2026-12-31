@@ -290,27 +290,27 @@ button.hero__idea {
     }
     .hero-piko [data-eyes] {
       fill: var(--c-lime); transform-box: fill-box; transform-origin: center;
-      animation: piko-eyes 160ms var(--ease-out) 100ms backwards;
+      animation: piko-eyes 280ms var(--ease-out) 180ms backwards;
     }
-    .hero-piko [data-tip] { animation: piko-signal 220ms steps(1) 260ms; }
+    .hero-piko [data-tip] { animation: piko-signal 420ms steps(1) 500ms; }
     /* Release the content even if hydration never completes. */
     .hero__inner { animation: hero-ready 200ms var(--ease-out) 1300ms backwards; }
   }
   @keyframes piko-wake {
     0% { opacity: 0; transform: translateY(10px) scale(.85); animation-timing-function: var(--ease-out); }
-    14%, 86% { opacity: 1; transform: none; }
+    22%, 86% { opacity: 1; transform: none; }
     100% { opacity: 0; }
   }
   @keyframes piko-eyes { from { transform: scaleY(0); } }
   @keyframes piko-signal { 20%, 60% { fill: var(--c-lime); } 61% { fill: var(--c-accent); } }
   .hero[data-intro="playing"] {
-    .hero__inner { animation: hero-copy 220ms var(--ease-out) backwards; }
-    .hero__word { animation: hero-word 780ms cubic-bezier(.5, 0, .1, 1) backwards; }
-    .hero__idea { animation-delay: 65ms; }
-    .hero__word-mask + .hero__word-mask .hero__word { animation-delay: 130ms; }
-    .hero__title-line:last-child .hero__word { animation-delay: 195ms; }
-    .hero__aside p, .hero__cta { animation: hero-copy 480ms var(--ease-out) 240ms backwards; }
-    .hero__cta { animation-delay: 360ms; }
+    .hero__inner { animation: hero-copy 320ms var(--ease-out) 180ms backwards; }
+    .hero__word { animation: hero-word 1020ms cubic-bezier(.5, 0, .1, 1) 180ms backwards; }
+    .hero__idea { animation-delay: 270ms; }
+    .hero__word-mask + .hero__word-mask .hero__word { animation-delay: 360ms; }
+    .hero__title-line:last-child .hero__word { animation-delay: 450ms; }
+    .hero__aside p, .hero__cta { animation: hero-copy 620ms var(--ease-out) 540ms backwards; }
+    .hero__cta { animation-delay: 720ms; }
   }
   @keyframes hero-ready { from { opacity: 0; } }
   @keyframes hero-word { from { transform: translateY(110%); } }
