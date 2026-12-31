@@ -77,7 +77,7 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
       <div className="crt-frame">
         <div className={`crt-screen ${styles.terminal}`}>
           <div className={styles.title}>guest@fidzpolio <span>~/playground</span></div>
-          <div className={styles.log} ref={log} role="log" aria-label="Terminal output" tabIndex={0}>
+          <div className={styles.log} ref={log} data-terminal-log="" role="log" aria-label="Terminal output" tabIndex={0}>
             {entries.map(({ id, command }) => <div key={id}>
               <div className={styles.command}>$ {command}</div>
               <Output projects={projects} command={command} />

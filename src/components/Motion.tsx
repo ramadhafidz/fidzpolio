@@ -66,8 +66,9 @@ function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, st
     .fromTo(select('[data-fuse]'), { scale: 0.6, opacity: 0, transformOrigin: 'center' },
       { scale: 1.2, opacity: 1, duration: 0.055, yoyo: true, repeat: 1 }, 0.1)
     .to(select('.portrait-seed [data-eyes]'), { scaleY: 0.1, transformOrigin: 'center', duration: 0.08 }, 0.13)
-    .to(seed, { scale: 0.8, rotation: 5, duration: 0.09, ease: 'sine.inOut' }, 0.12)
-    .to(seed, { scale: 1.06, opacity: 0, duration: 0.045 }, 0.21);
+    .to(seed, { scaleX: 0.88, scaleY: 0.61, rotation: 7, duration: 0.09, ease: 'power2.in' }, 0.12)
+    .to(seed, { scale: 1.28, rotation: 0, duration: 0.01, ease: 'power3.out' }, 0.21)
+    .set(seed, { opacity: 0 }, 0.22);
   animateBurst(portrait, motion);
   motion.from(select('.portrait-piko [data-mascot]'), { yPercent: 50, opacity: 0, duration: 0.18 }, 0.57);
   // Scroll progress, not elapsed time, determines when both shoulders are uncovered.
@@ -111,9 +112,18 @@ function smoothWheel() {
     autoRaf: true,
     wheelMultiplier: 0.55,
     lerp: 0.065,
-    prevent: node => node.matches('dialog, [role="log"], .chapter-menu nav, select, textarea'),
+    prevent: node => node.matches('dialog, .chapter-menu nav, select, textarea'),
     virtualScroll({ event, deltaY }) {
       if (event.type !== 'wheel' || event.ctrlKey || event.defaultPrevented) return false;
+      // Let the browser scroll the transcript only while it can move in this direction.
+      const log = event.target instanceof Element && event.target.closest('[data-terminal-log]');
+      if (log) {
+        const remaining = deltaY < 0 ? log.scrollTop : log.scrollHeight - log.clientHeight - log.scrollTop;
+        if (remaining > 1) {
+          interrupt();
+          return false;
+        }
+      }
       // Drop the previous destination immediately when the wheel reverses.
       if (deltaY * scroll.velocity < 0) scroll.reset();
       return true;

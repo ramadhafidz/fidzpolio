@@ -215,6 +215,58 @@ async function checkChapterThresholds(browser) {
   console.log('Passed responsive chapter thresholds & navigation');
 }
 
+async function checkTerminalScroll(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 1440, height: 900, initScript: () => sessionStorage.setItem('fidzpolio.channel00', 'open'),
+  });
+  try {
+    await page.goto(origin + '/#playground');
+    await page.locator('.chapters.is-horizontal .open-terminal').click();
+    const log = page.getByRole('log', { name: 'Terminal output' });
+    await log.hover();
+    const start = await page.evaluate(() => scrollY);
+    const weighted = await page.evaluate(() => matchMedia('(pointer: fine)').matches);
+    const wheel = async delta => {
+      // Firefox keeps native wheel events on the same scroller for a gesture.
+      if (!weighted) await page.waitForTimeout(1600);
+      await page.mouse.wheel(0, delta);
+    };
+    const scrollPage = async direction => {
+      await wheel(direction * 320);
+      await page.waitForFunction(({ start, direction }) => (scrollY - start) * direction > 100 &&
+        !document.documentElement.classList.contains('lenis-smooth'), { start, direction });
+      if (weighted) {
+        const distance = await page.evaluate(start => Math.abs(scrollY - start), start);
+        assert(Math.abs(distance - 176) < 5, 'Wheel over terminal bypassed the chapter glide');
+      }
+      await waitSettled(page);
+      await page.evaluate(top => window.scrollTo({ top, behavior: 'instant' }), start);
+      await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
+    };
+    assert(await log.evaluate(el => el.scrollHeight === el.clientHeight));
+    await scrollPage(1);
+
+    const input = page.locator('#channel-command');
+    for (const command of ['skills', 'projects', 'neofetch']) {
+      await input.fill(command);
+      await input.press('Enter');
+    }
+    await log.hover();
+    const bottom = await log.evaluate(el => el.scrollTop);
+    assert(bottom > 0);
+    await scrollPage(1);
+    await wheel(-120);
+    await page.waitForFunction(bottom => document.querySelector('[data-terminal-log]').scrollTop < bottom, bottom);
+    assert.equal(await page.evaluate(() => scrollY), start, 'Transcript scrolling moved the page');
+    await log.evaluate(el => { el.scrollTop = 0; });
+    await scrollPage(-1);
+    assert.deepEqual(errors, []);
+    console.log('Passed terminal wheel and chapter scroll checks');
+  } finally {
+    await page.close();
+  }
+}
+
 async function checkPlaygroundScroll(browser) {
   const { page, errors } = await openPage(browser, { width: 1920, height: 1080 });
   try {
@@ -554,7 +606,9 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
   try {
     await page.goto(origin + '/');
     await waitSettled(page);
-    const word = page.locator('.hero__idea');
+    const word = page.locator('.hero__idea:enabled');
+    // Avoid auto-scrolling the button into view while it is still behind its entrance mask.
+    await word.evaluate(el => Promise.all(el.getAnimations().map(animation => animation.finished)));
     const label = word.locator('.sr-only');
     assert.equal(await label.textContent(), 'ideas');
     assert.equal(await page.locator('.discovery a').count(), 0);
@@ -578,6 +632,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await page.waitForFunction(() => document.querySelector('.hero__idea .sr-only')?.textContent === 'ideas');
     const ch00 = page.locator('.discovery a');
     await ch00.waitFor();
+    assert.equal(await page.evaluate(() => scrollY), 0, 'Unlocking Channel 00 scrolled away from Intro');
     assert.equal(await page.locator('.site-footer [data-bulb]').count(), 1);
 
     await ch00.click();
@@ -894,6 +949,7 @@ const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
   await checkPlaygroundScroll(browser);
+  await checkTerminalScroll(browser);
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
   await checkPortrait(browser);

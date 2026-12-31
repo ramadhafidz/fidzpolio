@@ -143,6 +143,8 @@ Keep the unlock in the current tab for the rest of the session. Never scroll or 
 
 The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
 
+Only scroll the transcript when it has more lines in the wheel direction. When it fits or reaches either edge, the wheel continues the chapter glide with the same weight as elsewhere on the page.
+
 Pair the channel indicator with a single lime [monitor button](src/components/ChannelFrame.tsx). Label it with the action for the current illustration and let the screen trigger the same action. “Tune in” returns to the monitor in stacked layouts and the Playground chapter in horizontal layouts. On a pointer selection, fade the new illustration in from 90% height over 220ms. Keyboard selection and reduced motion switch immediately.
 
 ### Wrong channel
@@ -241,7 +243,7 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 
 Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Keep the stepped bottom of the shirt inside the bubble and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
 
-Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. A single lime and gold burst sends the pieces outward. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
+Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. Squash Piko as the fuse burns down, then snap into one lime and gold flash. A violet shockwave expands past the flash as fragments fly outward at different speeds. Keep the page steady. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
 
 Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.
 
