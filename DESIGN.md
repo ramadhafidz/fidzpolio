@@ -206,7 +206,9 @@ At widths up to 760px, fill the visible viewport. Include landscape phones with 
 
 On phones, a wave of pixel columns reveals lime, violet and the conversation in succession, 41ms apart. The skyline rises as the mascot lands. Retract the wave toward the bubble over 530ms. Return focus to the bubble immediately on every device. Skip the transitions and mascot motion when visitors prefer reduced motion.
 
-Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms. Pause the hero canvas under the dialog.
+Use the [same SVG paths](src/components/Mascot.tsx) for the logo, chat and chapter mascots. On a fine pointer, the round face watches the cursor. Hover sends a pulse out from the antenna and turns the face into pixels. On activation, the mascot crouches for 110ms, jumps ahead of the panel and winks on landing. Closing the chat returns it to the button over 544ms.
+
+Ease the Ledger field to 25% speed over 320ms when Ask Piko opens. Ignore pointer input and cap drawing at about 30 frames per second while the panel is open. Ease back to normal speed on dismissal without resetting the pattern. Keep the field still for reduced motion, hidden tabs, offscreen heroes and other modal dialogs.
 
 In chat, use the pixel face at rest and the rounded face while listening or thinking. Lower the antenna when asleep. Hold a partial transformation when confused. Use the pixel face for answers, project celebrations and the envelope.
 

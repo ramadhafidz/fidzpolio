@@ -75,6 +75,9 @@ const clickPulseDuration = clickSqueezeDuration + clickGrowDuration + clickRelea
 const pointerResponseSeconds = 0.22;
 const idleResponseSeconds = 0.65;
 const idleMotionDelayMs = 1_250;
+const chatSpeed = 0.25;
+const chatTransitionMs = 320;
+const chatSelector = 'dialog[aria-labelledby="chat-title"]';
 
 // Close the pixel cutouts before rounding the corners into a smooth disc.
 function drawCell(ctx: CanvasRenderingContext2D, x: number, y: number, size: number, blend: number) {
@@ -131,15 +134,18 @@ export function LedgerField() {
     let frame = 0;
     let lastDrawAt = 0;
     let visible = true;
-    let covered = !!document.querySelector('dialog:modal');
+    let chatOpen = !!document.querySelector(`${chatSelector}:modal`);
+    let covered = !!document.querySelector(`dialog:modal:not(${chatSelector})`);
+    let chatBlend = chatOpen ? 1 : 0;
+    let fieldTime = 0;
     let pointerX = 0;
     let pointerY = 0;
     let targetPointerX = 0;
     let targetPointerY = 0;
     let pointerInside = false;
     let intensity = 0;
-    let lastPointerActivityAt = performance.now();
-    let idleMotionStartedAt = lastPointerActivityAt;
+    let lastPointerActivityAt = 0;
+    let idleMotionStartedAt = 0;
     const stamps: { x: number; y: number; at: number; maxRadius: number }[] = [];
     let activeGlyph: { name: string; at: number; cols: number; rows: number; offsets: [number, number][]; startCol: number; startRow: number; echoSent: boolean } | null = null;
     let rows: FieldPoint[][] = [];
@@ -235,14 +241,11 @@ export function LedgerField() {
       }
     };
 
-    const draw = (time: number) => {
+    const draw = (time: number, deltaSeconds: number) => {
       if (!width || !height) return;
 
       const reduced = reducedMotion.matches;
       const mobile = width < 700;
-      const deltaSeconds = lastDrawAt
-        ? clamp((time - lastDrawAt) / 1000, 0, 0.05)
-        : 1 / 60;
       const activeStamps = reduced
         ? []
         : stamps.filter((entry) => time - entry.at < rippleDuration * 1000);
@@ -457,13 +460,23 @@ export function LedgerField() {
       effectContext.globalAlpha = 1;
     };
 
-    const render = (time: number) => {
+    const render = (now: number) => {
       frame = 0;
       if (!visible || covered || document.hidden) return;
-      draw(time);
-      lastDrawAt = time;
-      while (stamps.length && time - stamps[0].at >= rippleDuration * 1000) stamps.shift();
-      if (stamps.length || (visible && !reducedMotion.matches)) frame = requestAnimationFrame(render);
+      const elapsed = lastDrawAt ? now - lastDrawAt : 1000 / 60;
+      // At cruising speed the dimmed canvas only needs about 30 paints per second.
+      if (chatOpen && chatBlend === 1 && lastDrawAt && elapsed < 1000 / 30 - 1 && !reducedMotion.matches) {
+        frame = requestAnimationFrame(render);
+        return;
+      }
+      lastDrawAt = now;
+      // Integrate elapsed time so changing speed never rewinds the drift, glyphs or ripples.
+      chatBlend = clamp(chatBlend + (chatOpen ? elapsed : -elapsed) / chatTransitionMs, 0, 1);
+      const delta = elapsed * (1 - (1 - chatSpeed) * smoothStep(chatBlend));
+      fieldTime += delta;
+      draw(fieldTime, Math.min(delta / 1000, 0.05));
+      while (stamps.length && fieldTime - stamps[0].at >= rippleDuration * 1000) stamps.shift();
+      if (!reducedMotion.matches) frame = requestAnimationFrame(render);
     };
 
     const schedule = () => {
@@ -481,7 +494,7 @@ export function LedgerField() {
         pointerX = targetPointerX = homeX;
         pointerY = targetPointerY = homeY;
       }
-      idleMotionStartedAt = performance.now();
+      idleMotionStartedAt = fieldTime;
       scale = Math.min(window.devicePixelRatio || 1, 1.25);
       for (const target of [canvas, effectCanvas]) {
         target.width = Math.round(width * scale);
@@ -508,18 +521,18 @@ export function LedgerField() {
     };
 
     const movePointer = (event: PointerEvent) => {
-      if (reducedMotion.matches) return;
+      if (chatOpen || covered || reducedMotion.matches) return;
       const point = localPoint(event);
       targetPointerX = point.x;
       targetPointerY = point.y;
-      lastPointerActivityAt = performance.now();
+      lastPointerActivityAt = fieldTime;
       pointerInside = true;
       schedule();
     };
 
     const idea = host.querySelector<HTMLButtonElement>('.hero__idea');
     const handleIdeaBurst = (event: Event) => {
-      if (reducedMotion.matches || !columns || !rows.length) return;
+      if (chatOpen || covered || reducedMotion.matches || !columns || !rows.length) return;
       const detail = (event as CustomEvent<{ glyph?: string; clientX?: number; clientY?: number }>).detail ?? {};
       const bounds = host.getBoundingClientRect();
       const fallbackBox = idea?.getBoundingClientRect();
@@ -541,26 +554,25 @@ export function LedgerField() {
       const anchorY = mobile ? height * 0.27 : homeY;
       const startCol = clamp(Math.round((anchorX - step / 2) / step - patternCols / 2), 0, Math.max(0, columns - patternCols));
       const startRow = clamp(Math.round((anchorY - gridTop) / step - patternRows / 2), 0, Math.max(0, rows.length - patternRows));
-      activeGlyph = { name: detail.glyph ?? 'lightbulb', at: performance.now(), cols: patternCols, rows: patternRows, offsets, startCol, startRow, echoSent: false };
+      activeGlyph = { name: detail.glyph ?? 'lightbulb', at: fieldTime, cols: patternCols, rows: patternRows, offsets, startCol, startRow, echoSent: false };
       targetPointerX = origin.x;
       targetPointerY = origin.y;
-      lastPointerActivityAt = performance.now();
+      lastPointerActivityAt = fieldTime;
       pointerInside = true;
-      stamps.push({ ...origin, at: performance.now(), maxRadius: rippleMaxRadius });
+      stamps.push({ ...origin, at: fieldTime, maxRadius: rippleMaxRadius });
       schedule();
     };
     const markClick = (event: MouseEvent) => {
+      if (chatOpen || covered || reducedMotion.matches) return;
       if (event.target instanceof Element && event.target.closest('.hero__idea')) return;
       if (event.target instanceof Element && event.target.closest('a, button, input, textarea, select')) return;
       const point = localPoint(event);
-      lastPointerActivityAt = performance.now();
-      const maxRadius = rippleMaxRadius;
-      if (reducedMotion.matches) return;
+      lastPointerActivityAt = fieldTime;
       // The stamp starts at the click immediately; let the hover field ease to it.
       targetPointerX = point.x;
       targetPointerY = point.y;
       pointerInside = true;
-      stamps.push({ ...point, at: performance.now(), maxRadius });
+      stamps.push({ ...point, at: fieldTime, maxRadius: rippleMaxRadius });
       schedule();
     };
 
@@ -571,21 +583,22 @@ export function LedgerField() {
     const visibilityChange = () => {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
+      lastDrawAt = 0;
       schedule();
     };
-    // Freeze the canvas under a modal, including during its exit animation.
+    // Only Ask Piko leaves the field moving. Other modals pause it through their exit.
     const dialogChange = (event: Event) => {
       if (!(event.target instanceof HTMLDialogElement)) return;
       const update = () => {
-        covered = !!document.querySelector('dialog:modal');
-        visibilityChange();
+        chatOpen = !!document.querySelector(`${chatSelector}:modal`);
+        covered = !!document.querySelector(`dialog:modal:not(${chatSelector})`);
+        if (chatOpen || covered) pointerInside = false;
+        if (covered || !frame) visibilityChange();
       };
-      if (event.target.open) update();
+      if (event.target.open || event.target.matches(chatSelector)) update();
       else void Promise.allSettled(event.target.getAnimations().map(animation => animation.finished)).then(update);
     };
     const motionChange = () => {
-      if (frame) cancelAnimationFrame(frame);
-      frame = 0;
       pointerInside = false;
       if (reducedMotion.matches) {
         stamps.length = 0;
@@ -595,15 +608,13 @@ export function LedgerField() {
         previousGlyphBounds = null;
         effectContext.clearRect(0, 0, width, height);
       }
-      schedule();
+      visibilityChange();
     };
 
     const resizeObserver = new ResizeObserver(resize);
     const intersectionObserver = new IntersectionObserver(([entry]) => {
       visible = entry.isIntersecting;
-      if (!visible && frame) cancelAnimationFrame(frame);
-      frame = 0;
-      schedule();
+      visibilityChange();
     });
     resizeObserver.observe(host);
     intersectionObserver.observe(host);

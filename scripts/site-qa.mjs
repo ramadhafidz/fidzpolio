@@ -419,6 +419,48 @@ async function checkPlaygroundScroll(browser) {
   console.log('Passed Playground reading pause, transition to About and portrait hover interactions');
 }
 
+async function checkLedgerChat(browser) {
+  const { page, errors } = await openPage(browser, { width: 1350, height: 700 });
+  try {
+    await page.goto(origin + '/');
+    await page.locator('.hero__idea:enabled').waitFor();
+    const launcher = page.getByRole('button', { name: 'Ask Piko about Hafidz' });
+    const field = page.locator('.ledger-field__effects');
+    const changed = () => field.evaluate(async canvas => {
+      const before = canvas.toDataURL();
+      await new Promise(resolve => setTimeout(resolve, 350));
+      return before !== canvas.toDataURL();
+    });
+    await launcher.press('Enter');
+    await page.locator('dialog:modal').waitFor();
+    await page.waitForTimeout(850);
+    assert(await changed(), 'Ledger froze behind Ask Piko');
+    // Send input directly to the inert hero to test the field independently of the backdrop.
+    const pointer = { clientX: 120, clientY: 320 };
+    const hero = page.locator('.hero');
+    await hero.dispatchEvent('pointermove', pointer);
+    await hero.dispatchEvent('click', pointer);
+    await page.waitForTimeout(400);
+    const leftActive = () => field.evaluate(canvas =>
+      canvas.getContext('2d').getImageData(0, 0, canvas.width / 4, canvas.height).data.some(Boolean));
+    assert.equal(await leftActive(), false, 'The canvas responded to input through the chat');
+    await page.keyboard.press('Escape');
+    await page.locator('dialog[aria-labelledby="chat-title"]').waitFor({ state: 'hidden' });
+    await hero.dispatchEvent('pointermove', pointer);
+    await page.waitForTimeout(550);
+    assert(await leftActive(), 'Ledger did not resume following the pointer');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await launcher.press('Enter');
+    await page.locator('dialog:modal').waitFor();
+    await waitSettled(page);
+    assert.equal(await changed(), false, 'Ask Piko should respect reduced motion');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Ledger motion and input handling with Ask Piko');
+}
+
 async function checkMobileHeader(browser) {
   for (const [width, height, reducedMotion] of [[390, 844, 'no-preference'], [320, 568, 'reduce']]) {
     const { page, errors } = await openPage(browser, {
@@ -1039,6 +1081,7 @@ try {
   await checkChapterThresholds(browser);
   await checkPlaygroundScroll(browser);
   await checkTerminalScroll(browser);
+  await checkLedgerChat(browser);
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
   await checkPortrait(browser);
