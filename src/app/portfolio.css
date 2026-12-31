@@ -771,12 +771,13 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 }
 .portrait-bubble [data-delivery] { transform-box: view-box; transform-origin: 15.5px 41px; }
 .portrait-piko { position: absolute; width: 21%; right: 13%; top: 47%; --c-accent: var(--c-lime); }
-.portrait-peek { display: block; pointer-events: none; }
+.portrait-route, .portrait-peek { display: block; pointer-events: none; }
 .portrait-piko svg { overflow: visible; transform: rotate(12deg); }
 @media (prefers-reduced-motion: no-preference) {
   /* Leave the button stationary and the SVG transform free for Piko's idle motion. */
   .portrait-peek { transition: transform 240ms var(--ease-out); }
-  .portrait-piko[data-shy] .portrait-peek { transform: translate(-22%, 13%); }
+  .portrait-piko[data-photobomb=waiting] .portrait-route { visibility: hidden; }
+  .portrait-piko[data-shy]:not([data-photobomb]) .portrait-peek { transform: translate(-22%, 13%); }
 }
 .portrait-piko .mascot-play {
   display: block; z-index: 1; inset: 0; min-width: 44px; min-height: 44px;

@@ -1,3 +1,80 @@
+import { gsap } from 'gsap';
+
+const photobombKey = 'fidzpolio.channel00.photobomb';
+let playedInMemory = false;
+
+// Keep the trip independent of the scroll scrub, idle float and fixed hit area.
+// Percentages are relative to Piko. The shirt hides the crossing between peeks.
+function photobomb(piko: HTMLElement, finish: () => void) {
+  const route = piko.querySelector('.portrait-route')!;
+  const lid = piko.querySelector('[data-lid]')!;
+  return gsap.timeline({ defaults: { ease: 'sine.inOut' }, onComplete: finish })
+    .fromTo(route, { xPercent: -165, yPercent: 55, rotation: -12 },
+      { xPercent: -254, yPercent: 4, rotation: -29, duration: 0.2 })
+    .to(route, { rotation: -34, yPercent: 7, duration: 0.16 })
+    .to(lid, { scaleY: 0.1, transformOrigin: 'center', duration: 0.08, repeat: 1, yoyo: true }, 0.2)
+    .to(route, { xPercent: -165, yPercent: 56, rotation: -12, duration: 0.14 }, 0.36)
+    .to(route, { xPercent: -85, yPercent: 64, rotation: 0, duration: 0.06 })
+    .to(route, { xPercent: 0, yPercent: 0, duration: 0.16 });
+}
+
+export function enablePhotobomb(art: HTMLElement, preference: MediaQueryList) {
+  if (preference.matches || playedInMemory) return;
+  try {
+    if (sessionStorage.getItem(photobombKey)) return;
+  } catch {
+    // Channel 00 also works when storage is unavailable.
+  }
+
+  const piko = art.querySelector<HTMLElement>('.portrait-piko')!;
+  const photo = art.querySelector('img')!;
+  if (photo.complete && !photo.naturalWidth) return;
+  const events = new AbortController();
+  const { signal } = events;
+  let visible = false;
+  let animation: gsap.core.Timeline | undefined;
+  piko.dataset.photobomb = 'waiting';
+
+  function finish() {
+    if (signal.aborted) return;
+    events.abort();
+    viewport.disconnect();
+    reveal.disconnect();
+    animation?.revert();
+    delete piko.dataset.photobomb;
+  }
+
+  function start() {
+    if (signal.aborted || animation || !visible || document.hidden || preference.matches) return;
+    if (art.dataset.revealed !== 'true' || !photo.naturalWidth) return;
+    playedInMemory = true;
+    try {
+      sessionStorage.setItem(photobombKey, 'seen');
+    } catch {
+      // The in-memory flag still prevents replays on client navigation.
+    }
+    piko.dataset.photobomb = 'playing';
+    animation = photobomb(piko, finish);
+  }
+
+  // A direct jump to Contact can finish the scroll timeline entirely offscreen.
+  const viewport = new IntersectionObserver(entries => {
+    visible = entries[entries.length - 1].intersectionRatio >= 0.5;
+    if (!visible && animation) finish();
+    else start();
+  }, { threshold: 0.5 });
+  const reveal = new MutationObserver(start);
+  viewport.observe(art);
+  reveal.observe(art, { attributeFilter: ['data-revealed'] });
+  photo.addEventListener('load', start, { signal });
+  photo.addEventListener('error', finish, { signal });
+  document.addEventListener('visibilitychange', start, { signal });
+  preference.addEventListener('change', finish, { signal });
+  // Give a manual heart delivery priority before its jump handler runs.
+  piko.addEventListener('click', finish, { capture: true, signal });
+  return finish;
+}
+
 export function stopPortraitMotion(root: Element) {
   root.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
 }

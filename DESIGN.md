@@ -243,6 +243,8 @@ Give the portrait its own violet pixel speech bubble on the left. On phones, cen
 
 Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.
 
+**Secret Photobomb** plays once per tab after Channel 00 unlocks. Wait until the photo has loaded, its scroll reveal has finished and the portrait is in view. Piko peeks over the left shoulder, tilts and winks, ducks behind the shirt and reappears on the right over 720ms with `sine.inOut`. Keep the button stationary and give its heart action priority. Skip this entrance with reduced motion. Remember playback in session storage, falling back to memory when storage is blocked.
+
 For [portrait interactions](src/components/portraitMotion.ts), reveal color in a 280ms wave of square cells starting at the pointer or tap. Time the 480ms heart delivery to Piko’s crouch and jump. Keep the heart inside the bubble SVG behind the cutout so the hair hides the middle of the arc. Scatter six pixels for 200ms on landing. Reverse in place on rapid input and apply the final state directly for keyboard activation or reduced motion.
 
 When the mouse approaches Piko, tuck the artwork behind the shoulder over 240ms with `--ease-out`. Keep the button still. Let Piko spring out to throw the heart and peek again as the mouse moves away. On touch, fold the hiding gesture into the first tap so it still delivers the heart.
@@ -270,7 +272,7 @@ With `prefers-reduced-motion: reduce`, show content immediately in vertical orde
 - [ ] Test screenshot zoom, keyboard focus return, and video playback. Check that each placeholder is labeled and that private projects have no demo URL.
 - [ ] Open the full timeline, jump between years when available, scroll in both directions, follow a project and return to the same entry. Check the CV download.
 - [ ] Switch Playground channels with touch and arrow keys. Check the screen action and the monitor position after “Tune in,” reload and browser history navigation.
-- [ ] Activate each interactive mascot and test the email controls.
+- [ ] Enter About after unlocking Channel 00. Check the wink, the return behind the shirt and the ordinary entrance on a second visit. Activate each interactive mascot and test the email controls.
 - [ ] Test an unknown URL, tune the TV with touch and keyboard, open a chapter, and check the home link without scripting.
 - [ ] Repeat navigation with reduced motion enabled. Verify that content is immediately readable and no decorative animation blocks an action.
 

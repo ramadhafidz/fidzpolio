@@ -76,6 +76,8 @@ function revealPortrait(portrait: HTMLElement, sequence?: gsap.core.Timeline, st
     .to(pixels, { opacity: 0, duration: 0.12 }, 0.42);
   revealPixels(select('.portrait-art')[0], motion, 0.26, 0.38, 'sine.inOut');
   motion.from(select('.portrait-piko [data-mascot]'), { yPercent: 50, opacity: 0, duration: 0.18 }, 0.57);
+  // Scroll progress, not elapsed time, determines when both shoulders are uncovered.
+  motion.set(select('.portrait-art'), { attr: { 'data-revealed': 'true' } }, 0.75);
   if (sequence) sequence.add(motion, start + 0.18);
   else ScrollTrigger.create({
     trigger: portrait, start: 'top 95%', end: 'clamp(center 55%)',

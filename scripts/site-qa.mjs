@@ -445,6 +445,7 @@ async function checkPortrait(browser) {
     });
     const portrait = photo.locator('img');
     assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
+    assert.equal(await page.locator('[data-photobomb]').count(), 0, 'Photobomb requires Channel 00');
     await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
     await photo.tap();
     assert.equal(await photo.getAttribute('aria-pressed'), 'true');
@@ -486,6 +487,52 @@ async function checkPortrait(browser) {
     await page.close();
   }
   console.log('Passed About portrait, touch color and Piko heart toggle');
+}
+
+async function checkPhotobomb(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 390, height: 844,
+    initScript: () => sessionStorage.setItem('fidzpolio.channel00', 'open'),
+  });
+  try {
+    const piko = page.locator('.portrait-piko');
+    const route = piko.locator('.portrait-route');
+    const jump = id => page.evaluate(id => document.getElementById(id).scrollIntoView({ behavior: 'instant' }), id);
+    await page.clock.install();
+    await page.goto(origin + '/');
+    await page.locator('[data-photobomb=waiting]').waitFor({ state: 'attached' });
+    await waitSettled(page);
+    // A jump past About can complete the reveal while the portrait is offscreen.
+    await jump('contact');
+    await page.locator('.portrait-art[data-revealed=true]').waitFor({ state: 'attached' });
+    assert.equal(await piko.getAttribute('data-photobomb'), 'waiting');
+
+    // Sample the wink itself, even on hosts too slow to poll a brief pose.
+    await page.clock.pauseAt(new Date(await page.evaluate(() => Date.now() + 1000)));
+    await jump('about');
+    await page.locator('[data-photobomb=playing]').waitFor({ state: 'attached' });
+    await page.clock.runFor(280);
+    const photo = await page.locator('.portrait-art').boundingBox();
+    const actor = await route.boundingBox();
+    assert(actor.x < photo.x + photo.width * .25, 'Piko should peek from the left shoulder');
+    await page.clock.runFor(500);
+    await page.clock.resume();
+    await page.locator('[data-photobomb]').waitFor({ state: 'detached' });
+    assert.equal(await route.evaluate(el => getComputedStyle(el).transform), 'none');
+    assert.equal(await piko.locator('button').getAttribute('aria-pressed'), 'true');
+    assert.equal(await page.evaluate(() => sessionStorage.getItem('fidzpolio.channel00.photobomb')), 'seen');
+
+    await page.reload();
+    await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    await waitSettled(page);
+    await jump('about');
+    await page.locator('.portrait-art[data-revealed=true]').waitFor({ state: 'attached' });
+    assert.equal(await piko.getAttribute('data-photobomb'), null, 'Reload must not replay the photobomb');
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Channel 00 shoulder peek, offscreen entry and once-per-tab playback');
 }
 
 async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preference') {
@@ -569,6 +616,15 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
 
     await page.evaluate(() => document.getElementById('about').scrollIntoView({ behavior: 'instant' }));
     await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
+    if (reducedMotion === 'reduce') {
+      assert.equal(await page.locator('[data-photobomb]').count(), 0);
+      assert.equal(await page.evaluate(() => sessionStorage.getItem('fidzpolio.channel00.photobomb')), null);
+    } else {
+      await page.locator('[data-photobomb=playing]').waitFor();
+      await page.locator('.portrait-piko button').click();
+      assert.equal(await page.locator('[data-photobomb]').count(), 0);
+      assert.equal(await page.locator('.portrait-piko button').getAttribute('aria-pressed'), 'false');
+    }
     const photo = page.locator('.portrait-photo');
     assert.equal(await photo.getAttribute('aria-pressed'), 'false');
     await photo.hover();
@@ -828,6 +884,7 @@ try {
   await checkMobileHeader(browser);
   await checkSelectedWorkInteractions(browser);
   await checkPortrait(browser);
+  await checkPhotobomb(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkPlaygroundAndGuide(browser);

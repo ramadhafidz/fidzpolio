@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from 'react';
 import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
-import { deliverHeart, revealColor, stopPortraitMotion } from './portraitMotion';
+import { deliverHeart, enablePhotobomb, revealColor, stopPortraitMotion } from './portraitMotion';
 
 const noop = () => () => {};
 const reducedMotion = () => matchMedia('(prefers-reduced-motion: reduce)');
@@ -17,6 +17,10 @@ export function AboutPortrait() {
   const [hover, setHover] = useState(false);
   const [heart, setHeart] = useState<boolean | null>(null);
   const showHeart = heart ?? unlocked;
+
+  useEffect(() => {
+    if (unlocked) return enablePhotobomb(art.current!, reducedMotion());
+  }, [unlocked]);
 
   useEffect(() => {
     const root = art.current!;
@@ -86,10 +90,12 @@ export function AboutPortrait() {
           <path fill="var(--c-accent)" d="M81 7h3v4h4v3h-4v4h-3v-4h-4v-3h4zM91 4h3v3h-3z" />
         </svg>
         <span className="portrait-piko" data-action="wink">
-          <span className="portrait-peek" aria-hidden="true">
-            <svg viewBox="332 0 76 84" fill="currentColor">
-              <g data-bounce=""><Mascot pixel /></g>
-            </svg>
+          <span className="portrait-route" aria-hidden="true">
+            <span className="portrait-peek">
+              <svg viewBox="332 0 76 84" fill="currentColor">
+                <g data-bounce=""><Mascot pixel /></g>
+              </svg>
+            </span>
           </span>
           <button type="button" className="mascot-play" aria-label="Show a heart with Piko"
             aria-pressed={showHeart} disabled={!ready} onClick={toggleHeart} />
