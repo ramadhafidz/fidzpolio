@@ -94,7 +94,7 @@ export function Footer() {
           </div>
           <h2 id="contact-title">Got a<br /><em>weird idea?</em></h2>
           <div className="email-row">
-            <a href={'mailto:' + email}>
+            <a href={'mailto:' + email} target="_blank" rel="noopener noreferrer">
               <span className="address-label"><span ref={address}>{email}</span> <ActionIcon name="external" /></span>
               <Envelope copied={copied} />
             </a>
@@ -116,8 +116,8 @@ export function Footer() {
             {site.owner}
           </strong>
           <div className="footer-profiles">
-            <a href={github}>GitHub <ActionIcon name="external" /></a>
-            <a href={linkedin}>LinkedIn <ActionIcon name="external" /></a>
+            <a href={github} target="_blank" rel="noopener noreferrer">GitHub <ActionIcon name="external" /></a>
+            <a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn <ActionIcon name="external" /></a>
             <a href={cv} download>Download CV <ActionIcon name="download" /></a>
           </div>
           <a className="footer-top" href="#main">Back to top <ActionIcon name="up" /></a>

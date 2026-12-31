@@ -73,8 +73,8 @@ export default async function WorkDetailPage({ params }: Props) {
           <div className="mono">{study.stack}</div>
           {(study.demoUrl || study.repo) && (
             <div className="case-actions">
-              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo <ActionIcon name="external" /></a>}
-              {study.repo && <a href={study.repo} className="text-link">View on GitHub <ActionIcon name="external" /></a>}
+              {study.demoUrl && <a href={study.demoUrl} target="_blank" rel="noopener noreferrer" className="button">Live demo <ActionIcon name="external" /></a>}
+              {study.repo && <a href={study.repo} target="_blank" rel="noopener noreferrer" className="text-link">View on GitHub <ActionIcon name="external" /></a>}
             </div>
           )}
         </div>

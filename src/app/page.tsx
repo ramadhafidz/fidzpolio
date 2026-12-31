@@ -95,11 +95,15 @@ export default function HomePage() {
                     <span className="record-category">{category}</span>
                     <h3>{title}</h3>
                     <p>{description}</p>
-                    {link && (
-                      <Link href={'project' in link ? '/work/' + link.project + '/' : link.href}>
-                        {link.label} <ActionIcon name={'project' in link ? 'right' : 'external'} />
+                    {link && ('project' in link ? (
+                      <Link href={'/work/' + link.project + '/'}>
+                        {link.label} <ActionIcon name="right" />
                       </Link>
-                    )}
+                    ) : (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label} <ActionIcon name="external" />
+                      </a>
+                    ))}
                   </article>
                 ))}
               </div>

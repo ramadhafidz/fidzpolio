@@ -56,7 +56,7 @@ export default function ExperiencePage() {
                 <p>{description}</p>
                 {link && ('project' in link
                   ? <TimelineProjectLink entry={slug} project={link.project}>{label}</TimelineProjectLink>
-                  : <a href={link.href}>{label}</a>)}
+                  : <a href={link.href} target="_blank" rel="noopener noreferrer">{label}</a>)}
               </div>
             </li>
           );

@@ -1226,8 +1226,30 @@ async function checkNotFoundTV(browser) {
   console.log('Passed 404 Wrong Channel TV checks');
 }
 
+async function assertExternalLinksNewTab(page, label) {
+  const invalid = await page.evaluate(() => [...document.querySelectorAll('a[href]')].flatMap(link => {
+    const href = link.getAttribute('href') || '';
+    const external = /^(?:https?:\/\/|mailto:|tel:)/i.test(href);
+    if (external) {
+      const rel = (link.getAttribute('rel') || '').split(/\s+/);
+      if (link.getAttribute('target') !== '_blank' || !rel.includes('noopener') || !rel.includes('noreferrer')) {
+        return [`external missing target/rel: ${href}`];
+      }
+    } else if (link.getAttribute('target') === '_blank') {
+      return [`internal unexpectedly opens new tab: ${href}`];
+    }
+    return [];
+  }));
+  assert.deepEqual(invalid, [], `Invalid link targets on ${label}`);
+}
+
 async function checkAxeAndOverflow(browser) {
-  const routes = ['/', '/cv/', '/work/', '/experience/', '/playground/', `/work/${studies[0].slug}/`, '/missing-route/'];
+  const routes = [...new Set([
+    '/', '/cv/', '/work/', '/experience/', '/playground/',
+    `/work/${studies[0].slug}/`,
+    ...studies.filter(s => s.repo || s.demoUrl).map(s => `/work/${s.slug}/`),
+    '/missing-route/',
+  ])];
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const { page, errors } = await openPage(browser, { width, height, reducedMotion: 'reduce' });
     try {
@@ -1235,6 +1257,7 @@ async function checkAxeAndOverflow(browser) {
         await page.goto(origin + route);
         await waitSettled(page);
         await assertNoOverflow(page, width, route);
+        await assertExternalLinksNewTab(page, `${route} (${width}px)`);
         await assertNoAxeViolations(page, `${route} (${width}px)`);
       }
       assert.deepEqual(errors, []);
@@ -1242,7 +1265,7 @@ async function checkAxeAndOverflow(browser) {
       await page.close();
     }
   }
-  console.log('Passed axe-core WCAG 2A/2AA & overflow checks across all primary routes');
+  console.log('Passed axe-core WCAG 2A/2AA, external link targets & overflow checks across all primary routes');
 }
 
 async function checkNoJs(browser) {

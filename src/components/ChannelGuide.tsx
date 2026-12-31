@@ -51,7 +51,7 @@ export function ChannelGuide({ channels }: { channels: Channel[] }) {
               </Link>
               <div className="mono">{entry.category}{entry.year && ' / ' + entry.year}</div>
               <p>{entry.description}</p>
-              {entry.href ? <a className="text-link" href={entry.href}>{entry.link} <ActionIcon name="external" /></a>
+              {entry.href ? <a className="text-link" href={entry.href} target="_blank" rel="noopener noreferrer">{entry.link} <ActionIcon name="external" /></a>
                 : entry.status && <span className="mono">{entry.status}</span>}
             </div>
           </li>

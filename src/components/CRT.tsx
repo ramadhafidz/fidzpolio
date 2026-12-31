@@ -152,7 +152,7 @@ export function CRT({ channels, projects }: Props) {
             {visible.map((entry, i) => (
               <div key={entry.slug} className="channel-copy" data-active={index === start + i}>
                 <h3>{entry.name}</h3>
-                {entry.href ? <a className="text-link" href={entry.href}>{entry.link} <ActionIcon name="external" /></a>
+                {entry.href ? <a className="text-link" href={entry.href} target="_blank" rel="noopener noreferrer">{entry.link} <ActionIcon name="external" /></a>
                   : entry.status && <span className="mono">{entry.status}</span>}
                 <p>{entry.description}</p>
               </div>

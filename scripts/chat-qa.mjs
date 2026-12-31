@@ -180,13 +180,17 @@ async function check(browser, width, height, motion = 'no-preference') {
   await mood('proud');
   await panel.locator('[data-eyes] rect[data-lid][rx="0"]').waitFor();
   assert.equal(await panel.getByText('View ApproveIt', { exact: false }).getAttribute('href'), '/work/approveit/');
+  assert.equal(await panel.getByText('View ApproveIt', { exact: false }).getAttribute('target'), null);
   await shot('project');
   await input.fill('Is Hafidz available in December?');
   await input.press('Enter');
   await mood('confused');
   await panel.locator('[data-lid]:not([rx="0"]):not([rx="5"])').waitFor();
   await panel.getByText('13 questions left today').waitFor();
-  assert.equal(await panel.getByRole('link', { name: /Email/ }).count(), 1);
+  const emailLink = panel.getByRole('link', { name: /Email/ });
+  assert.equal(await emailLink.count(), 1);
+  assert.equal(await emailLink.getAttribute('target'), '_blank');
+  assert.equal(await emailLink.getAttribute('rel'), 'noopener noreferrer');
   await shot('unknown');
   await page.keyboard.press('Escape');
   await launcher.waitFor();
@@ -221,7 +225,10 @@ async function check(browser, width, height, motion = 'no-preference') {
   await page.waitForTimeout(1900);
   await launcher.click();
   await mood('sleepy');
-  await panel.getByRole('link', { name: /LinkedIn/ }).waitFor();
+  const linkedinLink = panel.getByRole('link', { name: /LinkedIn/ });
+  await linkedinLink.waitFor();
+  assert.equal(await linkedinLink.getAttribute('target'), '_blank');
+  assert.equal(await linkedinLink.getAttribute('rel'), 'noopener noreferrer');
   await shot('sleepy');
   await panel.getByRole('button', { name: 'Close chat' }).click();
   // The desktop close button sits over the launcher. Leave the pointer there.
