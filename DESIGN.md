@@ -229,14 +229,25 @@ Use [Motion](src/components/Motion.tsx) with the native document scrollbar. On f
 | Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” cycles the pixel word between ideas, bugs, hacks and fixes with a stepped wipe, sends a ripple from the word, and briefly forms a matching symbol (lightbulb, bug, `>_`, checkmark) inside the existing dot grid before dissolving it with an echo ripple. |
 | Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
 | Project navigation | Share the artwork between Selected Work or the archive and the case study for 600ms. Lift it by 12% on desktop and 6% on phones. Sweep a stepped pixel edge from right to left across the page, then across the artwork so text never crossfades. Use violet for workflow and desktop previews, ink for terminals and lime for servers. Reverse the sweep on “Back to work” and “Back to archive”. Move the “Next project” title into the new heading over 440ms, using lavender on dark projects for contrast. Browser history restores selection without a morph. Skip transitions with reduced motion. |
-| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
+| Vertical sections | Reveal each group once as it enters view. Rise 12px over 420ms with `power3.out`. Keep the first project card still while its artwork wipes on. Keep the monitor level. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
 ### Panel sequence
 
 Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, track the document position directly with `scrub: true`. Reserve 2.5% of a step on each side of interior anchors for a short reading pause. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
-Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Use fractions of a scroll step from the start of panel travel. Let the last stretch settle into the reading pause. Keep the hero words, monitor and layout aligned with their panel so the artwork gets the viewer’s attention.
+
+| Panel | Lead | Supporting content |
+| --- | --- | --- |
+| Work | Upright heading rises from 23% to 65% | Index settles from 40% to 80%. Reveal the first preview with a stepped edge from 52% to 86%. |
+| Experience | Piko stamps the checkmark as the heading rises from 30% to 72% | Links and records follow from 40% to 80%. |
+| Playground | Nyanpiko flies in first. The heading follows from 52% to 76%. | Show the channel controls together from 62% to 82%. |
+| About | Let the portrait flash lead. Start the name 40% of a step before landing. | Start the bio 34% before landing and finish the actions with 4% to spare. |
+
+Keep Work vertically centered below the navigation. Give the chapter headings and their controls separate space, with tighter gaps on short screens. On phones, separate the channel picker from the monitor and the portrait from the introduction.
+
+The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 

@@ -12,16 +12,14 @@ import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
 function revealTitle(
   heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
-  { duration = 0.32, stagger = 0.18 } = {},
+  { duration = 0.28, stagger = 0.14 } = {},
 ) {
-  const bio = heading.id === 'about-title';
   const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span', charsClass: 'title-char' });
-  gsap.set(chars, {
-    yPercent: bio ? 40 : 75, rotation: bio ? 0 : 8, opacity: 0, transformOrigin: 'left bottom',
-  });
+  // Set every letter before scrubbing, including those later in the stagger.
+  gsap.set(chars, { yPercent: 38, opacity: 0 });
   timeline.to(chars, {
-    yPercent: 0, rotation: 0, opacity: 1,
-    stagger: { amount: stagger }, duration, ease: 'power3.out',
+    yPercent: 0, opacity: 1,
+    stagger: { amount: stagger, ease: 'sine.inOut' }, duration, ease: 'power3.out',
   }, at);
 }
 
@@ -93,18 +91,19 @@ function revealSection(element: HTMLElement) {
     return;
   }
   // Keep a returning preview visible while the shared artwork settles.
-  if (element.matches('.project-preview, .work-chapter [data-reveal]') &&
-      (location.hash === '#work' || location.hash === '#' + element.id)) return;
+  if (element.matches('.project-preview, #project-preview') &&
+      (location.hash === '#work' || element.contains(document.getElementById(location.hash.slice(1))))) return;
   const cover = element.querySelector('.project-preview:first-of-type .art');
   if (cover) {
     revealPixels(cover, gsap.timeline({
       scrollTrigger: { trigger: cover, start: 'top 90%', once: true },
-    }), 0, 0.6);
+    }), 0, 0.48);
+    return;
   }
   gsap.fromTo(element,
-    { opacity: 0, y: 16 },
+    { opacity: 0, y: 12 },
     {
-      opacity: 1, y: 0, duration: 0.48, ease: 'power3.out',
+      opacity: 1, y: 0, duration: 0.42, ease: 'power3.out',
       clearProps: 'transform,opacity',
       scrollTrigger: { trigger: element, start: 'top 90%', once: true },
     },
@@ -173,44 +172,37 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
     }, start);
     const heading = panel.querySelector('h2');
     const entries = panel.querySelectorAll('[data-entry]');
-    gsap.set(entries, { y: 32, opacity: 0 });
+    gsap.set(entries, { y: 12, opacity: 0 });
     const portrait = panel.querySelector<HTMLElement>('.portrait');
     if (portrait && heading) {
       revealPortrait(portrait, sequence, start);
       // The bio enters from the far column. Let the flash lead, then bring
       // each letter up as it crosses the right edge of the viewport.
       const end = index - 1 + transition.end;
-      revealTitle(heading, sequence, end - 0.38, { duration: 0.16, stagger: 0.22 });
+      revealTitle(heading, sequence, end - 0.40, { duration: 0.18, stagger: 0.18 });
       sequence.to(entries, {
-        y: 0, opacity: 1, stagger: { amount: 0.135 }, duration: 0.18, ease: 'power2.out',
-      }, end - 0.33);
+        y: 0, opacity: 1, stagger: { amount: 0.12, ease: 'power1.out' }, duration: 0.18, ease: 'power3.out',
+      }, end - 0.34);
       return;
     }
     const playground = panel.classList.contains('playground');
     if (heading) {
       // Let Piko level out before the two-line Playground title rises.
-      if (playground) revealTitle(heading, sequence, start + 0.59, { duration: 0.128, stagger: 0.072 });
-      else revealTitle(heading, sequence, start + 0.23);
+      if (playground) revealTitle(heading, sequence, start + 0.52, { duration: 0.16, stagger: 0.08 });
+      else revealTitle(heading, sequence, start + (panel.classList.contains('experience') ? 0.30 : 0.23));
     }
     animateChapterMascot(panel, sequence, start);
     const cover = panel.querySelector('.project-preview:first-of-type .art');
     // The preview sits in the right column. Let its edge enter the viewport first.
-    if (cover) revealPixels(cover, sequence, start + 0.52, 0.38, 'sine.inOut');
-    const art = panel.querySelectorAll('.crt');
-    if (art.length) sequence.from(art, {
-      rotation: 6, y: 48, opacity: 0, scale: 0.95, transformOrigin: 'right bottom',
-      duration: 0.32, ease: 'power3.out',
-    }, start + 0.45);
+    if (cover) revealPixels(cover, sequence, start + 0.52, 0.34, 'sine.inOut');
+    // Keep the monitor fixed in its column and cap the reading delay as lists grow.
     sequence.to(entries, {
-      y: 0, opacity: 1, stagger: 0.045, duration: playground ? 0.19 : 0.28, ease: 'power2.out',
-    }, start + (playground ? 0.6 : 0.38));
+      y: 0, opacity: 1, stagger: { amount: playground ? 0 : 0.14, ease: 'power1.out' },
+      duration: playground ? 0.20 : 0.26, ease: 'power3.out',
+    }, start + (playground ? 0.62 : 0.40));
   });
   sequence.fromTo(panels[0], { '--edge-fade': 0 },
     { '--edge-fade': 1, duration: 0.16, ease: 'power2.out' }, 0);
-  // Move the words independently of their translucent background masks.
-  sequence.fromTo(container.querySelectorAll('.hero__word-mask'),
-    { translate: '0em 0px' },
-    { translate: '-0.55em 0px', stagger: 0.04, duration: 0.55, ease: 'power2.in' }, 0);
   const syncPosition = () => {
     sequence.scrollTrigger?.update();
     // Only the touch timeline has a trailing tween to finish on instant jumps.
@@ -299,11 +291,9 @@ export function Motion() {
         });
         const portrait = chapters.querySelector<HTMLElement>('.portrait');
         if (portrait) revealPortrait(portrait);
-        // A stacked project list can span several screens. Reveal each item locally.
-        const groups = conditions.stacked
-          ? 'h2, .project-preview, [data-entry]:not(.project-option), .crt'
-          : '[data-reveal], .bio h2, .bio [data-entry]';
-        chapters.querySelectorAll<HTMLElement>(groups).forEach(revealSection);
+        // The two-column layout shares a preview. On phones each card enters separately.
+        const projects = conditions.stacked ? '.project-preview' : '.project-list, #project-preview';
+        chapters.querySelectorAll<HTMLElement>(`h2, [data-entry]:not(.project-option), ${projects}`).forEach(revealSection);
 
         // The browser may leave part of a tall preview below the viewport on Tab.
         const showPreview = (event: FocusEvent) => {

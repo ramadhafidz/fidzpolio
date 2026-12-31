@@ -67,19 +67,19 @@ export default function HomePage() {
 
         <div id="work" className="chapter-anchor" />
         <section className="chapter work-chapter" aria-labelledby="work-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <SelectedWork selected={previews} total={studies.length} />
           </div>
         </section>
 
         <div id="experience" className="chapter-anchor" />
         <section className="chapter experience" aria-labelledby="experience-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <ChapterMascot action="stamp" />
             <div className="feature-grid">
               <div className="experience-intro">
                 <h2 id="experience-title">Experience.</h2>
-                <div className="experience-actions">
+                <div className="experience-actions" data-entry>
                   <Link className="text-link" href="/experience/">View full timeline <ActionIcon name="right" /></Link>
                   <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                 </div>
@@ -104,7 +104,7 @@ export default function HomePage() {
 
         <div id="playground" className="chapter-anchor" />
         <section className="chapter playground" aria-labelledby="play-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <ChapterMascot action="launch" />
             <CRT channels={lineup} projects={projectLinks} />
           </div>

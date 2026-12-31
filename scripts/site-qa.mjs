@@ -305,6 +305,15 @@ async function checkPlaygroundScroll(browser) {
       return getComputedStyle(columns[0]).opacity === '1' && getComputedStyle(columns[columns.length - 1]).opacity === '0';
     });
     assert((await flyingPiko.boundingBox()).x > flightX, 'Piko should enter from the right');
+    // Reversing past the heading must reset the entire stagger, including the last letter.
+    await page.waitForFunction(() => {
+      const letters = document.querySelectorAll('#play-title .title-char');
+      return letters.length && Array.from(letters).every(letter => getComputedStyle(letter).opacity === '0');
+    });
+    assert(await page.locator('#play-monitor').evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.opacity === '1' && style.transform === 'none';
+    }), 'The monitor should travel with its panel without a second entrance');
     await move(0);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     // Native scrolling has a longer reading pause and a trailing scrub tween.
