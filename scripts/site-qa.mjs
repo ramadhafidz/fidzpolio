@@ -786,7 +786,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
       ['whoami', /software developer from Indonesia/],
       ['skills', /NixOS/],
       ['projects', new RegExp(studies[0].title)],
-      ['help', /clear/],
+      ['help', /achievements.*clear/],
       ['nope', /Unknown command/],
     ]) {
       await input.fill(cmd);
@@ -849,6 +849,69 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await page.close();
   }
   console.log(`Passed hero word cycle & Channel 00 (${reducedMotion})`);
+}
+
+async function checkAchievements(browser) {
+  for (const blocked of [false, true]) {
+    const { page, errors } = await openPage(browser, {
+      width: 320, height: 568, reducedMotion: 'reduce',
+      initScript: blocked ? () => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
+      } : undefined,
+    });
+    try {
+      const localTime = hour => page.evaluate(value => new Date(2026, 0, 1, value).getTime(), hour);
+      await page.clock.setFixedTime(await localTime(4));
+      await page.goto(origin + '/#main');
+      const word = page.locator('.hero__idea:enabled');
+      for (let step = 0; step < 4; step++) await word.tap();
+      await page.locator('.discovery a').tap();
+      const counter = count => page.getByRole('button', { name: `Achievements, ${count} of 5 unlocked` });
+      await counter(1).tap();
+      const list = page.getByRole('list', { name: 'Achievements' }).last();
+      assert.equal(await list.locator('li').count(), 5);
+      assert.match(await list.locator('[data-earned=true]').innerText(), /Curious Mind/);
+      assert(await list.evaluate(el => {
+        const log = el.closest('[role=log]').getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return box.top >= log.top && box.bottom <= log.bottom && box.left >= 0 && box.right <= innerWidth;
+      }), 'Achievement list was clipped');
+
+      // The automatic heart after the hero cycle is not a manual discovery.
+      const heart = page.locator('.portrait-piko button');
+      await heart.tap();
+      await heart.tap();
+      await counter(2).waitFor();
+      assert.equal(await list.locator('[data-earned=true]').count(), 2);
+      await page.getByRole('button', { name: 'Exit terminal' }).tap();
+      await page.locator('.open-terminal').tap();
+      await counter(2).waitFor();
+      if (!blocked) {
+        await page.goto(origin + '/missing-route/');
+        await page.waitForFunction(() => localStorage.getItem('fidzpolio.achievements.lost') === '1');
+        await page.clock.setFixedTime(await localTime(1));
+        await page.goto(origin + '/#playground');
+        await page.locator('.open-terminal').tap();
+        await counter(5).waitFor();
+        const input = page.locator('#channel-command');
+        await input.fill(' ACHIEVEMENTS ');
+        await input.press('Enter');
+        assert.equal(await list.locator('[data-earned=true]').count(), 5);
+        assert.match(await list.innerText(), /Pixel Hunter/);
+        await input.fill('clear');
+        await input.press('Enter');
+        await counter(5).waitFor();
+        await page.evaluate(() => sessionStorage.removeItem('fidzpolio.channel00'));
+        await page.reload();
+        await page.locator('.hero__idea:enabled').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('.open-terminal').count(), 0, 'Badges must not unlock a new session');
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed hidden achievements, night visits, persistence and blocked storage');
 }
 
 async function checkPlaygroundAndGuide(browser) {
@@ -1223,6 +1286,7 @@ try {
   await checkPhotobomb(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
+  await checkAchievements(browser);
   await checkPlaygroundAndGuide(browser);
   await checkPikoReactions(browser);
   await checkContactFooter(browser);

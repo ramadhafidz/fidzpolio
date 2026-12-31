@@ -1,6 +1,7 @@
 'use client';
 
 import { ActionIcon } from '@/components/ActionIcon';
+import { unlock, watchNight } from './achievements';
 import { createContext, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 export type IdeaGlyph = 'lightbulb' | 'bug' | 'terminal' | 'check';
@@ -36,6 +37,11 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
   const channel = selected ?? linked;
   const saved = useSyncExternalStore(noop, restored, () => false);
   const unlocked = completed || saved;
+
+  useEffect(watchNight, []);
+  useEffect(() => {
+    if (unlocked) unlock('channel');
+  }, [unlocked]);
 
   useEffect(() => {
     function restoreChannel() {

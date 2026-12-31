@@ -4,10 +4,42 @@ import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ProjectLink } from '@/data/content';
 import { site } from '@/data/site';
 import { Mascot } from './Mascot';
+import { badges, useAchievements } from './achievements';
 import styles from './SecretChannel.module.css';
 
 const shortcuts = ['whoami', 'skills', 'projects', 'neofetch'];
-const commands = [...shortcuts, 'help', 'clear', 'exit'];
+const commands = [...shortcuts, 'achievements', 'help', 'clear', 'exit'];
+
+const icons = {
+  channel: 'M0 2h16v11H9v1h3v2H4v-2h3v-1H0zm2 2v7h12V4zm2 1h2v1h2v3H6v1H4V8h2V7H4zm5 3h3v2H9z',
+  heart: 'M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z',
+  night: 'M6 1h2v5h2v2h5v3h-2v2h-2v2H5v-2H3v-2H1V5h2V3h3zm6 0h2v2h2v2h-2v2h-2V5h-2V3h2z',
+  lost: 'M3 1h2v2h2v2h2V3h2V1h2v2h-2v2h5v10H0V5h5V3H3zm-1 6v6h9V7zm11 0v2h1V7zM4 9h2v2H4zm3 0h2v2H7z',
+  hunter: 'M3 1h10v2h3v5h-2v2h-3v1H9v2h4v2H3v-2h4v-2H5v-1H2V8H0V3h3zm0 4H2v2h1zm10 0v2h1V5z',
+  lock: 'M5 0h6v2h2v4h2v10H1V6h2V2h2zm0 2v4h6V2zm2 7v4h2V9z',
+};
+
+type Collection = ReturnType<typeof useAchievements>;
+
+function Achievements({ found }: { found: Collection }) {
+  return (
+    <ul className={styles.badges} aria-label="Achievements">
+      {badges.map(({ key, title, hint }) => {
+        const earned = found.has(key);
+        return (
+          <li key={key} data-earned={earned}>
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+              <path d={earned ? icons[key] : icons.lock} />
+            </svg>
+            {title}
+            {earned ? <><span className="sr-only">, unlocked</span><ActionIcon name="check" /></>
+              : <span><span className="sr-only">, locked. Hint — </span>{hint}</span>}
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
 
 function rememberMonitor() {
   // A native fragment jump can leave the history entry without App Router state.
@@ -16,8 +48,10 @@ function rememberMonitor() {
   history.replaceState(null, '', hash);
 }
 
-function Output({ command, projects }: { command: string; projects: ProjectLink[] }) {
+function Output({ command, projects, found }: { command: string; projects: ProjectLink[]; found: Collection }) {
   switch (command) {
+    case 'achievements':
+      return <Achievements found={found} />;
     case 'whoami':
       return <p>I’m {site.owner}, a software developer from Indonesia. I build web apps for clients and Linux tools for my own machine.</p>;
     case 'skills':
@@ -41,6 +75,7 @@ function Output({ command, projects }: { command: string; projects: ProjectLink[
 type Props = { exit: () => void };
 
 export function SecretChannel({ exit, projects }: Props & { projects: ProjectLink[] }) {
+  const found = useAchievements();
   const [draft, setDraft] = useState('');
   const [entries, setEntries] = useState([{ id: 0, command: 'neofetch' }]);
   const [cursor, setCursor] = useState<number>();
@@ -76,11 +111,19 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
     <>
       <div className="crt-frame">
         <div className={`crt-screen ${styles.terminal}`}>
-          <div className={styles.title}>guest@fidzpolio <span>~/playground</span></div>
+          <div className={styles.title}>guest@fidzpolio
+            <button type="button" onClick={() => run('achievements')}
+              aria-label={`Achievements, ${found.size} of ${badges.length} unlocked`} title="Achievements">
+              <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" fillRule="evenodd" aria-hidden="true">
+                <path d={icons.hunter} />
+              </svg>
+              {found.size}/{badges.length}
+            </button>
+          </div>
           <div className={styles.log} ref={log} data-terminal-log="" role="log" aria-label="Terminal output" tabIndex={0}>
             {entries.map(({ id, command }) => <div key={id}>
               <div className={styles.command}>$ {command}</div>
-              <Output projects={projects} command={command} />
+              <Output projects={projects} command={command} found={found} />
             </div>)}
           </div>
           <form onSubmit={event => { event.preventDefault(); run(draft); }}>

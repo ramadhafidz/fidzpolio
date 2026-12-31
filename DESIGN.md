@@ -147,7 +147,9 @@ Keep the first visit free of hints. After the first activation of the purple her
 
 Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from “Terminal 00” beside “All channels”.
 
-The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `achievements`, `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+
+Track hidden achievements quietly inside the terminal via the title-bar trophy counter and `achievements` command, with no extra navigation, pop-ups, or toasts elsewhere. Store each discovery independently in `localStorage` (`fidzpolio.achievements.*`) with an in-memory fallback when storage is unavailable, and keep badges separate from the per-tab Channel 00 unlock. Count `Curious Mind` when Channel 00 unlocks, `Heartbreaker` only on a manual activation of Piko in About (never from the automatic heart), `Night Owl` on any visible visit between midnight and 04:00 local time regardless of motion preference, `Lost Traveler` on the 404 TV page, and `Pixel Hunter` once all four secrets are found.
 
 Only scroll the transcript when it has more lines in the wheel direction. When it fits or reaches either edge, the wheel continues the chapter glide with the same weight as elsewhere on the page.
 

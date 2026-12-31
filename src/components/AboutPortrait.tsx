@@ -3,6 +3,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState, useSyncExternalStore, type MouseEvent, type PointerEvent } from 'react';
 import { useDiscovery } from './Discovery';
+import { unlock } from './achievements';
 import { Mascot } from './Mascot';
 import { PixelFlash } from './PixelFlash';
 import { columns, rows } from './portraitBurst';
@@ -51,6 +52,7 @@ export function AboutPortrait() {
   }
 
   function toggleHeart(event: MouseEvent<HTMLButtonElement>) {
+    unlock('heart');
     const bubble = art.current!.querySelector<SVGSVGElement>('.portrait-bubble')!;
     if (!event.detail) stopPortraitMotion(bubble);
     else if (!reducedMotion().matches) deliverHeart(bubble, !showHeart);
