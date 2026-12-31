@@ -1,4 +1,5 @@
 const paths = {
+  share: 'M11 0h5v5h-5V4H9v2H6v4h3v2h2v-1h5v5h-5v-2H8v-2H5v-1H0V5h5V4h3V2h3z',
   right: 'M1 7h10V5H9V3H7V1h3v2h2v2h2v2h2v2h-2v2h-2v2h-2v2H7v-2h2v-2h2V9H1z',
   external: 'M3 1h12v12h-2V5h-2v2H9v2H7v2H5v2H3v2H1v-3h2v-2h2V8h2V6h2V4h2V3H3z',
   download: 'M7 1h2v6h2V5h2v2h-2v2H9v2H7V9H5V7H3V5h2v2h2zM1 11h2v2h10v-2h2v4H1z',

@@ -28,6 +28,7 @@ export const channelArts = ['profile', 'files', 'desktop', 'ar'] as const;
 
 export const projectSchema = z.strictObject({
   ...common, title: text, status: text, stack: text, summary: text,
+  highlights: z.strictObject({ contribution: text, outcome: text }).optional(),
   chat: z.strictObject({
     summaryEn: text.optional(), detailEn: text.optional(),
     summaryId: text, statusId: text, detailId: text, noteTitle: text, statusNote: text.optional(),

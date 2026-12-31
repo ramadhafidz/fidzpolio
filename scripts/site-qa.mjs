@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadPortfolio } from '../src/data/content.ts';
-import { email } from '../src/data/portfolio.ts';
+import { cv, email } from '../src/data/portfolio.ts';
+import { availability } from '../src/data/site.ts';
 
 const { selected, studies, lineup } = loadPortfolio();
 const origin = 'http://localhost:3000';
@@ -492,11 +493,13 @@ async function checkMobileHeader(browser) {
       const hint = await page.locator('.discovery a').boundingBox();
       assert(hint.y > title.y && hint.y < title.y + title.height, 'Channel 00 should sit beside the headline');
       const intro = await page.locator('.hero__aside p').boundingBox();
-      const [work, cv] = await page.locator('.hero__cta a').evaluateAll(links =>
+      const [work, view, download] = await page.locator('.hero__cta a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
       assert(Math.abs(title.x - intro.x) < 1 && Math.abs(title.x - work.x) < 1, 'Mobile hero should align left');
-      assert(Math.abs(work.y - cv.y) < 1 && work.x + work.width < cv.x, 'Hero actions should share a row');
-      assert(work.height >= 44 && cv.height >= 44 && cv.x + cv.width <= width, 'Hero actions should fit and be tappable');
+      assert(Math.abs(work.y - view.y) < 1 && view.y === download.y && work.right < view.x && view.right < download.x,
+        'Hero actions should share a row');
+      assert(Math.min(work.height, view.height, download.height, download.width) >= 44 && download.right <= width,
+        'Hero actions should fit and be tappable');
       await scrollTo(120);
       await checkHeader(false);
       await scrollTo(117);
@@ -997,6 +1000,60 @@ async function checkPikoReactions(browser) {
   console.log('Passed Piko idle, night, wake, scroll, antenna and reduced motion');
 }
 
+async function checkRecruiterFlow(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 390, height: 844, reducedMotion: 'reduce',
+    initScript: () => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async data => {
+        if (window.__cancel) throw new DOMException('Cancelled', 'AbortError');
+        window.__shared = data;
+      } });
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText: async value => {
+          if (window.__deny) throw new Error('denied');
+          window.__copied = value;
+        },
+      } });
+    },
+  });
+  try {
+    await page.goto(origin + '/#main');
+    await page.locator('.hero__cta a[href="/cv/"]').click();
+    await page.locator('.cv-document h1').waitFor();
+    assert.equal(await page.locator('.cv-tools a[download]').getAttribute('href'), cv);
+    assert.equal(await page.locator('.cv-status .availability').textContent(), availability.label);
+    assert.equal(await page.locator('.cv-document a[href^="mailto:"]').getAttribute('href'), 'mailto:' + email);
+    await page.locator('.local-time time').waitFor();
+    assert(await page.evaluate(() => {
+      const now = new Date();
+      const wib = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+      return [wib.format(now), wib.format(now.getTime() - 1000)].includes(document.querySelector('.local-time time').dateTime);
+    }), 'Unexpected Indonesia time');
+
+    const project = studies[0];
+    const url = origin + '/work/' + project.slug + '/';
+    await page.goto(url + '?archive=' + project.slug + '&year=2026#main');
+    await waitSettled(page);
+    const share = page.locator('.share-project');
+    await share.click();
+    await page.waitForFunction(() => window.__shared);
+    assert.equal(await page.evaluate(() => window.__shared.url), url);
+    await page.evaluate(() => { window.__cancel = true; });
+    await share.click();
+    assert.equal(await page.evaluate(() => window.__copied), undefined, 'Cancellation must leave the clipboard alone');
+    await page.evaluate(() => { delete navigator.share; });
+    await share.click();
+    assert.equal(await page.evaluate(() => window.__copied), url);
+    await page.evaluate(() => { window.__deny = true; });
+    await share.click();
+    assert.equal(await page.getByLabel('Copy this link').inputValue(), url);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed CV, local time and project sharing checks');
+}
+
 async function checkContactFooter(browser) {
   const { page, errors } = await openPage(browser, {
     width: 1440,
@@ -1107,7 +1164,7 @@ async function checkNotFoundTV(browser) {
 }
 
 async function checkAxeAndOverflow(browser) {
-  const routes = ['/', '/work/', '/experience/', '/playground/', `/work/${studies[0].slug}/`, '/missing-route/'];
+  const routes = ['/', '/cv/', '/work/', '/experience/', '/playground/', `/work/${studies[0].slug}/`, '/missing-route/'];
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const { page, errors } = await openPage(browser, { width, height, reducedMotion: 'reduce' });
     try {
@@ -1130,6 +1187,7 @@ async function checkNoJs(browser) {
   try {
     for (const [route, heading, body] of [
       ['/', /Weird/, /Hafidz/],
+      ['/cv/', /Hafidz Ramadhan/, /Technical skills/],
       ['/work/', /All projects/, new RegExp(studies[0].title)],
       ['/experience/', /Experience/, /CV/],
       ['/playground/', /All channels/, new RegExp(lineup[0].name)],
@@ -1155,6 +1213,7 @@ const engine = { chromium, firefox, webkit }[process.argv[2] || 'chromium'];
 const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
+  await checkRecruiterFlow(browser);
   await checkPlaygroundScroll(browser);
   await checkTerminalScroll(browser);
   await checkLedgerChat(browser);

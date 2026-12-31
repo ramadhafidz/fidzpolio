@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProjectMedia } from '@/components/ProjectMedia';
+import { ShareProject } from '@/components/ShareProject';
 import { StudyAnswers } from '@/components/chat/Chat';
 import { getStudyAnswers } from '@/data/knowledge';
 import { getPortfolio, getPublication } from '@/data/getPortfolio';
@@ -27,10 +28,14 @@ async function getStudy(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const study = await getStudy(params);
+  const title = study.title + ' · Hafidz Ramadhan';
+  const url = '/work/' + study.slug + '/';
   return {
-    title: study.title + ' · Hafidz Ramadhan',
+    title,
     description: study.summary,
-    alternates: { canonical: '/work/' + study.slug + '/' },
+    alternates: { canonical: url },
+    openGraph: { title, description: study.summary, url, type: 'article', images: ['/og.png'] },
+    twitter: { card: 'summary_large_image', title, description: study.summary, images: ['/og.png'] },
   };
 }
 
@@ -45,16 +50,19 @@ export default async function WorkDetailPage({ params }: Props) {
     <article className="case wrap">
       <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />
       <Motion key={study.slug} />
-      <CaseNavigation preview={study.preview}>
-        {onHome ? <BackToWork slug={study.slug} preview={study.preview} /> : inExperience ? (
-          <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
-        ) : (
-          <Link className="text-link" transitionTypes={['close-project', study.preview]}
-            href={archivePath(archivePage(index)) + '#project-' + study.slug}>
-            <ActionIcon name="left" /> Back to archive
-          </Link>
-        )}
-      </CaseNavigation>
+      <div className="case-tools">
+        <CaseNavigation preview={study.preview}>
+          {onHome ? <BackToWork slug={study.slug} preview={study.preview} /> : inExperience ? (
+            <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
+          ) : (
+            <Link className="text-link" transitionTypes={['close-project', study.preview]}
+              href={archivePath(archivePage(index)) + '#project-' + study.slug}>
+              <ActionIcon name="left" /> Back to archive
+            </Link>
+          )}
+        </CaseNavigation>
+        <ShareProject key={study.slug} path={'/work/' + study.slug + '/'} title={study.title + ' · Hafidz Ramadhan'} />
+      </div>
       <div className="feature-grid">
         <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
@@ -75,6 +83,18 @@ export default async function WorkDetailPage({ params }: Props) {
           <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>
+      {study.highlights && (
+        <dl className="case-highlights">
+          <div>
+            <dt className="mono">My contribution</dt>
+            <dd>{study.highlights.contribution}</dd>
+          </div>
+          <div>
+            <dt className="mono">Outcome</dt>
+            <dd>{study.highlights.outcome}</dd>
+          </div>
+        </dl>
+      )}
       {study.notes.map(({ title, body }, i) => (
         <section key={i} data-reveal>
           <span className="mono">{String(i + 1).padStart(2, '0')}</span>

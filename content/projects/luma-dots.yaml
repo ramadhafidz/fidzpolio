@@ -7,6 +7,9 @@ preview: desktop
 status: Private source · MIT license
 stack: QML / Quickshell / Nix / Home Manager
 summary: A custom layer for KDE Plasma on Wayland, with a Quickshell notch one shortcut away.
+highlights:
+  contribution: I built the notch in QML and Quickshell and packaged its configuration with Nix and Home Manager.
+  outcome: Meta + Space opens the notch on KDE Plasma. I verified a clean activation ahead of the planned public release.
 media:
   image: /projects/luma-dots.png
   video: /projects/luma-dots.webm

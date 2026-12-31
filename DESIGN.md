@@ -98,12 +98,18 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 
 | Section | Content and behavior |
 | --- | --- |
-| [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
+| [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep “Explore my work” and “View CV” on one row. Separate the direct PDF download with a fine rule and a 44px target. |
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary and interactive preview. Link to the case study for screenshots or video. |
 | Experience | Pair “View full timeline” and a CV download with up to three records. Introduce each category with a small violet square. Use a full-width link when a row has a public destination. |
 | Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the screen action paired with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
 | About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
-| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
+| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, local time in WIB, email, GitHub, LinkedIn, CV, and a return link. Use minutes only and keep the UTC offset visible without scripting. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
+
+### CV and project sharing
+
+The [CV preview](src/app/cv/page.tsx) uses the same document as the PDF. Keep the role, availability and direct contact links near the name. Align section headings with the left column on desktop and stack them above their entries on phones. Keep the PDF available above the name.
+
+Show “My contribution” and “Outcome” just below the case study introduction. Use only verified claims. Align “Share project” opposite the return link. Share the clean project URL, keep navigation context in the current tab, and offer a selectable URL if clipboard access fails.
 
 ### Chapter navigation
 

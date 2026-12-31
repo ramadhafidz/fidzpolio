@@ -57,7 +57,12 @@ export default function HomePage() {
                     Explore my work
                     <ActionIcon name="down" />
                   </a>
-                  <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
+                  <span className="cv-links">
+                    <Link className="text-link" href="/cv/">View CV</Link>
+                    <a className="text-link" href={cv} download aria-label="Download CV" title="Download CV">
+                      <ActionIcon name="download" />
+                    </a>
+                  </span>
                 </div>
               </div>
               <DiscoveryHint />
@@ -135,7 +140,7 @@ export default function HomePage() {
                   </div>
                   <div className="bio-actions" data-entry>
                     <a className="button" href="#contact">Let’s talk <ActionIcon name="down" /></a>
-                    <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
+                    <Link className="text-link" href="/cv/">View CV <ActionIcon name="right" /></Link>
                   </div>
                 </div>
               </div>

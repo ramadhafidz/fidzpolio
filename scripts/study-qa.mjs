@@ -253,11 +253,15 @@ async function check(browser, width, height, javaScriptEnabled = true) {
   await checkDemos(page, width, javaScriptEnabled);
   await checkArchive(page, javaScriptEnabled);
   await checkTimeline(page, javaScriptEnabled);
-  for (const [index, { slug, media, demoUrl, repo }] of studies.entries()) {
+  for (const [index, { slug, title, media, demoUrl, repo, highlights }] of studies.entries()) {
     console.log('Checking', width, slug);
     await page.goto(origin + '/work/' + slug + '/');
     if (javaScriptEnabled) await page.evaluate(() => document.fonts.ready);
     const figure = page.locator('.case figure');
+    assert.deepEqual(await page.locator('.case-highlights dd').allTextContents(),
+      highlights ? [highlights.contribution, highlights.outcome] : []);
+    assert.equal(await page.locator('meta[property="og:title"]').getAttribute('content'), title + ' · Hafidz Ramadhan');
+    assert.equal(await page.locator('.share-project').isVisible(), javaScriptEnabled);
     if (studies.length > 1) {
       // Suspense can replace the link during hydration. Check the wrapper and link together.
       const next = page.locator('[data-reveal] > .case-next:not([data-reveal])');

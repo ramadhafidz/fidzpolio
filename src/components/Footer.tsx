@@ -6,7 +6,31 @@ import { useDiscovery } from './Discovery';
 import { Mascot } from './Mascot';
 import { ChapterMascot } from './ChapterMascot';
 import { email, github, linkedin, cv } from '@/data/portfolio';
-import { site } from '@/data/site';
+import { availability, site } from '@/data/site';
+
+function LocalTime() {
+  const [time, setTime] = useState('');
+  useEffect(() => {
+    const format = new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit',
+    });
+    let timer: number;
+    function refresh() {
+      window.clearTimeout(timer);
+      if (document.hidden) return;
+      setTime(format.format(new Date()));
+      timer = window.setTimeout(refresh, 60_000 - Date.now() % 60_000);
+    }
+    refresh();
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearTimeout(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, []);
+
+  return <span className="local-time">{time && <time dateTime={time}>{time} </time>}WIB · UTC+7</span>;
+}
 
 function Envelope({ copied }: { copied: boolean }) {
   const { glyph } = useDiscovery();
@@ -64,7 +88,10 @@ export function Footer() {
       <div className="wrap">
         <ChapterMascot action="mail" />
         <div className="contact-main" data-copy={state}>
-          <p className="availability mono">Open to freelance work and internships</p>
+          <div className="contact-status mono">
+            <span className="availability">{availability.label}</span>
+            <LocalTime />
+          </div>
           <h2 id="contact-title">Got a<br /><em>weird idea?</em></h2>
           <div className="email-row">
             <a href={'mailto:' + email}>

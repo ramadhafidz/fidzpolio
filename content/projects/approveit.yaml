@@ -7,6 +7,9 @@ preview: workflow
 status: Deployed · Private source
 stack: Laravel / PHP / Google authentication
 summary: A document approval app for school and office workflows, running on a client’s server.
+highlights:
+  contribution: I built the approval workflow and Google sign-in, then traced slow PDF previews to full-file buffering in PHP.
+  outcome: The client runs the app on its office server. The PDF streaming patch is ready for testing and has yet to ship.
 media:
   image: /projects/approveit.png
   placeholder: true

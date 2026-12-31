@@ -8,6 +8,9 @@ status: In personal use · Public source
 stack: NixOS / MCP / Agent skills
 repo: https://github.com/ramadhafidz/nixos-pulse
 summary: Read-only system checks that help AI agents assess a NixOS machine before a rebuild.
+highlights:
+  contribution: I built a read-only MCP server and wrote the skills that guide agents through system checks.
+  outcome: My agent now checks memory and disk space before a rebuild and can flag when to wait or reduce parallel jobs.
 media:
   image: /projects/nixos-pulse.png
   placeholder: true
