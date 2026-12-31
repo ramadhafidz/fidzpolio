@@ -88,7 +88,8 @@ export function enableMascotInteraction(panel: HTMLElement) {
       reset();
     }
   });
-  observer.observe(target);
+  // The SVG includes the trailing pixels even after the head has left the viewport.
+  observer.observe(flight?.querySelector('svg') ?? target);
   button?.addEventListener('click', play);
   panel.addEventListener('pointerleave', reset);
   return () => {
@@ -118,8 +119,8 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   const flying = action === 'launch';
   const stays = flying || action === 'stamp';
   const middle = () => {
-    // The flight spans SVG x=340..550. Its center is 75 units behind Piko.
-    if (flying) return origin.clientWidth / 2 - size() * 0.75;
+    // The flight spans SVG x=340..502. Its center is 51 units behind Piko.
+    if (flying) return origin.clientWidth / 2 - size() * 0.51;
     return sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
   };
   const lane = () => sequence ? size() * 0.53 : -size() * 0.49 - (stays ? 0 : 26);

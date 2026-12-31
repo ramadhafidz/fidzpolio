@@ -10,29 +10,29 @@ function FlightTrail() {
     <g data-trail="" shapeRendering="crispEdges">
       <defs>
         <g id="piko-stripes">
-          <path d="M0 27h12v12H0z" fill="var(--c-lime)" />
-          <path d="M0 39h12v12H0z" fill="var(--lavender)" />
-          <path d="M0 51h12v12H0z" fill="var(--c-accent-on-dark)" />
-          <path d="M0 63h12v12H0z" fill="var(--violet-deep)" />
+          <path d="M0 31h10v10H0z" fill="var(--c-lime)" />
+          <path d="M0 41h10v10H0z" fill="var(--lavender)" />
+          <path d="M0 51h10v10H0z" fill="var(--c-accent-on-dark)" />
+          <path d="M0 61h10v10H0z" fill="var(--violet-deep)" />
         </g>
       </defs>
-      {Array.from({ length: 14 }, (_, i) => {
-        const x = 382 + i * 12;
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 382 + i * 10;
         // Start mid-cycle so the whole wave is visible on the first frame.
-        const animationDelay = `${(i % 12 - 12) * 80}ms`;
+        const animationDelay = `${(i - 12) * 80}ms`;
         return (
           <g key={i} data-stream="" style={{ animationDelay }}>
-            {i < 11 ? <use href="#piko-stripes" x={x} /> : (
+            {i < 9 ? <use href="#piko-stripes" x={x} /> : (
               <>
-                {i !== 12 && <rect x={x} y="39" width="12" height="12" fill="var(--lavender)" />}
-                {i !== 13 && <rect x={x} y="51" width="12" height="12" fill="var(--c-accent-on-dark)" />}
+                {i !== 10 && <rect x={x} y="41" width="10" height="10" fill="var(--lavender)" />}
+                {i !== 11 && <rect x={x} y="51" width="10" height="10" fill="var(--c-accent-on-dark)" />}
               </>
             )}
           </g>
         );
       })}
-      <path data-glint="" d="M396 7h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
-      <path data-glint="" d="M387 89h4v4h-4z" fill="var(--c-lime)" />
+      <path data-glint="" d="M396 11h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
+      <path data-glint="" d="M387 84h4v4h-4z" fill="var(--c-lime)" />
     </g>
   );
 }
@@ -44,7 +44,8 @@ export function ChapterMascot({ action }: { action: Action }) {
   return (
     <div className="mascot-origin" aria-hidden={!interactive}>
       <span className="chapter-mascot" data-action={action}>
-        <svg viewBox="320 1 100 100" fill="currentColor" focusable="false" aria-hidden="true">
+        <svg viewBox={action === 'launch' ? '320 1 182 100' : '320 1 100 100'}
+          fill="currentColor" focusable="false" aria-hidden="true">
           {action === 'chase' && (
             <rect data-target="" x="319" y="47" width="13" height="13" fill="var(--c-accent)" />
           )}

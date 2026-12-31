@@ -1056,12 +1056,14 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .is-horizontal .experience .chapter-mascot { width: min(32vw, 43vh); }
 .playground .chapter-mascot { max-width: 44%; }
 .chapter-mascot svg { width: 100%; overflow: visible; }
+/* Include the whole trail in the observed SVG while keeping Piko's head at the same scale. */
+.chapter-mascot[data-action="launch"] svg { width: 182%; max-width: none; }
 @media (prefers-reduced-motion: no-preference) {
   /* One 80ms frame separates each stripe column from the one ahead. */
   .chapter-mascot[data-flying] :is([data-bounce], [data-stream]) {
     animation: piko-flight 960ms steps(3, end) infinite;
   }
-  .chapter-mascot [data-stream] { --wave: 12px; }
+  .chapter-mascot [data-stream] { --wave: 9px; }
   @keyframes piko-flight {
     0%, 50%, 100% { transform: translateY(0); }
     25% { transform: translateY(calc(-1 * var(--wave, 6px))); }
@@ -1072,7 +1074,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   @keyframes piko-glint {
     0% { transform: translateX(8px); opacity: 0; }
     20%, 65% { opacity: 1; }
-    100% { transform: translateX(152px); opacity: 0; }
+    100% { transform: translateX(104px); opacity: 0; }
   }
 }
 .mascot-play {

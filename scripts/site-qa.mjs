@@ -317,6 +317,19 @@ async function checkPlaygroundScroll(browser) {
       document.querySelector('.about-chapter').getBoundingClientRect().left -
       document.querySelector('.playground').getBoundingClientRect().right);
     assert(Math.abs(gap) < 1, 'Playground and About moved out of sync');
+    // Only the end of the wave remains on screen during this part of the slide.
+    await move(weighted ? 0.4 : 0.445);
+    await page.waitForFunction(() =>
+      document.querySelector('.playground .chapter-mascot').getBoundingClientRect().right < 0 &&
+      document.querySelector('.playground [data-trail]').getBoundingClientRect().right > 0);
+    const tip = flyingPiko.locator('[data-stream]').last();
+    const before = await tip.evaluate(el => getComputedStyle(el).transform);
+    await page.waitForFunction(previous => {
+      const columns = document.querySelectorAll('.playground [data-stream]');
+      const last = columns[columns.length - 1];
+      return last.getBoundingClientRect().right > 0 && last.getAnimations().some(a => a.playState === 'running') &&
+        getComputedStyle(last).transform !== previous;
+    }, before);
     await move(0);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     // The blast and the assembled cells must follow the scroll in both directions.
