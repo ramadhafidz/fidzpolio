@@ -22,8 +22,8 @@ function checkExport() {
     assert(headers.includes(required), `Missing header in out/_headers: ${required}`);
   }
 
+  assert.deepEqual(readdirSync(resolve(root, 'portraits')), ['hafidz.webp']);
   for (const file of [
-    'portraits/hafidz.webp', 'portraits/hafidz-smile.webp',
     'robots.txt', '404.html', 'Hafidz-Ramadhan-CV.pdf', 'og.png',
     'cursors/arrow.svg', 'cursors/hand.svg', 'cursors/open.svg', 'cursors/spark.svg', 'cursors/zoom.svg',
   ]) {
@@ -399,7 +399,8 @@ async function checkPortrait(browser) {
     const photo = page.locator('.portrait-photo');
     const piko = page.locator('.portrait-piko button');
     await page.waitForFunction(() => document.querySelector('.portrait-photo img')?.naturalWidth > 0);
-    assert.equal(await photo.locator('img').count(), 1, 'Load only the main portrait by default');
+    const portrait = photo.locator('img');
+    assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
     await page.getByRole('heading', { name: /Hi, I’m Hafidz\./i }).waitFor();
     await photo.tap();
     assert.equal(await photo.getAttribute('aria-pressed'), 'true');
@@ -409,14 +410,14 @@ async function checkPortrait(browser) {
     assert(box.width >= 44 && box.height >= 44);
     await piko.tap();
     await page.locator('.portrait-piko [aria-pressed=true]').waitFor();
-    assert(await photo.locator('img + img').evaluate(img => img.naturalWidth > 0));
+    assert.equal(await portrait.getAttribute('src'), '/portraits/hafidz.webp');
     await piko.press('Space');
     assert.equal(await piko.getAttribute('aria-pressed'), 'false');
     assert.deepEqual(errors, []);
   } finally {
     await page.close();
   }
-  console.log('Passed About portrait, touch color and Piko pose toggle');
+  console.log('Passed About portrait, touch color and Piko heart toggle');
 }
 
 async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preference') {
@@ -504,9 +505,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     assert.equal(await photo.getAttribute('aria-pressed'), 'false');
     await photo.hover();
     await page.waitForFunction(() => getComputedStyle(document.querySelector('.portrait-photo')).filter === 'none');
-    const [peek, hit] = await page.locator('.portrait-piko > *').evaluateAll(elements =>
-      elements.map(el => el.getBoundingClientRect().top));
-    assert(Math.abs(peek - hit) < 1, 'Piko should move with the hit target on the higher shoulder');
+    assert.equal(await photo.locator('img').getAttribute('src'), '/portraits/hafidz.webp');
     assert.deepEqual(errors, []);
   } finally {
     await page.close();

@@ -733,8 +733,6 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .portrait-photo:focus-visible { outline-offset: -4px; }
 .portrait-photo[aria-pressed=true] { filter: none; }
 .portrait-piko { position: absolute; width: 21%; right: 13%; top: 47%; --c-accent: var(--c-lime); }
-.portrait-peek { display: block; }
-.portrait-piko:has([aria-pressed=true]) > * { translate: 0 -29%; }
 .portrait-piko svg { overflow: visible; transform: rotate(12deg); }
 .portrait-piko .mascot-play {
   display: block; z-index: 1; inset: 0; min-width: 44px; min-height: 44px;
@@ -743,9 +741,7 @@ html:has(.project-zoom[open]) { overflow: hidden; }
   .portrait-photo:enabled:hover { filter: none; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .portrait-piko > * { transition: translate 240ms var(--ease-out); }
   .portrait-photo { transition: filter 240ms ease; }
-  .portrait-photo img { transition: clip-path 240ms var(--ease-out); }
 }
 .bio { container-type: inline-size; display: grid; gap: clamp(1rem, 2.6vh, 1.75rem); font-size: clamp(1rem, 1.28vw, 1.2rem); }
 .education { border-top: 1px solid var(--c-line-strong); padding-top: .9rem; }
