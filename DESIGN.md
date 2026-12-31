@@ -188,7 +188,7 @@ On screens wider than 760px with a fine pointer and hover, use the [pixel cursor
 
 ### Piko, the portfolio guide
 
-Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. Hafidz is the developer and always a separate person.
+Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. **Nyanpiko** is the nickname for pixel Piko flying with a lime and violet trail in Playground. Hafidz is the developer and always a separate person.
 
 Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
 
@@ -237,7 +237,7 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 | Section | Scroll entrance | After entrance |
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
-| Playground | Fly in from the right, dip, then ease up into a hover. Reveal the wide lime and violet trail one full-size pixel column at a time. | Fly in place automatically. Each trail column follows Piko’s bob by one 80ms frame in a 12-frame loop. No click target. |
+| Playground | Nyanpiko flies in from the right, dips, then eases up into a hover. Reveal the lime and violet trail one square pixel column at a time. | Fly in place automatically. Each trail column follows Nyanpiko’s bob by one 80ms frame in a 12-frame loop. Keep the wave moving until the last pixel leaves the viewport. No click target. |
 | About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over Hafidz for color. Click, tap or use the keyboard to send a ripple through the bubble. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
