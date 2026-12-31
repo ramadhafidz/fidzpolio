@@ -234,10 +234,10 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 
 ### Mascot behavior
 
-| Section | Scroll entrance | On activation |
+| Section | Scroll entrance | After entrance |
 | --- | --- | --- |
 | Experience | Turn into pixels as the green checkmark lands. | Spring the checkmark upward with pixel sparks. |
-| Playground | Roll the pixel mascot into view with a colored trail. | Dash sideways and replay the trail. |
+| Playground | Roll pixel Piko into view and extend the lime and violet trail. | Fly in place automatically. Each trail column follows Piko’s bob by one 80ms frame in a 12-frame loop. No click target. |
 | About | Piko’s antenna burns like a fuse. Piko squeezes his eyes shut and bursts into pixels that assemble Hafidz’s portrait. He returns over the shoulder. | Select Piko to send a pixel heart behind the portrait to the lime sparkle. Select Piko again to bring it back. Hover over Hafidz for color. Click, tap or use the keyboard to send a ripple through the bubble. |
 | Contact | Turn into pixels before sending the envelope and disappearing. | Decorative only. |
 
@@ -259,7 +259,7 @@ When the mouse approaches Piko, tuck the artwork behind the shoulder over 240ms 
 
 Keep the period in “Hafidz.” as real punctuation. Its 44px square hover and tap area reveals a pair of pixel eyes without shifting the heading. Open the eyes over 160ms with `--ease-out`, blink once and stay open until the mouse leaves. On touch, hide the eyes after 900ms. With reduced motion, keep the eyes still and skip the hiding gesture.
 
-After landing, [interactive mascots](src/components/ScrollMascot.tsx) float, blink, and follow a fine pointer with their eyes. A click, tap, Enter, or Space triggers a jump and wink with the section’s effect. Pause idle motion offscreen.
+After landing, [Piko](src/components/ScrollMascot.tsx) blinks and follows a fine pointer with his eyes. Keep jump interactions in Experience and About. Center the entire flight silhouette above the Playground heading on phones. Stop idle motion offscreen and show a still Piko without a trail for reduced motion.
 
 In vertical sections, reserve the mascot width plus `--brand-height` and `2.75rem` above the heading so the antenna can jump clear of the returning header. Start the entrance as the mascot’s origin enters the viewport. Finish when the section reaches 15% from the top or the page reaches its scroll limit. In Contact, reserve the mascot width plus `1.5rem` and finish when the footer reaches the top. Keep both entrances reversible.
 

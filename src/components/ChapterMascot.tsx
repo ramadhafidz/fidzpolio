@@ -5,15 +5,42 @@ import { Mascot } from './Mascot';
 
 type Action = 'chase' | 'stamp' | 'launch' | 'mail';
 
-const labels = {
-  stamp: 'Make the mascot jump',
-  launch: 'Launch the pixel mascot',
-};
+function FlightTrail() {
+  return (
+    <g data-trail="" shapeRendering="crispEdges">
+      <defs>
+        <g id="piko-stripes">
+          <path d="M0 39h6v6H0z" fill="var(--c-lime)" />
+          <path d="M0 45h6v6H0z" fill="var(--lavender)" />
+          <path d="M0 51h6v6H0z" fill="var(--c-accent-on-dark)" />
+          <path d="M0 57h6v6H0z" fill="var(--violet-deep)" />
+        </g>
+      </defs>
+      {Array.from({ length: 14 }, (_, i) => {
+        const x = 396 + i * 6;
+        // Start mid-cycle so the whole wave is visible on the first frame.
+        const animationDelay = `${(i % 12 - 12) * 80}ms`;
+        return (
+          <g key={i} data-stream="" style={{ animationDelay }}>
+            {i < 11 ? <use href="#piko-stripes" x={x} /> : (
+              <>
+                {i !== 12 && <rect x={x} y="45" width="6" height="6" fill="var(--lavender)" />}
+                {i !== 13 && <rect x={x} y="51" width="6" height="6" fill="var(--c-accent-on-dark)" />}
+              </>
+            )}
+          </g>
+        );
+      })}
+      <path data-glint="" d="M396 22h2v3h3v2h-3v3h-2v-3h-3v-2h3z" />
+      <path data-glint="" d="M387 77h4v4h-4z" fill="var(--c-lime)" />
+    </g>
+  );
+}
 
 export function ChapterMascot({ action }: { action: Action }) {
   const { glyph } = useDiscovery();
   const puzzled = action === 'stamp' && glyph === 'bug';
-  const interactive = action !== 'chase' && action !== 'mail';
+  const interactive = action === 'stamp';
   return (
     <div className="mascot-origin" aria-hidden={!interactive}>
       <span className="chapter-mascot" data-action={action}>
@@ -21,13 +48,7 @@ export function ChapterMascot({ action }: { action: Action }) {
           {action === 'chase' && (
             <rect data-target="" x="319" y="47" width="13" height="13" fill="var(--c-accent)" />
           )}
-          {action === 'launch' && (
-            <g fill="var(--c-lime)">
-              <path data-trail="" d="M397 38h26v4h-26z" />
-              <path data-trail="" d="M398 49h43v5h-43z" fill="var(--c-accent-on-dark)" />
-              <path data-trail="" d="M397 61h31v4h-31z" />
-            </g>
-          )}
+          {action === 'launch' && <FlightTrail />}
           <g data-bounce="">
             <g transform={puzzled ? 'rotate(-13 370 51)' : undefined}>
               <Mascot pixel={action === 'launch'} />
@@ -54,7 +75,7 @@ export function ChapterMascot({ action }: { action: Action }) {
           )}
         </svg>
         {interactive && (
-          <button type="button" className="mascot-play" aria-label={labels[action]} />
+          <button type="button" className="mascot-play" aria-label="Make the mascot jump" />
         )}
       </span>
     </div>

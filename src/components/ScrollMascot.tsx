@@ -5,23 +5,26 @@ import { pixelateMascot } from './Mascot';
 // Keep the scroll timeline reversible. Only the nested artwork moves in real time.
 export function enableMascotInteraction(panel: HTMLElement) {
   const button = panel.querySelector<HTMLButtonElement>('.mascot-play');
-  if (!button) return;
-  const select = gsap.utils.selector(button.parentElement);
-  const action = button.parentElement?.dataset.action;
-  const piko = button.closest('.portrait-piko');
+  const flight = panel.querySelector<HTMLElement>('[data-action="launch"]');
+  const target = button ?? flight;
+  if (!target) return;
+  const select = gsap.utils.selector(flight ?? target.parentElement);
+  const piko = target.closest('.portrait-piko');
   const head = select('[data-bounce]');
   const gaze = select('[data-gaze]')[0];
   const badge = select('[data-sticker]');
   const sparks = select('[data-sparks] > *');
   gsap.set([gaze, ...head, ...badge, ...sparks], { transformOrigin: 'center' });
 
-  const idle = gsap.timeline({ paused: true, repeat: -1, defaults: { ease: 'sine.inOut' } })
-    .to(select('svg'), { yPercent: -4, duration: 1, repeat: 3, yoyo: true }, 0)
-    .to(head, { rotation: -5, duration: 1, repeat: 1, yoyo: true }, 0)
-    .to(head, { rotation: 4, duration: 1, repeat: 1, yoyo: true }, 2)
+  const idle = gsap.timeline({ paused: true, repeat: -1, repeatDelay: flight ? 2 : 0, defaults: { ease: 'sine.inOut' } })
     .to(gaze, { scaleY: 0.1, duration: 0.08, repeat: 1, yoyo: true }, 1.7);
+  if (!flight) {
+    idle.to(select('svg'), { yPercent: -4, duration: 1, repeat: 3, yoyo: true }, 0)
+      .to(head, { rotation: -5, duration: 1, repeat: 1, yoyo: true }, 0)
+      .to(head, { rotation: 4, duration: 1, repeat: 1, yoyo: true }, 2);
+  }
 
-  const jump = gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } })
+  const jump = button && gsap.timeline({ paused: true, defaults: { ease: 'power2.out' } })
     .to(head, { y: 4, scaleX: 1.1, scaleY: 0.85, duration: 0.1 })
     .to(head, { y: -9, scaleX: 0.96, scaleY: 1.06, duration: 0.2 })
     .to(head, { y: 2, scaleX: 1.06, scaleY: 0.94, duration: 0.2, ease: 'sine.inOut' })
@@ -30,12 +33,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
 
   // The entrance and the button share the same artwork. Start each replay
   // from its own pose only after the scroll animation has finished.
-  if (action === 'launch') {
-    jump.to(head, { x: -12, duration: 0.2, repeat: 1, yoyo: true }, 0.1)
-      .fromTo(select('[data-trail]'), { scaleX: 0.2, opacity: 0 },
-        { scaleX: 1, opacity: 1, duration: 0.16, stagger: 0.04, immediateRender: false }, 0.1)
-      .to(select('[data-trail]'), { opacity: 0, scaleX: 0.2, duration: 0.2 }, 0.34);
-  } else if (action === 'stamp') {
+  if (jump && badge.length) {
     jump.to(badge, { scale: 1.18, rotation: 14, duration: 0.16, repeat: 1, yoyo: true }, 0.18)
       .to(sparks, { opacity: 1, duration: 0.1, stagger: 0.04 }, 0.1)
       .to(sparks, { x: i => i === 1 ? 10 : -10, y: i => i === 2 ? 6 : -12, rotation: 90, duration: 0.42, stagger: 0.04 }, 0.1)
@@ -43,7 +41,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
   }
 
   let nearby = false;
-  if (piko) {
+  if (piko && jump) {
     // Come out of hiding as the crouch ends, then check the cursor again on landing.
     jump.call(() => piko.removeAttribute('data-shy'), [], 0.1);
     jump.eventCallback('onComplete', () => piko.toggleAttribute('data-shy', nearby));
@@ -53,14 +51,14 @@ export function enableMascotInteraction(panel: HTMLElement) {
   const lookY = gsap.quickTo(gaze, 'y', { duration: 0.26, ease: 'power3.out' });
   const follow = (event: PointerEvent) => {
     if (event.pointerType === 'touch' || (!hover.matches && event.pointerType !== 'mouse')) return;
-    const { left, top, width, height } = button.getBoundingClientRect();
+    const { left, top, width, height } = target.getBoundingClientRect();
     const dx = (event.clientX - left) / width - 0.5;
     const dy = (event.clientY - top) / height - 0.5;
     const radius = Math.hypot(dx, dy);
     if (piko) {
       // Use a wider exit radius so small movements at the edge don't cause jitter.
       nearby = radius < (nearby ? 1 : 0.8);
-      if (!jump.isActive()) piko.toggleAttribute('data-shy', nearby);
+      if (!jump?.isActive()) piko.toggleAttribute('data-shy', nearby);
     }
     const distance = Math.max(0.5, radius);
     // The entrance leaves the eyes five SVG units left of center.
@@ -74,30 +72,32 @@ export function enableMascotInteraction(panel: HTMLElement) {
     lookY(0);
   };
   const play = (event: MouseEvent) => {
-    if (jump.isActive() || (piko && !event.detail)) return;
+    if (!jump || jump.isActive() || (piko && !event.detail)) return;
     piko?.setAttribute('data-shy', '');
     jump.restart();
   };
   const observer = new IntersectionObserver(([entry]) => {
+    flight?.toggleAttribute('data-flying', entry.isIntersecting);
     if (entry.isIntersecting) {
       idle.play();
       panel.addEventListener('pointermove', follow);
     } else {
       panel.removeEventListener('pointermove', follow);
       idle.pause(0);
-      jump.pause(0);
+      jump?.pause(0);
       reset();
     }
   });
-  observer.observe(button);
-  button.addEventListener('click', play);
+  observer.observe(target);
+  button?.addEventListener('click', play);
   panel.addEventListener('pointerleave', reset);
   return () => {
     observer.disconnect();
+    flight?.removeAttribute('data-flying');
     piko?.removeAttribute('data-shy');
     panel.removeEventListener('pointermove', follow);
     panel.removeEventListener('pointerleave', reset);
-    button.removeEventListener('click', play);
+    button?.removeEventListener('click', play);
   };
 }
 
@@ -115,8 +115,14 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
   const size = () => actor.offsetWidth;
   const play = actor.querySelector('.mascot-play');
 
-  const middle = () => sequence ? panel.clientWidth * 0.12 : origin.clientWidth / 2;
-  const lane = () => sequence ? size() * 0.53 : -size() * 0.49 - (play ? 0 : 26);
+  const stays = action === 'launch' || action === 'stamp';
+  const middle = () => {
+    // Center the full silhouette, including the trail extending behind Piko.
+    if (!sequence) return origin.clientWidth / 2 - (action === 'launch' ? size() * 0.4 : 0);
+    const x = panel.clientWidth * 0.12;
+    return action === 'launch' ? Math.min(x, origin.clientWidth * 0.34) : x;
+  };
+  const lane = () => sequence ? size() * 0.53 : -size() * 0.49 - (stays ? 0 : 26);
   const lift = () => lane() - size() * (sequence ? 0.13 : 0.06);
 
   gsap.set(face, { transformOrigin: '46% 64%', smoothOrigin: false });
@@ -153,8 +159,7 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
         .to(face, { rotation: -12, scaleX: 1.1, scaleY: 0.93, duration: 0.11 }, 0.3)
         .to(face, { rotation: 0, scale: 1, duration: 0.16 }, 0.41)
         .fromTo(select('[data-trail]'), { scaleX: 0.1, opacity: 0, transformOrigin: 'left center' },
-          { scaleX: 1, opacity: 1, stagger: 0.035, duration: 0.1 }, 0.22)
-        .to(select('[data-trail]'), { scaleX: 0.2, opacity: 0, duration: 0.12 }, 0.41);
+          { scaleX: 1, opacity: 1, duration: 0.19 }, 0.22);
       break;
     case 'mail':
       motion.add(pixelateMascot(actor, 0.2), 0.14)
@@ -174,12 +179,12 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
       rotation: -24, transformOrigin: 'left bottom', smoothOrigin: false, duration: 0.08, repeat: 1, yoyo: true,
     }, 0.32);
 
-  if (!play) {
+  if (!stays) {
     motion.to(actor, { x: 0, duration: 0.3 }, 0.33)
       .to(actor, { scale: 0.12, duration: 0.25 }, 0.44)
       .to(actor, { y: sequence ? 0 : -20, duration: 0.17, ease: 'power2.in' }, 0.53)
       .to(actor, { autoAlpha: 0, duration: 0.06 }, 0.65);
-  } else {
+  } else if (play) {
     motion.set(play, { display: 'block' });
   }
 
@@ -187,7 +192,7 @@ export function animateChapterMascot(panel: HTMLElement, sequence?: gsap.core.Ti
     sequence.add(motion, start + 0.08);
   } else {
     ScrollTrigger.create({
-      trigger: origin, start: 'top bottom', endTrigger: panel, end: play ? 'clamp(top 15%)' : 'clamp(top top)',
+      trigger: origin, start: 'top bottom', endTrigger: panel, end: stays ? 'clamp(top 15%)' : 'clamp(top top)',
       animation: motion, scrub: 0.6, invalidateOnRefresh: true,
     });
   }

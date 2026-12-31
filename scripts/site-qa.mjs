@@ -274,6 +274,20 @@ async function checkPlaygroundScroll(browser) {
     await page.locator('.chapters.is-horizontal').waitFor();
     await waitSettled(page);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().left) < 1);
+    const flyingPiko = page.locator('.playground .chapter-mascot');
+    assert.equal(await flyingPiko.locator('button').count(), 0);
+    const head = flyingPiko.locator('[data-bounce]');
+    await page.waitForFunction(() =>
+      document.querySelector('.playground [data-flying] [data-bounce]')?.getAnimations()
+        .some(animation => animation.playState === 'running' && animation.effect.getTiming().iterations === Infinity));
+    const pose = await head.evaluate(el => getComputedStyle(el).transform);
+    await page.waitForFunction(previous =>
+      getComputedStyle(document.querySelector('.playground [data-bounce]')).transform !== previous, pose);
+    const wave = await flyingPiko.locator('[data-stream]').evaluateAll(columns =>
+      new Set(columns.map(column => getComputedStyle(column).transform)).size);
+    assert(wave > 1, 'The trail should follow Piko in a wave');
+    const trail = await flyingPiko.locator('[data-trail]').boundingBox();
+    assert(trail.x + trail.width < (await page.locator('#play-monitor').boundingBox()).x, 'Trail overlaps monitor');
     const start = await page.evaluate(() => scrollY);
     const step = await page.locator('#about').evaluate(el => el.getBoundingClientRect().top);
     const move = async fraction => {
@@ -330,6 +344,7 @@ async function checkPlaygroundScroll(browser) {
     await fuseLit();
     assert.equal(await lead.evaluate(el => getComputedStyle(el).opacity), '0', 'Bio did not reverse with scrolling');
     await move(1);
+    await page.locator('.playground [data-flying]').waitFor({ state: 'detached' });
     await page.waitForFunction(() =>
       Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
       document.querySelector('.portrait-photo img').naturalWidth > 0);
@@ -431,6 +446,14 @@ async function checkMobileHeader(browser) {
       await antenna.waitFor();
       const edge = await page.locator('.site-header').evaluate(el => parseFloat(getComputedStyle(el, '::before').height));
       assert((await antenna.boundingBox()).y >= edge, 'Returning header covers the Playground antenna');
+      const trail = page.locator('.playground [data-trail]');
+      if (reducedMotion === 'reduce') {
+        assert(await trail.isHidden(), 'Reduced motion should omit the flight trail');
+      } else {
+        await page.locator('.playground [data-flying]').waitFor();
+        const box = await trail.boundingBox();
+        assert(box.x + box.width <= width, 'Flight trail clipped on mobile');
+      }
       const menu = page.locator('.chapter-menu');
       await menu.locator('summary').tap();
       await menu.locator('[href="#playground"][aria-current]').waitFor();

@@ -326,7 +326,7 @@ export function Motion() {
       const resize = archive && new ResizeObserver(() => ScrollTrigger.refresh());
       if (archive) resize?.observe(archive);
       const interactions = Array.from(
-        document.querySelectorAll<HTMLElement>('.chapter:has(.mascot-play)'),
+        document.querySelectorAll<HTMLElement>('.chapter:has(.mascot-play, [data-action="launch"])'),
         enableMascotInteraction,
       );
       const context = gsap.context(() => {

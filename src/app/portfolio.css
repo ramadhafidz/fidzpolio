@@ -1054,7 +1054,26 @@ html:has(.project-zoom[open]) { overflow: hidden; }
 .is-horizontal .mascot-origin { flex: 1; container-type: size; }
 .is-horizontal .chapter-mascot { width: min(32vw, 48vh, 100cqh); }
 .is-horizontal .experience .chapter-mascot { width: min(32vw, 43vh); }
+.is-horizontal .playground .chapter-mascot { width: min(32vw, 48vh, 100cqh, 57cqw); }
 .chapter-mascot svg { width: 100%; overflow: visible; }
+@media (prefers-reduced-motion: no-preference) {
+  /* One 80ms frame separates each stripe column from the one ahead. */
+  .chapter-mascot[data-flying] :is([data-bounce], [data-stream]) {
+    animation: piko-flight 960ms steps(3, end) infinite;
+  }
+  @keyframes piko-flight {
+    0%, 50%, 100% { transform: translateY(0); }
+    25% { transform: translateY(-6px); }
+    75% { transform: translateY(6px); }
+  }
+  .chapter-mascot[data-flying] [data-glint] { animation: piko-glint 960ms steps(12, end) infinite; }
+  .chapter-mascot[data-flying] [data-glint]:last-child { animation-delay: -480ms; }
+  @keyframes piko-glint {
+    0% { transform: translateX(8px); opacity: 0; }
+    20%, 65% { opacity: 1; }
+    100% { transform: translateX(80px); opacity: 0; }
+  }
+}
 .mascot-play {
   display: none; position: absolute; inset: -5% 0 5% 12%; border-radius: 32%;
   padding: 0; border: 0; background: transparent; cursor: pointer; pointer-events: auto;
