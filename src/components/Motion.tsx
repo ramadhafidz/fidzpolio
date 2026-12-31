@@ -10,12 +10,18 @@ import { pixelMask } from './pixelMask';
 import { animateBurst } from './portraitBurst';
 import { animateChapterMascot, enableMascotInteraction } from './ScrollMascot';
 
-function revealTitle(heading: HTMLElement, timeline: gsap.core.Timeline, at = 0, speed = 1) {
-  const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span' });
-  gsap.set(chars, { yPercent: 75, rotation: 8, opacity: 0, transformOrigin: 'left bottom' });
+function revealTitle(
+  heading: HTMLElement, timeline: gsap.core.Timeline, at = 0,
+  { duration = 0.32, stagger = 0.18 } = {},
+) {
+  const bio = heading.id === 'about-title';
+  const { chars } = SplitText.create(heading, { type: 'words,chars', tag: 'span', charsClass: 'title-char' });
+  gsap.set(chars, {
+    yPercent: bio ? 40 : 75, rotation: bio ? 0 : 8, opacity: 0, transformOrigin: 'left bottom',
+  });
   timeline.to(chars, {
     yPercent: 0, rotation: 0, opacity: 1,
-    stagger: { amount: 0.18 / speed }, duration: 0.32 / speed, ease: 'power3.out',
+    stagger: { amount: stagger }, duration, ease: 'power3.out',
   }, at);
 }
 
@@ -165,17 +171,28 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
     sequence.to(panels, {
       xPercent: (i) => (i - index) * 100, duration: transition.end - transition.start, ease: weighted ? glide : sine,
     }, start);
-    // Let the title lead, with the artwork settling as the panel stops.
     const heading = panel.querySelector('h2');
+    const entries = panel.querySelectorAll('[data-entry]');
+    gsap.set(entries, { y: 32, opacity: 0 });
+    const portrait = panel.querySelector<HTMLElement>('.portrait');
+    if (portrait && heading) {
+      revealPortrait(portrait, sequence, start);
+      // The bio enters from the far column. Let the flash lead, then bring
+      // each letter up as it crosses the right edge of the viewport.
+      const end = index - 1 + transition.end;
+      revealTitle(heading, sequence, end - 0.38, { duration: 0.16, stagger: 0.22 });
+      sequence.to(entries, {
+        y: 0, opacity: 1, stagger: { amount: 0.135 }, duration: 0.18, ease: 'power2.out',
+      }, end - 0.33);
+      return;
+    }
     const playground = panel.classList.contains('playground');
     if (heading) {
       // Give the barrel roll room before the two-line Playground title rises.
-      if (playground) revealTitle(heading, sequence, start + 0.59, 2.5);
+      if (playground) revealTitle(heading, sequence, start + 0.59, { duration: 0.128, stagger: 0.072 });
       else revealTitle(heading, sequence, start + 0.23);
     }
-    const portrait = panel.querySelector<HTMLElement>('.portrait');
-    if (portrait) revealPortrait(portrait, sequence, start);
-    else animateChapterMascot(panel, sequence, start);
+    animateChapterMascot(panel, sequence, start);
     const cover = panel.querySelector('.project-preview:first-of-type .art');
     // The preview sits in the right column. Let its edge enter the viewport first.
     if (cover) revealPixels(cover, sequence, start + 0.52, 0.38, 'sine.inOut');
@@ -184,8 +201,6 @@ function animateChapters(container: HTMLElement, weighted: boolean) {
       rotation: 6, y: 48, opacity: 0, scale: 0.95, transformOrigin: 'right bottom',
       duration: 0.32, ease: 'power3.out',
     }, start + 0.45);
-    const entries = panel.querySelectorAll('[data-entry]');
-    gsap.set(entries, { y: 32, opacity: 0 });
     sequence.to(entries, {
       y: 0, opacity: 1, stagger: 0.045, duration: playground ? 0.19 : 0.28, ease: 'power2.out',
     }, start + (playground ? 0.6 : 0.38));
@@ -287,7 +302,7 @@ export function Motion() {
         // A stacked project list can span several screens. Reveal each item locally.
         const groups = conditions.stacked
           ? 'h2, .project-preview, [data-entry]:not(.project-option), .crt'
-          : '[data-reveal]';
+          : '[data-reveal], .bio h2, .bio [data-entry]';
         chapters.querySelectorAll<HTMLElement>(groups).forEach(revealSection);
 
         // The browser may leave part of a tall preview below the viewport on Tab.

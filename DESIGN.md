@@ -243,6 +243,8 @@ Reveal the first project preview with a stepped edge as the index arrives. The f
 
 Give the portrait its own violet pixel speech bubble on the left. On phones, center the bubble above the introduction. Clip the shirt to the bubble including its stepped tail and let the hair extend above it. Set the entire “Hi, I’m Hafidz.” heading in upright Archivo 900 with the name in violet. Size it to the bio column and reveal it letter by letter.
 
+In the horizontal layout, let Piko’s flash lead. Start the upright letters rising when the bio column enters view, 62% of the way from Playground to About. Bring in the lead, supporting paragraph, education and actions in reading order. Finish as the panel settles and reverse with the scroll. In vertical layouts, reveal each group once as it enters the viewport.
+
 Keep the [pixel burst](src/components/portraitBurst.ts) silent and tied to scroll progress. Squash Piko as the fuse burns down, then snap into one lime and gold flash. A violet shockwave expands past the flash as fragments fly outward at different speeds. Keep the page steady. As each piece lands it uncovers its own cell of the actual artwork. Assemble the eyes together, then the hair, shoulders and bubble. Reverse along the same paths when scrolling back. Show the finished portrait immediately with reduced motion.
 
 Use only [The Creative Developer](public/portraits/hafidz.webp) for About. Unlocking Channel 00 changes the lime sparkle into a heart without changing the portrait. A manual selection takes priority. The SVG filter in [AboutPortrait](src/components/AboutPortrait.tsx) keys out the neutral studio backdrop.

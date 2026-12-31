@@ -305,11 +305,21 @@ async function checkPlaygroundScroll(browser) {
     await fuseLit();
     await move(.59);
     await airborne();
+    const lead = page.locator('.bio-lead');
+    assert.equal(await lead.evaluate(el => getComputedStyle(el).opacity), '0', 'Bio started before the column entered');
     await move(.75);
     const assembling = () => page.waitForFunction(() =>
       document.querySelector('#portrait-assembly path').getAttribute('d') &&
       document.querySelector('.portrait-burst [data-pieces]').getAttribute('d'));
     await assembling();
+    // The name is still rising when the lead appears. Actions follow last.
+    await page.waitForFunction(() => {
+      const letters = document.querySelectorAll('#about-title .title-char');
+      const lead = document.querySelector('.bio-lead');
+      return lead.getBoundingClientRect().left < innerWidth && Number(getComputedStyle(lead).opacity) > 0 &&
+        letters[0].getBoundingClientRect().top < letters[letters.length - 1].getBoundingClientRect().top &&
+        getComputedStyle(document.querySelector('.bio-actions')).opacity === '0';
+    });
     // Let ScrollTrigger's debounced resize refresh seek back to this frame.
     await page.setViewportSize({ width: 1920, height: 1076 });
     await page.waitForTimeout(350);
@@ -318,6 +328,7 @@ async function checkPlaygroundScroll(browser) {
     await airborne();
     await move(.48);
     await fuseLit();
+    assert.equal(await lead.evaluate(el => getComputedStyle(el).opacity), '0', 'Bio did not reverse with scrolling');
     await move(1);
     await page.waitForFunction(() =>
       Math.abs(document.querySelector('.about-chapter').getBoundingClientRect().x) < .01 &&
@@ -325,6 +336,7 @@ async function checkPlaygroundScroll(browser) {
     assert.equal(await page.locator('.portrait-art').evaluate(el => getComputedStyle(el).clipPath), 'none');
     await page.locator('.portrait-burst').waitFor({ state: 'hidden' });
     await page.locator('.portrait-seed').waitFor({ state: 'hidden' });
+    assert.equal(await page.locator('.bio-actions').evaluate(el => getComputedStyle(el).opacity), '1');
     const photo = page.locator('.portrait-photo');
     const box = await photo.boundingBox();
     const point = (x, y) => [box.x + box.width * x / 100, box.y + box.width * y / 100];

@@ -110,7 +110,7 @@ export default function HomePage() {
 
         <div id="about" className="chapter-anchor" />
         <section className="chapter about-chapter" aria-labelledby="about-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <div className="feature-grid">
               <AboutPortrait />
               <div className="bio">
@@ -123,15 +123,15 @@ export default function HomePage() {
                 {studies.some(study => study.slug === 'nixos-pulse') && (
                   <p data-entry>I wrote <Link href="/work/nixos-pulse/">nixos-pulse</Link> so my AI agent could check memory and disk space before suggesting a NixOS rebuild.</p>
                 )}
-                <div className="bio-end" data-entry>
-                  <div className="education">
+                <div className="bio-end">
+                  <div className="education" data-entry>
                     <div className="bio-byline mono">
                       <span>Informatics · Semester 7</span>
                       <span>Indonesia</span>
                     </div>
                     Universitas Sultan Ageng Tirtayasa
                   </div>
-                  <div className="bio-actions">
+                  <div className="bio-actions" data-entry>
                     <a className="button" href="#contact">Let’s talk <ActionIcon name="down" /></a>
                     <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                   </div>
