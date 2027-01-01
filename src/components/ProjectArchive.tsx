@@ -25,6 +25,7 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
   const start = (current - 1) * archivePageSize;
   const visible = matches.slice(start, start + archivePageSize);
   const results = useRef<HTMLUListElement>(null);
+  const latest = useRef<URLSearchParams | null>(null);
 
   useLayoutEffect(() => {
     // History traversal can restore the scroll offset against the unfiltered grid.
@@ -38,16 +39,19 @@ function Archive({ projects, page, query }: Props & { query: URLSearchParams }) 
   if (year) params.set('year', year);
 
   function update(changes: Record<string, string>) {
-    // replaceState updates the URL before React commits the previous selection.
-    const next = new URLSearchParams(location.search);
+    // Track the latest params synchronously so rapid clicks (clear, then
+    // switch layout) cannot resurrect a filter the previous click removed.
+    const next = new URLSearchParams(latest.current ?? params);
     for (const [key, value] of Object.entries(changes)) {
       if (value) next.set(key, value);
       else next.delete(key);
     }
     const destination = 'view' in changes ? current : 1;
     const href = archivePath(destination) + (next.size ? '?' + next : '');
-    if (destination !== page) router.replace(href, { scroll: false });
-    else window.history.replaceState(null, '', href);
+    // router.replace keeps useSearchParams in sync; replaceState left the
+    // filter params stale, so project links lost the active category/year.
+    latest.current = next;
+    router.replace(href, { scroll: false });
   }
 
   function pageHref(destination: number) {

@@ -13,8 +13,8 @@ const piko: Record<string, Fact> = {
     id: 'Halo! Aku Piko, teman piksel Hafidz. Mau tahu tentang proyek atau CV Hafidz?',
   },
   identity: {
-    en: 'I’m Piko, your guide to this portfolio. Hafidz Ramadhan is the software developer behind it. My playful pixel form turns geometric when I’m thinking.',
-    id: 'Aku Piko, pemandumu di portofolio ini. Hafidz Ramadhan adalah pengembang perangkat lunak di baliknya. Saat santai aku berbentuk piksel, lalu berubah jadi geometris saat fokus.',
+    en: 'I’m Piko, your guide to this portfolio. Hafidz Ramadhan is the software developer behind it.',
+    id: 'Aku Piko, pemandumu di portofolio ini. Hafidz Ramadhan adalah pengembang perangkat lunak di baliknya.',
     actions: [{ type: 'cv' }],
   },
   model: {
