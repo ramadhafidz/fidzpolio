@@ -66,7 +66,7 @@ function Output({ command, projects, found }: { command: string; projects: Proje
     case 'neofetch':
       return <div className={styles.profile}>
         <svg viewBox="328 -2 84 90" fill="currentColor" aria-hidden="true"><Mascot pixel /></svg>
-        <div><strong>{site.owner}</strong><br />{site.role}<br />Indonesia · NixOS</div>
+        <div><strong>{site.owner}</strong><br />{site.role}<br />Indonesia</div>
       </div>;
     case 'pikoos':
       return found.has('hunter')
@@ -144,7 +144,7 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
             <input id="channel-command" aria-label="Terminal command" value={draft} maxLength={64}
               placeholder="Type help" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
               onChange={event => { setDraft(event.target.value); setCursor(undefined); }} onKeyDown={recall} />
-            <button type="submit" disabled={!draft.trim()} aria-label="Run command">↵</button>
+            <button type="submit" disabled={!draft.trim()} aria-label="Run command"><span>Run</span><span aria-hidden="true">↵</span></button>
           </form>
         </div>
         <div className="crt-controls mono">

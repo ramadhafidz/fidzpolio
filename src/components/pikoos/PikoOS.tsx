@@ -125,7 +125,7 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
         <div><b>guest@pikoos</b></div>
         <div>OS: PikoOS 1.0 (Pixel Hunter)</div>
         <div>Host: {site.brand} static export</div>
-        <div>Shell: piko-sh · NixOS aesthetic</div>
+        <div>Shell: piko-sh</div>
         <div>Badges: <span className="piko-term-gold">5/5 unlocked</span></div>
         <div>WM: notch-smart desktop</div>
       </div>
@@ -244,7 +244,7 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
           onChange={event => { setDraft(event.target.value); setCursor(undefined); }}
           onKeyDown={onKeyDown}
         />
-        <button type="submit" aria-label="Run command">↵</button>
+        <button type="submit" disabled={!draft.trim()} aria-label="Run command"><span>Run</span><span aria-hidden="true">↵</span></button>
       </form>
       <div className="piko-term-chips" role="group" aria-label="Quick commands">
         {['neofetch', 'ls', 'achievements', 'open game', 'help'].map(cmd => (
