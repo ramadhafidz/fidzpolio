@@ -924,6 +924,8 @@ async function checkPikoOS(browser) {
 
   const locked = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce' });
   try {
+    // Pin daytime so the locked-state check stays stable between 00:00 and 03:59.
+    await locked.page.clock.setFixedTime(new Date(2026, 0, 1, 12).getTime());
     await locked.page.goto(origin + '/pikoos/');
     await locked.page.getByText('Locked · 0/5 achievements found').waitFor();
     assert.equal(await locked.page.getByRole('link', { name: /Back to portfolio/ }).getAttribute('href'), '/#playground');
@@ -991,6 +993,67 @@ async function checkPikoOS(browser) {
     await mob.page.close();
   }
   console.log('Passed PikoOS gate, desktop apps, dock, game, accessibility and mobile layout');
+}
+
+async function checkPikoConsole(browser) {
+  const { page, errors } = await openPage(browser, { width: 1440, height: 900, reducedMotion: 'reduce' });
+  try {
+    await page.goto(origin + '/#playground');
+    await page.waitForFunction(() => Boolean(window.piko));
+    const result = await page.evaluate(() => {
+      const api = window.piko;
+      if (!api) return { ok: false, reason: 'missing window.piko' };
+      api.help();
+      const badUnlock = api.unlock('invalid');
+      const one = api.unlock('night');
+      const afterOne = api.status().achievements;
+      const all = api.unlockAll();
+      api.channel00();
+      const moodSet = api.mood('asleep');
+      const moodDom = document.body.dataset.piko;
+      const badMood = api.mood('invalid');
+      const moodReset = api.mood('reset');
+      const badScore = api.score(-5);
+      const scoreOk = api.score(777);
+      const savedScore = localStorage.getItem('fidzpolio.pikoos.catch.best');
+      const muted = api.tvMute(true);
+      const savedMute = localStorage.getItem('fidzpolio.tvMuted');
+      const beforeReset = api.status();
+      api.reset();
+      const afterReset = api.status();
+      return {
+        ok: true, badUnlock, one, afterOne, all, moodSet, moodDom, badMood, moodReset,
+        badScore, scoreOk, savedScore, muted, savedMute, beforeReset, afterReset,
+        domAfterReset: document.body.dataset.piko ?? null,
+      };
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.badUnlock, false);
+    assert.equal(result.one, true);
+    assert.deepEqual(result.afterOne, ['night']);
+    assert.equal(result.all.length, 5);
+    assert(result.all.includes('hunter'));
+    assert.equal(result.moodSet, 'asleep');
+    assert.equal(result.moodDom, 'asleep');
+    assert.equal(result.badMood, 'asleep');
+    assert.equal(result.moodReset, 'idle');
+    assert.equal(result.badScore, false);
+    assert.equal(result.scoreOk, true);
+    assert.equal(result.savedScore, '777');
+    assert.equal(result.muted, true);
+    assert.equal(result.savedMute, 'true');
+    assert.equal(result.beforeReset.channel00, true);
+    assert.deepEqual(result.afterReset.achievements, []);
+    assert.equal(result.afterReset.channel00, false);
+    assert.equal(result.afterReset.signalCatchBest, 0);
+    assert.equal(result.afterReset.tvMuted, false);
+    assert.equal(result.domAfterReset, null);
+    await page.locator('[data-terminal-log]').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed window.piko browser console helper checks');
 }
 
 async function checkPlaygroundAndGuide(browser) {
@@ -1390,6 +1453,7 @@ try {
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkAchievements(browser);
   await checkPikoOS(browser);
+  await checkPikoConsole(browser);
   await checkPlaygroundAndGuide(browser);
   await checkPikoReactions(browser);
   await checkContactFooter(browser);

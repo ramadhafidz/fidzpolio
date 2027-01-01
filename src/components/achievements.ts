@@ -11,12 +11,13 @@ export const badges = [
   { key: 'hunter', title: 'Pixel Hunter', hint: `Find all ${secrets.length}` },
 ] as const;
 
-type Key = typeof secrets[number]['key'];
+export type AchievementKey = typeof secrets[number]['key'];
 const prefix = 'fidzpolio.achievements.';
-const memory = new Set<Key>();
+const memory = new Set<AchievementKey>();
 const changed = 'fidzpolio:achievement';
+export const achievementKeys = secrets.map(secret => secret.key);
 
-function earned(key: Key) {
+function earned(key: AchievementKey) {
   try {
     return memory.has(key) || localStorage.getItem(prefix + key) === '1';
   } catch {
@@ -24,7 +25,7 @@ function earned(key: Key) {
   }
 }
 
-export function unlock(key: Key) {
+export function unlock(key: AchievementKey) {
   if (earned(key)) return;
   try {
     // Independent flags let two tabs discover different secrets at the same time.
@@ -33,6 +34,22 @@ export function unlock(key: Key) {
     memory.add(key);
   }
   window.dispatchEvent(new Event(changed));
+}
+
+export function resetAchievements() {
+  memory.clear();
+  for (const { key } of secrets) {
+    try {
+      localStorage.removeItem(prefix + key);
+    } catch {
+      // Ignore storage restrictions.
+    }
+  }
+  window.dispatchEvent(new Event(changed));
+}
+
+export function getAchievementSnapshot() {
+  return [...collection()];
 }
 
 function collection() {

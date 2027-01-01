@@ -2,7 +2,8 @@
 
 import { ActionIcon } from '@/components/ActionIcon';
 import { unlock, watchNight } from './achievements';
-import { createContext, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
+import { PikoConsole } from './PikoConsole';
+import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
 export type IdeaGlyph = 'lightbulb' | 'bug' | 'terminal' | 'check';
 type Screen = 'preview' | 'terminal' | null;
@@ -52,7 +53,7 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('popstate', restoreChannel);
   }, []);
 
-  function discover(next: IdeaGlyph) {
+  const discover = useCallback((next: IdeaGlyph) => {
     setGlyph(next);
     // The bulb is emitted only when the fixed sequence wraps back to “ideas”.
     if (next === 'lightbulb') {
@@ -64,16 +65,21 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
         // The in-memory unlock also works with browser storage disabled.
       }
     } else if (next === 'terminal' || next === 'check') {
-      tune(unlocked ? 'terminal' : 'preview');
+      tune(prev => (unlocked || prev === 'terminal' ? 'terminal' : 'preview'));
     }
-  }
+  }, [unlocked]);
 
   function selectChannel(slug: string) {
     setSelected(slug);
     tune(null);
   }
 
-  return <Context value={{ glyph, unlocked, screen, channel, selectChannel, discover, tune }}>{children}</Context>;
+  return (
+    <Context value={{ glyph, unlocked, screen, channel, selectChannel, discover, tune }}>
+      <PikoConsole openChannel00={discover} />
+      {children}
+    </Context>
+  );
 }
 
 export function useDiscovery() {
