@@ -18,6 +18,12 @@ async function staticFile(route, root) {
   return route.fulfill({ path });
 }
 
+async function waitForHome(page) {
+  // Hydration enables the hero button. The intro clears data-wake when its
+  // transforms finish or are skipped, including on reduced-motion visits.
+  await page.locator('html:not([data-wake]) .hero__idea:enabled').waitFor({ state: 'attached', timeout: 10000 });
+}
+
 async function layout(page) {
   await page.evaluate(() => document.fonts.ready);
   return page.locator('.brand, .hero__title, .hero__aside, .chapter, .site-footer').evaluateAll(nodes =>
@@ -68,14 +74,14 @@ async function check(browser, width, height, motion = 'no-preference') {
   });
 
   await page.goto(site);
-  await page.waitForTimeout(motion === 'reduce' ? 200 : 2000);
+  await waitForHome(page);
   assert.equal(calls, 0);
   const initial = await layout(page);
   if (existsSync(output + '/baseline/index.html')) {
     const before = await browser.newPage(options);
     await before.route('**/*', route => staticFile(route, output + '/baseline'));
     await before.goto(site);
-    await before.waitForTimeout(motion === 'reduce' ? 200 : 2000);
+    await waitForHome(before);
     assert.deepEqual(initial, await layout(before));
     await before.close();
   }
@@ -222,7 +228,7 @@ async function check(browser, width, height, motion = 'no-preference') {
   }
   down = true;
   await page.reload();
-  await page.waitForTimeout(1900);
+  await waitForHome(page);
   await launcher.click();
   await mood('sleepy');
   const linkedinLink = panel.getByRole('link', { name: /LinkedIn/ });
