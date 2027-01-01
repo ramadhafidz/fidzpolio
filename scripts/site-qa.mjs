@@ -43,7 +43,7 @@ function checkExport() {
   }
 
   const home = readFileSync(resolve(root, 'index.html'), 'utf8').split('</head>')[0];
-  assert(home.includes('<title>Hafidz Ramadhan · fidzpolio</title>'));
+  assert(home.includes('<title>Hafidz Ramadhan · Developer</title>'));
   for (const tag of ['property="og:title"', 'name="twitter:title"']) {
     assert(home.includes(tag + ' content="Hafidz Ramadhan · Software Developer"'));
   }
@@ -1308,7 +1308,7 @@ async function checkBrowserTabs(browser) {
     await input.fill('sudo su');
     await input.press('Enter');
     await page.waitForFunction(before => document.querySelector('link[rel="icon"]').getAttribute('href') !== before, terminal);
-    assert.equal(await page.title(), 'Hafidz Ramadhan · fidzpolio');
+    assert.equal(await page.title(), 'Hafidz Ramadhan · Developer');
     await page.evaluate(() => window.piko.mood('reset'));
     await page.getByRole('button', { name: 'Exit terminal' }).click();
     assert.equal(await expectIcon('<ellipse'), dark);
@@ -1385,7 +1385,7 @@ async function checkPikoReactions(browser) {
     await page.clock.fastForward(30000);
     assert.equal(await mood(), null);
     assert.equal(await icon.getAttribute('href'), asleep);
-    assert.equal(await page.title(), 'Hafidz Ramadhan · fidzpolio');
+    assert.equal(await page.title(), 'Hafidz Ramadhan · Developer');
     await page.evaluate(() => {
       delete document.hidden;
       document.dispatchEvent(new Event('visibilitychange'));
