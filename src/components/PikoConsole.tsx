@@ -5,8 +5,8 @@ import { useRouter } from 'next/navigation';
 import { achievementKeys, getAchievementSnapshot, resetAchievements, unlock, type AchievementKey } from './achievements';
 import type { IdeaGlyph } from './Discovery';
 
-type Mood = 'sleepy' | 'asleep' | 'wake' | 'wide' | 'yawn';
-const MOODS: readonly Mood[] = ['sleepy', 'asleep', 'wake', 'wide', 'yawn'];
+type Mood = 'sleepy' | 'asleep' | 'wake' | 'wide' | 'yawn' | 'suspect';
+const MOODS: readonly Mood[] = ['sleepy', 'asleep', 'wake', 'wide', 'yawn', 'suspect'];
 
 const CHANNEL_KEY = 'fidzpolio.channel00';
 const INTRO_KEY = 'fidzpolio.piko-intro';

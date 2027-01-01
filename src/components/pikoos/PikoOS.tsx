@@ -8,6 +8,10 @@ import { cv } from '@/data/portfolio';
 import { site } from '@/data/site';
 import { Mascot } from '@/components/Mascot';
 import { badges, useAchievements } from '@/components/achievements';
+import { triggerPikoReaction } from '@/components/pikoReactions';
+import { autocompleteTerminal, resolveTerminalCommand, type TerminalResult } from '@/components/terminal/commands';
+import { SharedOutput } from '@/components/terminal/SharedOutput';
+import { MatrixRain } from '@/components/terminal/TerminalWidgets';
 import { APP_META, DOCK_APPS, PIKOOS_BADGES, PIXEL_ICONS, PROJECT_COLORS, WALLPAPER_ORDER, WALLPAPERS, type AppId, type WallpaperId } from './data';
 import { SignalCatch } from './SignalCatch';
 import { Wallpaper } from './Wallpaper';
@@ -105,18 +109,28 @@ function Clock() {
   );
 }
 
-function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
+function TerminalApp({ studies, openApp, closeSelf, setWallpaper, replayBoot }: {
+  studies: StudySummary[];
   openApp: (id: AppId) => void;
   closeSelf: () => void;
   setWallpaper: (id: WallpaperId) => void;
   replayBoot: () => void;
 }) {
+  const found = useAchievements();
   const [draft, setDraft] = useState('');
+  const [cwd, setCwd] = useState('~');
+  const [matrix, setMatrix] = useState(false);
   const [history, setHistory] = useState<string[]>(['neofetch']);
   const [cursor, setCursor] = useState<number>();
   const unfinished = useRef('');
   const nextId = useRef(1);
+  const bootTime = useRef(0);
   const logRef = useRef<HTMLDivElement>(null);
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    bootTime.current = Date.now();
+  }, []);
 
   const renderNeofetch = () => (
     <div className="piko-term-profile">
@@ -138,70 +152,97 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
     if (logRef.current) logRef.current.scrollTop = logRef.current.scrollHeight;
   }, [lines]);
 
-  function evaluate(raw: string): ReactNode {
-    const [head, ...rest] = raw.split(/\s+/);
-    const arg = rest.join(' ');
-    switch (head) {
-      case 'neofetch':
-        return renderNeofetch();
-      case 'help':
-        return (
-          <>
-            <div>neofetch · whoami · skills · ls · cat note.txt · achievements · open &lt;app&gt; · wallpaper &lt;night|crt|cream|dusk&gt; · date · uname -a · clear · reboot · exit</div>
-            <div className="piko-term-muted">Apps: terminal, files, cv, note, game, wallpaper, badges</div>
-          </>
-        );
-      case 'whoami':
-        return `${site.owner} — software developer from Indonesia building web apps, read-only AI tools, and custom Linux desktops.`;
-      case 'skills':
-        return <>Web · Laravel, PHP, TypeScript, React, Next.js<br />Tools · Go, Python, MCP<br />Systems · NixOS, Debian, Docker, Tailscale</>;
-      case 'ls':
-        return <div className="piko-term-grid"><span>projects/</span><span>cv.md</span><span>note.txt</span><span>signal-catch.exe</span><span>wallpaper.conf</span><span>badges.log</span></div>;
-      case 'achievements':
-        return PIKOOS_BADGES.map(b => <div key={b.key} className={b.meta ? 'piko-term-gold' : undefined}>[✓] {b.title}</div>);
-      case 'date':
-        return `${new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }).format(new Date())} WIB`;
-      case 'uname':
-        return 'PikoOS 1.0.0 fidzpolio-x86_64 Nix-inspired-static';
-      case 'cat':
-        if (arg === 'note.txt') { openApp('note'); return 'Opening note.txt...'; }
-        if (arg === 'cv.txt' || arg === 'cv.md') { openApp('cv'); return 'Opening cv.md...'; }
-        return `cat: ${arg || '(missing)'}: try note.txt or cv.md`;
-      case 'wallpaper':
-        if (arg in WALLPAPERS) {
-          const next = arg as WallpaperId;
-          setWallpaper(next);
-          return <>Wallpaper set to <b>{WALLPAPERS[next].name}</b>.</>;
-        }
-        return `Available: ${WALLPAPER_ORDER.join(', ')}`;
-      case 'open': {
-        const map: Record<string, AppId> = {
-          files: 'files', projects: 'files', cv: 'cv', note: 'note',
-          game: 'game', catch: 'game', wallpaper: 'wallpaper', badges: 'badges', terminal: 'terminal',
-        };
-        if (arg in map) { openApp(map[arg]); return `Launching ${map[arg]}...`; }
-        return 'Try: open files | open cv | open note | open game | open wallpaper | open badges';
+  const stopMatrix = useCallback(() => {
+    setMatrix(false);
+    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
+  }, []);
+
+  function renderResult(result: TerminalResult, historySnapshot: string[]): ReactNode {
+    if (result.kind === 'builtin') {
+      switch (result.name) {
+        case 'neofetch':
+          return renderNeofetch();
+        case 'help':
+          return (
+            <>
+              <div>neofetch · whoami · skills · ls · cat note.txt · achievements · open &lt;app&gt; · wallpaper &lt;night|crt|cream|dusk&gt; · date · clear · reboot · exit</div>
+              <div className="piko-term-muted">Apps: terminal, files, cv, note, game, wallpaper, badges</div>
+            </>
+          );
+        case 'whoami':
+          return `${site.owner} — software developer from Indonesia building web apps, read-only AI tools, and custom Linux desktops.`;
+        case 'skills':
+          return <>Web · Laravel, PHP, TypeScript, React, Next.js<br />Tools · Go, Python, MCP<br />Systems · NixOS, Debian, Docker, Tailscale</>;
+        case 'projects':
+          return <div className="piko-term-grid">{studies.map(s => (
+            <Link key={s.slug} href={`/work/${s.slug}/`} style={{ color: 'var(--c-lime)', textDecoration: 'underline' }}>{s.title} →</Link>
+          ))}</div>;
+        case 'achievements':
+          return PIKOOS_BADGES.map(b => <div key={b.key} className={b.meta ? 'piko-term-gold' : undefined}>[✓] {b.title}</div>);
+        case 'pikoos':
+          return 'Already running PikoOS 1.0.';
+        default:
+          break;
       }
-      case 'reboot':
-        replayBoot();
-        return 'Rebooting PikoOS...';
-      default:
-        return <>Unknown command: <b>{head}</b>. Type <b>help</b>.</>;
     }
+    return <SharedOutput result={result} found={found} history={historySnapshot} />;
   }
 
   function run(raw: string) {
     const clean = raw.trim();
-    const cmd = clean.toLowerCase();
-    if (!cmd) return;
+    if (!clean) return;
     setDraft('');
     setCursor(undefined);
-    setHistory(prev => [...prev.slice(-29), cmd]);
-    if (cmd === 'clear') { setLines([]); return; }
-    if (cmd === 'exit') { closeSelf(); return; }
-    const id = nextId.current++;
-    const body = evaluate(cmd);
-    setLines(prev => [...prev.slice(-29), { id, cmd: clean, body }]);
+    const nextHistory = [...history.slice(-29), clean];
+    setHistory(nextHistory);
+
+    const result = resolveTerminalCommand(clean, {
+      env: 'pikoos',
+      cwd,
+      projects: studies,
+      found,
+      history: nextHistory,
+      uptimeMs: Date.now() - (bootTime.current || Date.now()),
+    });
+
+    if (result.kind === 'clear') { setLines([]); return; }
+    if (result.kind === 'exit') { closeSelf(); return; }
+    if (result.kind === 'reboot') {
+      replayBoot();
+      setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: 'Rebooting PikoOS...' }]);
+      return;
+    }
+    if (result.kind === 'cmatrix') {
+      setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: <span className="piko-term-muted">Running cmatrix... press Esc or Stop to exit.</span> }]);
+      setMatrix(true);
+      return;
+    }
+    if (result.kind === 'sudo') {
+      triggerPikoReaction('suspect', 2800);
+    }
+    if (result.kind === 'cwd') {
+      setCwd(result.cwd);
+      setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: <span className="piko-term-muted">{result.cwd}</span> }]);
+      return;
+    }
+    if (result.kind === 'open') {
+      openApp(result.app);
+      setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: result.message }]);
+      return;
+    }
+    if (result.kind === 'wallpaper') {
+      if (result.arg in WALLPAPERS) {
+        const next = result.arg as WallpaperId;
+        setWallpaper(next);
+        setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: <>Wallpaper set to <b>{WALLPAPERS[next].name}</b>.</> }]);
+      } else {
+        setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: `Available: ${WALLPAPER_ORDER.join(', ')}` }]);
+      }
+      return;
+    }
+
+    const body = renderResult(result, nextHistory);
+    setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body }]);
   }
 
   function onSubmit(event: FormEvent) {
@@ -210,7 +251,37 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing || (event.key !== 'ArrowUp' && event.key !== 'ArrowDown')) return;
+    if (event.nativeEvent.isComposing) return;
+    if (event.ctrlKey && event.key.toLowerCase() === 'l') {
+      event.preventDefault();
+      setLines([]);
+      return;
+    }
+    if (event.ctrlKey && event.key.toLowerCase() === 'c') {
+      event.preventDefault();
+      setDraft('');
+      setCursor(undefined);
+      return;
+    }
+    if (event.key === 'Tab' && draft.trim()) {
+      event.preventDefault();
+      const completed = autocompleteTerminal(draft, {
+        env: 'pikoos',
+        cwd,
+        projects: studies,
+        found,
+        history,
+        uptimeMs: Date.now() - (bootTime.current || Date.now()),
+      });
+      if (completed.next !== draft) {
+        setDraft(completed.next);
+        setCursor(undefined);
+      } else if (completed.matches?.length) {
+        setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: draft, body: <span className="piko-term-muted">{completed.matches!.join('  ')}</span> }]);
+      }
+      return;
+    }
+    if (event.key !== 'ArrowUp' && event.key !== 'ArrowDown') return;
     event.preventDefault();
     if (cursor === undefined) unfinished.current = draft;
     const next = Math.min(history.length, Math.max(0, (cursor ?? history.length) + (event.key === 'ArrowUp' ? -1 : 1)));
@@ -231,6 +302,7 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
       <form className="piko-term-form" onSubmit={onSubmit}>
         <label htmlFor="piko-cmd" aria-hidden="true">$</label>
         <input
+          ref={inputRef}
           id="piko-cmd"
           type="text"
           value={draft}
@@ -251,6 +323,7 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
           <button key={cmd} type="button" onClick={() => run(cmd)}>{cmd}</button>
         ))}
       </div>
+      {matrix && <MatrixRain onStop={stopMatrix} />}
     </div>
   );
 }
@@ -696,7 +769,7 @@ export function PikoOS({ studies, cvHtml }: { studies: StudySummary[]; cvHtml: s
   const renderApp = (id: AppId) => {
     switch (id) {
       case 'terminal':
-        return <TerminalApp openApp={openApp} closeSelf={() => closeApp('terminal')} setWallpaper={setWallpaper} replayBoot={replayBoot} />;
+        return <TerminalApp studies={studies} openApp={openApp} closeSelf={() => closeApp('terminal')} setWallpaper={setWallpaper} replayBoot={replayBoot} />;
       case 'files':
         return <ExplorerApp studies={studies} openApp={openApp} />;
       case 'cv':

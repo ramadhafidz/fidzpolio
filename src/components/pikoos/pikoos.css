@@ -432,6 +432,8 @@ body:has(.pikoos-root) .site-main {
 /* Terminal */
 .piko-term {
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
   display: grid;
   grid-template-rows: minmax(0, 1fr) auto auto;
   background: var(--os-crt-bg);
@@ -446,7 +448,7 @@ body:has(.pikoos-root) .site-main {
   pointer-events: none;
   background: repeating-linear-gradient(transparent 0 3px, #10101424 3px 4px);
 }
-.piko-term-log { padding: 0.75rem 0.9rem; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--c-lime) transparent; }
+.piko-term-log { min-height: 0; padding: 0.75rem 0.9rem; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--c-lime) transparent; }
 .piko-term-entry + .piko-term-entry { margin-top: 0.75rem; }
 .piko-term-cmd { color: var(--c-lime); margin-bottom: 0.25rem; }
 .piko-term-profile { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }

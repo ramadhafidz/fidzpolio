@@ -1,3 +1,13 @@
+export type PikoExpression = 'sleepy' | 'asleep' | 'wake' | 'wide' | 'yawn' | 'suspect';
+const REACT_EVENT = 'fidzpolio:piko-react';
+
+export function triggerPikoReaction(expression: PikoExpression, duration = 2800) {
+  if (typeof window === 'undefined') return;
+  window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: { expression, duration } }));
+  // Fallback when enablePikoReactions() is not mounted (e.g. /pikoos/).
+  if (document.body.dataset.piko !== expression) document.body.dataset.piko = expression;
+}
+
 // One clock for the launcher and chapter faces. The chat panel owns its own moods.
 export function enablePikoReactions() {
   const { body } = document;
@@ -10,7 +20,7 @@ export function enablePikoReactions() {
   let scrollAt = -Infinity;
   let scrollY = window.scrollY;
 
-  function react(expression?: 'sleepy' | 'asleep' | 'wake' | 'wide' | 'yawn', duration?: number) {
+  function react(expression?: PikoExpression, duration?: number) {
     window.clearTimeout(reactionTimer);
     if (!expression) {
       delete body.dataset.piko;
@@ -77,10 +87,18 @@ export function enablePikoReactions() {
     }
   }
 
+  function onReact(event: Event) {
+    const detail = (event as CustomEvent<{ expression?: PikoExpression; duration?: number }>).detail;
+    if (!detail?.expression) return;
+    lastInput = performance.now();
+    react(detail.expression, detail.duration ?? 2800);
+  }
+
   window.addEventListener('pointermove', activity, options);
   window.addEventListener('pointerdown', activity, options);
   window.addEventListener('keydown', activity, options);
   window.addEventListener('scroll', scroll, options);
+  window.addEventListener(REACT_EVENT, onReact, { signal: listeners.signal });
   document.addEventListener('visibilitychange', visibility, options);
   if (!document.hidden) checkIdle();
   return () => {

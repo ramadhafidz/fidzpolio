@@ -42,6 +42,15 @@
     & [data-expression] { animation: piko-squint 1400ms ease-in-out; }
     & [data-yawn] { animation: piko-yawn 1400ms ease-in-out; }
   }
+  [data-piko=suspect] [data-reactive] {
+    & [data-feeler] { transform: rotate(-16deg); transition-duration: 220ms; }
+    & [data-expression] { animation: piko-sideeye 2800ms var(--ease-out); }
+  }
+  @keyframes piko-sideeye {
+    0% { transform: translateX(0); }
+    12%, 82% { transform: translateX(4px); }
+    100% { transform: translateX(0); }
+  }
   @keyframes piko-doze {
     0%, 100% { transform: translateY(3px); opacity: .55; }
     50% { transform: translate(-3px, -3px); opacity: 1; }
@@ -80,3 +89,11 @@ body:has(.contact-main[data-copy=copied]) [data-icon] {
   & [data-reactive] [data-eyes] { opacity: 0; }
   & [data-smile] { opacity: 1; }
 }
+
+/* Keep the suspicious squint legible in both motion modes. */
+[data-piko=suspect] [data-reactive] [data-eyes] rect {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+}
+[data-piko=suspect] [data-reactive] [data-eyes] rect:first-child { transform: scaleY(.36); }
+[data-piko=suspect] [data-reactive] [data-eyes] rect:last-child { transform: scaleY(.62); }
