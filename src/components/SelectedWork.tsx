@@ -85,13 +85,13 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
           <article className="project-preview" id={'project-' + project.slug} data-selected={index === i}
             key={project.slug}>
             <h3>
-              <Link href={'/work/' + project.slug + '/'} onNavigate={() => rememberProject(project.slug)}>
+              <Link href={'/work/' + project.slug + '/'} transitionTypes={['open-project', project.preview]}
+                onNavigate={() => rememberProject(project.slug)}>
                 {project.title} <ActionIcon name="right" />
               </Link>
             </h3>
             <div className="project-image">
-              <ViewTransition name={'work-' + project.slug} default="none" share="project"
-                enter={{ 'next-project': 'project-next', default: 'none' }}>
+              <ViewTransition name={'work-' + project.slug} default="none" share="project">
                 <ProjectPreview preset={project.preview} title={project.title} />
               </ViewTransition>
             </div>
@@ -100,7 +100,7 @@ export function SelectedWork({ selected, total }: { selected: Preview[]; total: 
                 {project.stack.split(/\s+\/\s+/).map(tool => <li key={tool}>{tool}</li>)}
               </ul>
               <p>{project.summary}</p>
-              <Link className="button" href={'/work/' + project.slug + '/'}
+              <Link className="button" href={'/work/' + project.slug + '/'} transitionTypes={['open-project', project.preview]}
                 onNavigate={() => rememberProject(project.slug)}
                 aria-label={'Read case study for ' + project.title}>
                 Read case study <ActionIcon name="right" />

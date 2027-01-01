@@ -4,7 +4,8 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadPortfolio } from '../src/data/content.ts';
-import { email } from '../src/data/portfolio.ts';
+import { cv, email } from '../src/data/portfolio.ts';
+import { availability } from '../src/data/site.ts';
 
 const { selected, studies, lineup } = loadPortfolio();
 const origin = 'http://localhost:3000';
@@ -40,6 +41,15 @@ function checkExport() {
       assert(expectedMedia.has('projects/' + entry.name), `Unreferenced exported media: out/projects/${entry.name}`);
     }
   }
+
+  const home = readFileSync(resolve(root, 'index.html'), 'utf8').split('</head>')[0];
+  assert(home.includes('<title>Hafidz Ramadhan · Developer</title>'));
+  for (const tag of ['property="og:title"', 'name="twitter:title"']) {
+    assert(home.includes(tag + ' content="Hafidz Ramadhan · Software Developer"'));
+  }
+  const icon = home.match(/<link rel="icon"[^>]*href="([^"]+)"/)?.[1];
+  assert(icon && existsSync(resolve(root, '.' + icon)), 'Static favicon missing from export');
+  assert.match(readFileSync(resolve(root, '.' + icon), 'utf8'), /prefers-color-scheme: dark/);
 
   const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
@@ -305,6 +315,15 @@ async function checkPlaygroundScroll(browser) {
       return getComputedStyle(columns[0]).opacity === '1' && getComputedStyle(columns[columns.length - 1]).opacity === '0';
     });
     assert((await flyingPiko.boundingBox()).x > flightX, 'Piko should enter from the right');
+    // Reversing past the heading must reset the entire stagger, including the last letter.
+    await page.waitForFunction(() => {
+      const letters = document.querySelectorAll('#play-title .title-char');
+      return letters.length && Array.from(letters).every(letter => getComputedStyle(letter).opacity === '0');
+    });
+    assert(await page.locator('#play-monitor').evaluate(el => {
+      const style = getComputedStyle(el);
+      return style.opacity === '1' && style.transform === 'none';
+    }), 'The monitor should travel with its panel without a second entrance');
     await move(0);
     await page.waitForFunction(() => Math.abs(document.querySelector('.playground').getBoundingClientRect().x) < 1);
     // Native scrolling has a longer reading pause and a trailing scrub tween.
@@ -483,11 +502,13 @@ async function checkMobileHeader(browser) {
       const hint = await page.locator('.discovery a').boundingBox();
       assert(hint.y > title.y && hint.y < title.y + title.height, 'Channel 00 should sit beside the headline');
       const intro = await page.locator('.hero__aside p').boundingBox();
-      const [work, cv] = await page.locator('.hero__cta a').evaluateAll(links =>
+      const [work, view, download] = await page.locator('.hero__cta a').evaluateAll(links =>
         links.map(link => link.getBoundingClientRect().toJSON()));
       assert(Math.abs(title.x - intro.x) < 1 && Math.abs(title.x - work.x) < 1, 'Mobile hero should align left');
-      assert(Math.abs(work.y - cv.y) < 1 && work.x + work.width < cv.x, 'Hero actions should share a row');
-      assert(work.height >= 44 && cv.height >= 44 && cv.x + cv.width <= width, 'Hero actions should fit and be tappable');
+      assert(Math.abs(work.y - view.y) < 1 && view.y === download.y && work.right < view.x && view.right < download.x,
+        'Hero actions should share a row');
+      assert(Math.min(work.height, view.height, download.height, download.width) >= 44 && download.right <= width,
+        'Hero actions should fit and be tappable');
       await scrollTo(120);
       await checkHeader(false);
       await scrollTo(117);
@@ -774,7 +795,7 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
       ['whoami', /software developer from Indonesia/],
       ['skills', /NixOS/],
       ['projects', new RegExp(studies[0].title)],
-      ['help', /clear/],
+      ['help', /achievements.*clear/],
       ['nope', /Unknown command/],
     ]) {
       await input.fill(cmd);
@@ -837,6 +858,333 @@ async function checkDiscoveryAndChannel00(browser, reducedMotion = 'no-preferenc
     await page.close();
   }
   console.log(`Passed hero word cycle & Channel 00 (${reducedMotion})`);
+}
+
+async function checkAchievements(browser) {
+  for (const blocked of [false, true]) {
+    const { page, errors } = await openPage(browser, {
+      width: 320, height: 568, reducedMotion: 'reduce',
+      initScript: blocked ? () => {
+        Object.defineProperty(window, 'localStorage', { get() { throw new Error('Storage disabled'); } });
+      } : undefined,
+    });
+    try {
+      const localTime = hour => page.evaluate(value => new Date(2026, 0, 1, value).getTime(), hour);
+      await page.clock.setFixedTime(await localTime(4));
+      await page.goto(origin + '/#main');
+      const word = page.locator('.hero__idea:enabled');
+      for (let step = 0; step < 4; step++) await word.tap();
+      await page.locator('.discovery a').tap();
+      const counter = count => page.getByRole('button', { name: `Achievements, ${count} of 5 unlocked` });
+      await counter(1).tap();
+      const list = page.getByRole('list', { name: 'Achievements' }).last();
+      assert.equal(await list.locator('li').count(), 5);
+      assert.match(await list.locator('[data-earned=true]').innerText(), /Curious Mind/);
+      assert(await list.evaluate(el => {
+        const log = el.closest('[role=log]').getBoundingClientRect();
+        const box = el.getBoundingClientRect();
+        return box.top >= log.top && box.bottom <= log.bottom && box.left >= 0 && box.right <= innerWidth;
+      }), 'Achievement list was clipped');
+
+      // The automatic heart after the hero cycle is not a manual discovery.
+      const heart = page.locator('.portrait-piko button');
+      await heart.tap();
+      await heart.tap();
+      await counter(2).waitFor();
+      assert.equal(await list.locator('[data-earned=true]').count(), 2);
+      await page.getByRole('button', { name: 'Exit terminal' }).tap();
+      await page.locator('.open-terminal').tap();
+      await counter(2).waitFor();
+      if (!blocked) {
+        await page.goto(origin + '/missing-route/');
+        await page.waitForFunction(() => localStorage.getItem('fidzpolio.achievements.lost') === '1');
+        await page.clock.setFixedTime(await localTime(1));
+        await page.goto(origin + '/#playground');
+        await page.locator('.open-terminal').tap();
+        await counter(5).waitFor();
+        const input = page.locator('#channel-command');
+        await input.fill(' ACHIEVEMENTS ');
+        await input.press('Enter');
+        assert.equal(await list.locator('[data-earned=true]').count(), 5);
+        assert.match(await list.innerText(), /Pixel Hunter/);
+        assert.equal(await list.getByRole('link', { name: /Boot/ }).getAttribute('href'), '/pikoos/');
+        await input.fill('help');
+        await input.press('Enter');
+        assert.match(await page.locator('[data-terminal-log]').innerText(), /pikoos/);
+        await input.fill('clear');
+        await input.press('Enter');
+        await counter(5).waitFor();
+        await page.evaluate(() => sessionStorage.removeItem('fidzpolio.channel00'));
+        await page.reload();
+        await page.locator('.hero__idea:enabled').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('.open-terminal').count(), 0, 'Badges must not unlock a new session');
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed hidden achievements, night visits, persistence and blocked storage');
+}
+
+async function checkTerminalSessions(browser) {
+  for (const os of [false, true]) {
+    const { page, errors } = await openPage(browser, {
+      width: 320, height: 740, reducedMotion: 'reduce',
+      initScript: () => {
+        sessionStorage.setItem('fidzpolio.channel00', 'open');
+        for (const id of ['channel', 'heart', 'night', 'lost']) localStorage.setItem('fidzpolio.achievements.' + id, '1');
+      },
+    });
+    try {
+      await page.goto(origin + (os ? '/pikoos/' : '/#playground'));
+      if (!os) await page.locator('.open-terminal').click();
+      const input = page.getByRole('textbox', { name: 'Terminal command' });
+      const log = page.locator(os ? '.piko-term-log' : '[data-terminal-log]');
+      const latest = log.locator(':scope > div').last();
+      await input.waitFor();
+      await waitSettled(page);
+      const run = async cmd => {
+        await input.fill(cmd);
+        await input.press('Enter');
+      };
+      const focused = locator => locator.evaluate(el => el === document.activeElement);
+
+      await run('echo first');
+      await input.fill('c');
+      await input.press('Tab');
+      assert.match(await latest.innerText(), /cat.*cd/);
+      await page.keyboard.press('Tab');
+      assert(await focused(page.getByRole('button', { name: 'Run command', exact: true })));
+      await input.fill('partial draft');
+      await input.press('Shift+Tab');
+      assert(!await focused(input), 'Shift+Tab must leave the terminal input');
+      await input.press('ArrowUp');
+      assert.equal(await input.inputValue(), 'echo first');
+      await input.press('ArrowDown');
+      assert.equal(await input.inputValue(), 'partial draft');
+      await input.selectText();
+      await input.press('Control+c');
+      assert.equal(await input.inputValue(), 'partial draft', 'Copy must not cancel a selected draft');
+      await input.press('End');
+      await input.press('Control+c');
+      assert.equal(await input.inputValue(), '');
+
+      await run('cls');
+      assert.equal(await log.textContent(), '');
+      await run('history');
+      assert.deepEqual(await latest.locator('span:nth-child(2)').allTextContents(), ['echo first', 'cls', 'history']);
+      await input.press('Control+l');
+      assert.equal(await log.textContent(), '');
+      await input.press('ArrowUp');
+      assert.equal(await input.inputValue(), 'history');
+
+      await run('ls -la');
+      assert.match(await latest.innerText(), /\.bash_history/);
+      await run('tree');
+      assert.equal((await latest.innerText()).includes('docs/'), os);
+      await run('ls docs');
+      assert.match(await latest.innerText(), os ? /note\.txt/ : /No such file/);
+      await run('cd /home/guest/projects');
+      await run('tree');
+      assert.doesNotMatch(await latest.innerText(), /about\.txt|docs\//);
+      assert((await latest.innerText()).includes(studies[0].slug));
+      const slug = studies[0].slug;
+      for (const path of ['', '../projects/', '~/projects/']) {
+        await input.fill('cat ' + path + slug.slice(0, -1));
+        await input.press('Tab');
+        assert.equal(await input.inputValue(), 'cat ' + path + slug);
+        await input.press('Enter');
+        assert.equal(await latest.getByRole('link').getAttribute('href'), `/work/${slug}/`);
+      }
+      await run('cat ../.env');
+      assert.match(await latest.innerText(), /SITE_MODE=static-export/);
+      await run('cd ..');
+      await run('pwd');
+      assert.match((await latest.innerText()).trimEnd(), /\/home\/guest$/);
+
+      if (os) {
+        for (const invalid of ['constructor', '__proto__']) {
+          await run('open ' + invalid);
+          assert.match(await latest.innerText(), /Try: open/);
+          await run('wallpaper ' + invalid);
+          assert.match(await latest.innerText(), /Available:/);
+          assert.equal(await page.locator('.pikoos-root').getAttribute('data-wallpaper'), 'night');
+        }
+      }
+
+      await run('pikosay Hello');
+      await run('sudo su');
+      assert.equal(await page.locator('body').getAttribute('data-piko'), 'suspect');
+      assert(await log.evaluate(el => el.scrollWidth <= el.clientWidth), 'Terminal output overflowed');
+      const terminal = page.locator(os ? '.piko-term' : '.crt-screen').first();
+      assert(await terminal.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return [...el.querySelectorAll('form button, .piko-term-chips button')].every(button => {
+          const rect = button.getBoundingClientRect();
+          // WebKit rounds fractional flex widths independently for each chip.
+          return rect.left >= bounds.left - 0.5 && rect.right <= bounds.right + 0.5 &&
+            rect.top >= bounds.top - 0.5 && rect.bottom <= bounds.bottom + 0.5;
+        });
+      }), 'Terminal controls clipped inside the window');
+      await assertNoOverflow(page, 320, 'terminal session');
+      await run('matrix');
+      const stop = page.getByRole('button', { name: 'Stop [Esc]' });
+      await stop.waitFor();
+      await page.waitForFunction(() => document.activeElement?.textContent === 'Stop [Esc]');
+      await input.evaluate(el => el.focus());
+      assert(await focused(stop), 'Covered controls should be inert');
+      await page.keyboard.press('Shift+Tab');
+      assert(!await focused(stop));
+      await page.keyboard.press('q');
+      assert(await stop.isVisible(), 'Matrix captured a shortcut outside the terminal');
+      await stop.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Terminal command');
+      await page.waitForFunction(() => !document.body.dataset.piko);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed terminal history, focus, paths, command validation and Matrix checks');
+}
+
+async function checkPikoOS(browser) {
+  const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
+  assert(!sitemap.includes('/pikoos'), 'Secret /pikoos/ route must stay out of sitemap.xml');
+
+  const locked = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce' });
+  try {
+    // Pin daytime so the locked-state check stays stable between 00:00 and 03:59.
+    await locked.page.clock.setFixedTime(new Date(2026, 0, 1, 12).getTime());
+    await locked.page.goto(origin + '/pikoos/');
+    await locked.page.getByText('Locked · 0/5 achievements found').waitFor();
+    assert.equal(await locked.page.getByRole('link', { name: /Back to portfolio/ }).getAttribute('href'), '/#playground');
+    assert.equal(await locked.page.locator('.site-header').isVisible(), false);
+    await assertNoOverflow(locked.page, 390, '/pikoos/ (locked)');
+    await assertNoAxeViolations(locked.page, '/pikoos/ (locked)');
+    assert.deepEqual(locked.errors, []);
+  } finally {
+    await locked.page.close();
+  }
+
+  const unlockAll = () => {
+    for (const id of ['channel', 'heart', 'night', 'lost']) localStorage.setItem('fidzpolio.achievements.' + id, '1');
+  };
+
+  const desk = await openPage(browser, { width: 1440, height: 900, reducedMotion: 'reduce', initScript: unlockAll });
+  try {
+    await desk.page.goto(origin + '/pikoos/');
+    await desk.page.locator('.piko-dock-item').first().waitFor();
+    await desk.page.waitForFunction(() => !document.querySelector('.piko-boot'));
+    assert.equal(await desk.page.locator('.piko-dock-item').count(), 7);
+    assert.equal(await desk.page.locator('.site-header').isVisible(), false);
+    await assertNoOverflow(desk.page, 1440, '/pikoos/ (desktop)');
+
+    await desk.page.locator('.piko-win[aria-label="Projects"] .piko-exp-entry', { hasText: 'nixos-pulse' }).click();
+    const gh = desk.page.locator('.piko-win[aria-label="Projects"] a', { hasText: 'GitHub' });
+    assert.equal(await gh.getAttribute('target'), '_blank');
+    assert.equal(await gh.getAttribute('rel'), 'noopener noreferrer');
+
+    await desk.page.locator('#piko-cmd').fill('wallpaper cream');
+    await desk.page.locator('#piko-cmd').press('Enter');
+    assert.equal(await desk.page.locator('.pikoos-root').getAttribute('data-wallpaper'), 'cream');
+
+    await desk.page.locator('.piko-win[aria-label="note.txt"] button', { hasText: 'ID' }).click();
+    assert.match(await desk.page.locator('.piko-win[aria-label="note.txt"]').innerText(), /kelima rahasianya/);
+
+    // First click focuses terminal (note.txt was focused above); second click minimizes it.
+    await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').click();
+    await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').click();
+    assert.equal(await desk.page.locator('.piko-dock-item[data-dock-app="terminal"]').getAttribute('data-minimized'), 'true');
+    await desk.page.locator('.piko-dock-item[data-dock-app="cv"]').click();
+    await desk.page.locator('.piko-win[aria-label="CV Document"] a[download]').waitFor();
+    await assertExternalLinksNewTab(desk.page, '/pikoos/ (desktop)');
+
+    await desk.page.locator('.piko-dock-item[data-dock-app="game"]').click();
+    await desk.page.getByRole('button', { name: 'Start game' }).click();
+    assert.equal(await desk.page.locator('.piko-game-overlay').count(), 0);
+    await desk.page.screenshot({ path: '.shots/pikoos-live-1440.png' });
+    await assertNoAxeViolations(desk.page, '/pikoos/ (desktop)');
+    assert.deepEqual(desk.errors, []);
+  } finally {
+    await desk.page.close();
+  }
+
+  const mob = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce', initScript: unlockAll });
+  try {
+    await mob.page.goto(origin + '/pikoos/');
+    await mob.page.waitForFunction(() => !document.querySelector('.piko-boot'));
+    assert.equal(await mob.page.locator('.piko-dock-item:visible').count(), 5);
+    await assertNoOverflow(mob.page, 390, '/pikoos/ (mobile)');
+    await mob.page.screenshot({ path: '.shots/pikoos-live-390.png' });
+    await assertNoAxeViolations(mob.page, '/pikoos/ (mobile)');
+    assert.deepEqual(mob.errors, []);
+  } finally {
+    await mob.page.close();
+  }
+  console.log('Passed PikoOS gate, desktop apps, dock, game, accessibility and mobile layout');
+}
+
+async function checkPikoConsole(browser) {
+  const { page, errors } = await openPage(browser, { width: 1440, height: 900, reducedMotion: 'reduce' });
+  try {
+    await page.goto(origin + '/#playground');
+    await page.waitForFunction(() => Boolean(window.piko));
+    const result = await page.evaluate(() => {
+      const api = window.piko;
+      if (!api) return { ok: false, reason: 'missing window.piko' };
+      api.help();
+      const badUnlock = api.unlock('invalid');
+      const one = api.unlock('night');
+      const afterOne = api.status().achievements;
+      const all = api.unlockAll();
+      api.channel00();
+      const moodSet = api.mood('asleep');
+      const moodDom = document.body.dataset.piko;
+      const badMood = api.mood('invalid');
+      const moodReset = api.mood('reset');
+      const badScore = api.score(-5);
+      const scoreOk = api.score(777);
+      const savedScore = localStorage.getItem('fidzpolio.pikoos.catch.best');
+      const muted = api.tvMute(true);
+      const savedMute = localStorage.getItem('fidzpolio.tvMuted');
+      const beforeReset = api.status();
+      api.reset();
+      const afterReset = api.status();
+      return {
+        ok: true, badUnlock, one, afterOne, all, moodSet, moodDom, badMood, moodReset,
+        badScore, scoreOk, savedScore, muted, savedMute, beforeReset, afterReset,
+        domAfterReset: document.body.dataset.piko ?? null,
+      };
+    });
+    assert.equal(result.ok, true);
+    assert.equal(result.badUnlock, false);
+    assert.equal(result.one, true);
+    assert.deepEqual(result.afterOne, ['night']);
+    assert.equal(result.all.length, 5);
+    assert(result.all.includes('hunter'));
+    assert.equal(result.moodSet, 'asleep');
+    assert.equal(result.moodDom, 'asleep');
+    assert.equal(result.badMood, 'asleep');
+    assert.equal(result.moodReset, 'idle');
+    assert.equal(result.badScore, false);
+    assert.equal(result.scoreOk, true);
+    assert.equal(result.savedScore, '777');
+    assert.equal(result.muted, true);
+    assert.equal(result.savedMute, 'true');
+    assert.equal(result.beforeReset.channel00, true);
+    assert.deepEqual(result.afterReset.achievements, []);
+    assert.equal(result.afterReset.channel00, false);
+    assert.equal(result.afterReset.signalCatchBest, 0);
+    assert.equal(result.afterReset.tvMuted, false);
+    assert.equal(result.domAfterReset, null);
+    await page.locator('[data-terminal-log]').waitFor();
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed window.piko browser console helper checks');
 }
 
 async function checkPlaygroundAndGuide(browser) {
@@ -924,6 +1272,191 @@ async function checkPlaygroundAndGuide(browser) {
   console.log('Passed Playground channels, /playground/ guide & Tune in stability');
 }
 
+async function checkBrowserTabs(browser) {
+  const { page, errors } = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce' });
+  const icon = page.locator('head link[rel="icon"]');
+  async function expectIcon(fragment) {
+    await page.waitForFunction(text => {
+      const link = document.head.querySelector('link[rel="icon"]');
+      return link && decodeURIComponent(link.href).includes(text);
+    }, fragment);
+    assert.equal(await icon.count(), 1, 'Navigation left duplicate favicons');
+    return icon.getAttribute('href');
+  }
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => !!window.piko);
+    const base = await expectIcon('.svg');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await expectIcon('<ellipse');
+    assert.match(decodeURIComponent(dark), /#f4efe6/);
+    assert.match(decodeURIComponent(dark), /#a3e635/);
+    await page.locator('.hero__cta a[href="/cv/"]').click();
+    await page.locator('.cv-document').waitFor();
+    assert.equal(await page.title(), 'CV · Hafidz Ramadhan');
+    assert.equal(await expectIcon('<ellipse'), dark);
+    await page.goBack();
+    await page.locator('.hero__idea:enabled').waitFor();
+    await page.evaluate(() => window.piko.channel00());
+    await page.locator('[data-terminal-log]').waitFor();
+    assert.equal(await expectIcon('<ellipse'), dark);
+    const input = page.locator('#channel-command');
+    await input.scrollIntoViewIfNeeded();
+    const terminal = await expectIcon('paint-order');
+    assert.match(decodeURIComponent(terminal), /#a3e635/);
+    await input.fill('sudo su');
+    await input.press('Enter');
+    await page.waitForFunction(before => document.querySelector('link[rel="icon"]').getAttribute('href') !== before, terminal);
+    assert.equal(await page.title(), 'Hafidz Ramadhan · Developer');
+    await page.evaluate(() => window.piko.mood('reset'));
+    await page.getByRole('button', { name: 'Exit terminal' }).click();
+    assert.equal(await expectIcon('<ellipse'), dark);
+    await page.evaluate(() => window.piko.pikoos());
+    await page.locator('#piko-cmd').waitFor();
+    await expectIcon('#fcd34d');
+    assert.equal(await page.title(), 'PikoOS · fidzpolio');
+    await page.goto(origin + '/missing-route/');
+    assert.notEqual(await expectIcon('<ellipse'), dark);
+    assert.equal(await page.title(), '404 · Wrong channel');
+    await page.getByRole('link', { name: 'Back to home' }).click();
+    await page.locator('.hero__idea:enabled').waitFor();
+    await page.emulateMedia({ colorScheme: 'light' });
+    assert.equal(await expectIcon('.svg'), base);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed tab titles, adaptive Piko favicon, Channel 00, sudo, PikoOS and 404');
+}
+
+async function checkPikoReactions(browser) {
+  const { page, errors } = await openPage(browser, { width: 1440, height: 900 });
+  const mood = () => page.locator('body').getAttribute('data-piko');
+  try {
+    // The browser and test runner can have different local time zones.
+    const time = await page.evaluate(() => new Date(2026, 0, 1, 1).getTime());
+    await page.clock.install({ time });
+    await page.goto(origin + '/#experience');
+    await waitSettled(page);
+    const mascot = page.locator('.experience [data-reactive]');
+    const tip = mascot.locator('[data-tip]');
+    await tip.waitFor();
+    const box = await tip.boundingBox();
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    if (await page.evaluate(() => matchMedia('(hover: hover) and (pointer: fine)').matches)) {
+      await mascot.locator('[data-dodge]').waitFor();
+    } else {
+      assert.equal(await mascot.locator('[data-dodge]').count(), 0);
+    }
+    await page.mouse.move(10, 10);
+    await mascot.locator('[data-dodge]').waitFor({ state: 'detached' });
+    await waitSettled(page);
+
+    const icon = page.locator('head link[rel="icon"]');
+    const resting = await icon.getAttribute('href');
+    await page.clock.fastForward(8200);
+    assert.equal(await mood(), 'yawn');
+    await page.clock.fastForward(8100);
+    assert.equal(await mood(), 'sleepy');
+    const sleepy = await icon.getAttribute('href');
+    assert.notEqual(sleepy, resting);
+    await page.clock.fastForward(8100);
+    assert.equal(await mood(), 'asleep');
+    const asleep = await icon.getAttribute('href');
+    assert.notEqual(asleep, sleepy);
+    await page.keyboard.press('Shift');
+    assert.equal(await mood(), 'wake');
+    await page.clock.fastForward(900);
+    assert.equal(await mood(), null);
+
+    // Sample a fast scroll without relying on device-specific wheel acceleration.
+    await page.evaluate(() => {
+      for (let i = 0; i < 2; i++) {
+        window.scrollBy({ top: 100, behavior: 'instant' });
+        window.dispatchEvent(new Event('scroll'));
+      }
+    });
+    assert.equal(await mood(), 'wide');
+    await page.evaluate(() => {
+      Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    await page.clock.fastForward(30000);
+    assert.equal(await mood(), null);
+    assert.equal(await icon.getAttribute('href'), asleep);
+    assert.equal(await page.title(), 'Hafidz Ramadhan · Developer');
+    await page.evaluate(() => {
+      delete document.hidden;
+      document.dispatchEvent(new Event('visibilitychange'));
+    });
+    assert.equal(await mood(), 'wake');
+    assert.notEqual(await icon.getAttribute('href'), asleep);
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.waitForFunction(() => !document.body.dataset.piko);
+    await page.clock.fastForward(30000);
+    assert.equal(await mood(), null);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed Piko idle, night, wake, scroll, antenna and reduced motion');
+}
+
+async function checkRecruiterFlow(browser) {
+  const { page, errors } = await openPage(browser, {
+    width: 390, height: 844, reducedMotion: 'reduce',
+    initScript: () => {
+      Object.defineProperty(navigator, 'share', { configurable: true, value: async data => {
+        if (window.__cancel) throw new DOMException('Cancelled', 'AbortError');
+        window.__shared = data;
+      } });
+      Object.defineProperty(navigator, 'clipboard', { value: {
+        writeText: async value => {
+          if (window.__deny) throw new Error('denied');
+          window.__copied = value;
+        },
+      } });
+    },
+  });
+  try {
+    await page.goto(origin + '/#main');
+    await page.locator('.hero__cta a[href="/cv/"]').click();
+    await page.locator('.cv-document h1').waitFor();
+    assert.equal(await page.locator('.cv-tools a[download]').getAttribute('href'), cv);
+    assert.equal(await page.locator('.cv-status .availability').textContent(), availability.label);
+    assert.equal(await page.locator('.cv-document a[href^="mailto:"]').getAttribute('href'), 'mailto:' + email);
+    await page.locator('.local-time time').waitFor();
+    assert(await page.evaluate(() => {
+      const now = new Date();
+      const wib = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+      return [wib.format(now), wib.format(now.getTime() - 1000)].includes(document.querySelector('.local-time time').dateTime);
+    }), 'Unexpected Indonesia time');
+
+    const project = studies[0];
+    const url = origin + '/work/' + project.slug + '/';
+    await page.goto(url + '?archive=' + project.slug + '&year=2026#main');
+    await waitSettled(page);
+    const share = page.locator('.share-project');
+    await share.click();
+    await page.waitForFunction(() => window.__shared);
+    assert.equal(await page.evaluate(() => window.__shared.url), url);
+    await page.evaluate(() => { window.__cancel = true; });
+    await share.click();
+    assert.equal(await page.evaluate(() => window.__copied), undefined, 'Cancellation must leave the clipboard alone');
+    await page.evaluate(() => { delete navigator.share; });
+    await share.click();
+    assert.equal(await page.evaluate(() => window.__copied), url);
+    await page.evaluate(() => { window.__deny = true; });
+    await share.click();
+    assert.equal(await page.getByLabel('Copy this link').inputValue(), url);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed CV, local time and project sharing checks');
+}
+
 async function checkContactFooter(browser) {
   const { page, errors } = await openPage(browser, {
     width: 1440,
@@ -946,16 +1479,19 @@ async function checkContactFooter(browser) {
     await waitSettled(page);
     const button = page.locator('.email-row button');
     const feedback = page.locator('.copy-feedback');
+    const smile = page.locator('.footer-links [data-smile]');
     await button.click();
     await page.waitForFunction(() => document.querySelector('.email-row button')?.textContent?.includes('Copied'));
     assert.equal(await page.evaluate(() => window.__copiedText), email);
     assert.match(await feedback.textContent(), /Email address copied/);
+    assert.equal(await smile.evaluate(el => getComputedStyle(el).opacity), '1');
 
     await page.evaluate(() => { window.__copyShouldFail = true; });
     await page.waitForTimeout(2600);
     await button.click();
     await page.waitForFunction(() => document.querySelector('.copy-feedback')?.textContent?.includes('Copy the selected address manually'));
     assert.equal(await page.evaluate(() => window.getSelection()?.toString()), email);
+    assert.equal(await smile.evaluate(el => getComputedStyle(el).opacity), '0');
 
     assert.equal(await page.locator('.footer-links a[download]').getAttribute('href'), '/Hafidz-Ramadhan-CV.pdf');
     const footer = page.getByRole('navigation', { name: 'Footer' });
@@ -1030,8 +1566,30 @@ async function checkNotFoundTV(browser) {
   console.log('Passed 404 Wrong Channel TV checks');
 }
 
+async function assertExternalLinksNewTab(page, label) {
+  const invalid = await page.evaluate(() => [...document.querySelectorAll('a[href]')].flatMap(link => {
+    const href = link.getAttribute('href') || '';
+    const external = /^(?:https?:\/\/|mailto:|tel:)/i.test(href);
+    if (external) {
+      const rel = (link.getAttribute('rel') || '').split(/\s+/);
+      if (link.getAttribute('target') !== '_blank' || !rel.includes('noopener') || !rel.includes('noreferrer')) {
+        return [`external missing target/rel: ${href}`];
+      }
+    } else if (link.getAttribute('target') === '_blank') {
+      return [`internal unexpectedly opens new tab: ${href}`];
+    }
+    return [];
+  }));
+  assert.deepEqual(invalid, [], `Invalid link targets on ${label}`);
+}
+
 async function checkAxeAndOverflow(browser) {
-  const routes = ['/', '/work/', '/experience/', '/playground/', `/work/${studies[0].slug}/`, '/missing-route/'];
+  const routes = [...new Set([
+    '/', '/cv/', '/work/', '/experience/', '/playground/',
+    `/work/${studies[0].slug}/`,
+    ...studies.filter(s => s.repo || s.demoUrl).map(s => `/work/${s.slug}/`),
+    '/missing-route/',
+  ])];
   for (const [width, height] of [[1440, 900], [390, 844]]) {
     const { page, errors } = await openPage(browser, { width, height, reducedMotion: 'reduce' });
     try {
@@ -1039,6 +1597,7 @@ async function checkAxeAndOverflow(browser) {
         await page.goto(origin + route);
         await waitSettled(page);
         await assertNoOverflow(page, width, route);
+        await assertExternalLinksNewTab(page, `${route} (${width}px)`);
         await assertNoAxeViolations(page, `${route} (${width}px)`);
       }
       assert.deepEqual(errors, []);
@@ -1046,7 +1605,7 @@ async function checkAxeAndOverflow(browser) {
       await page.close();
     }
   }
-  console.log('Passed axe-core WCAG 2A/2AA & overflow checks across all primary routes');
+  console.log('Passed axe-core WCAG 2A/2AA, external link targets & overflow checks across all primary routes');
 }
 
 async function checkNoJs(browser) {
@@ -1054,6 +1613,7 @@ async function checkNoJs(browser) {
   try {
     for (const [route, heading, body] of [
       ['/', /Weird/, /Hafidz/],
+      ['/cv/', /Hafidz Ramadhan/, /Technical skills/],
       ['/work/', /All projects/, new RegExp(studies[0].title)],
       ['/experience/', /Experience/, /CV/],
       ['/playground/', /All channels/, new RegExp(lineup[0].name)],
@@ -1079,6 +1639,7 @@ const engine = { chromium, firefox, webkit }[process.argv[2] || 'chromium'];
 const browser = await engine.launch();
 try {
   await checkChapterThresholds(browser);
+  await checkRecruiterFlow(browser);
   await checkPlaygroundScroll(browser);
   await checkTerminalScroll(browser);
   await checkLedgerChat(browser);
@@ -1088,7 +1649,13 @@ try {
   await checkPhotobomb(browser);
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
+  await checkAchievements(browser);
+  await checkTerminalSessions(browser);
+  await checkPikoOS(browser);
+  await checkPikoConsole(browser);
   await checkPlaygroundAndGuide(browser);
+  await checkBrowserTabs(browser);
+  await checkPikoReactions(browser);
   await checkContactFooter(browser);
   await checkNotFoundTV(browser);
   await checkAxeAndOverflow(browser);

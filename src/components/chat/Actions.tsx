@@ -24,7 +24,9 @@ export function Actions({ actions, close }: { actions: Action[]; close: () => vo
           return project && <a key={project.slug} href={`/work/${project.slug}/`}>View {project.title} <ActionIcon name="right" /></a>;
         }
         const [href, label, icon] = destinations[action.type];
+        const external = action.type === 'email' || action.type === 'github' || action.type === 'linkedin';
         return <a key={action.type} href={href} download={action.type === 'cv'}
+          target={external ? '_blank' : undefined} rel={external ? 'noopener noreferrer' : undefined}
           onClick={action.type === 'contact' ? close : undefined}>{label} <ActionIcon name={icon} /></a>;
       })}
     </div>

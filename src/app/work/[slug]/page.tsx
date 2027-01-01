@@ -1,3 +1,4 @@
+import { ViewTransition } from 'react';
 import { ActionIcon } from '@/components/ActionIcon';
 import { archivePage, archivePath } from '@/data/archive';
 import { BackToWork, CaseNavigation } from '@/components/WorkSelection';
@@ -6,6 +7,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ProjectMedia } from '@/components/ProjectMedia';
+import { ShareProject } from '@/components/ShareProject';
 import { StudyAnswers } from '@/components/chat/Chat';
 import { getStudyAnswers } from '@/data/knowledge';
 import { getPortfolio, getPublication } from '@/data/getPortfolio';
@@ -26,10 +28,14 @@ async function getStudy(params: Props['params']) {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const study = await getStudy(params);
+  const title = study.title + ' · Hafidz Ramadhan';
+  const url = '/work/' + study.slug + '/';
   return {
-    title: study.title + ' · Hafidz Ramadhan',
+    title,
     description: study.summary,
-    alternates: { canonical: '/work/' + study.slug + '/' },
+    alternates: { canonical: url },
+    openGraph: { title, description: study.summary, url, type: 'article', images: ['/og.png'] },
+    twitter: { card: 'summary_large_image', title, description: study.summary, images: ['/og.png'] },
   };
 }
 
@@ -44,23 +50,31 @@ export default async function WorkDetailPage({ params }: Props) {
     <article className="case wrap">
       <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />
       <Motion key={study.slug} />
-      <CaseNavigation>
-        {onHome ? <BackToWork slug={study.slug} /> : inExperience ? (
-          <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
-        ) : (
-          <Link className="text-link" href={archivePath(archivePage(index)) + '#project-' + study.slug}><ActionIcon name="left" /> Back to archive</Link>
-        )}
-      </CaseNavigation>
+      <div className="case-tools">
+        <CaseNavigation preview={study.preview}>
+          {onHome ? <BackToWork slug={study.slug} preview={study.preview} /> : inExperience ? (
+            <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>
+          ) : (
+            <Link className="text-link" transitionTypes={['close-project', study.preview]}
+              href={archivePath(archivePage(index)) + '#project-' + study.slug}>
+              <ActionIcon name="left" /> Back to archive
+            </Link>
+          )}
+        </CaseNavigation>
+        <ShareProject key={study.slug} path={'/work/' + study.slug + '/'} title={study.title + ' · Hafidz Ramadhan'} />
+      </div>
       <div className="feature-grid">
         <div className="case-intro">
           <div className="mono">{study.category} / {study.status}</div>
-          <h1>{study.title}</h1>
+          <ViewTransition name={'case-title-' + study.slug} default="none" share="project-title">
+            <h1>{study.title}</h1>
+          </ViewTransition>
           <p>{study.summary}</p>
           <div className="mono">{study.stack}</div>
           {(study.demoUrl || study.repo) && (
             <div className="case-actions">
-              {study.demoUrl && <a href={study.demoUrl} className="button">Live demo <ActionIcon name="external" /></a>}
-              {study.repo && <a href={study.repo} className="text-link">View on GitHub <ActionIcon name="external" /></a>}
+              {study.demoUrl && <a href={study.demoUrl} target="_blank" rel="noopener noreferrer" className="button">Live demo <ActionIcon name="external" /></a>}
+              {study.repo && <a href={study.repo} target="_blank" rel="noopener noreferrer" className="text-link">View on GitHub <ActionIcon name="external" /></a>}
             </div>
           )}
         </div>
@@ -69,6 +83,18 @@ export default async function WorkDetailPage({ params }: Props) {
           <figcaption className="mono">{mediaLabel(study.media)} / {study.media.caption}</figcaption>
         </figure>
       </div>
+      {study.highlights && (
+        <dl className="case-highlights">
+          <div>
+            <dt className="mono">My contribution</dt>
+            <dd>{study.highlights.contribution}</dd>
+          </div>
+          <div>
+            <dt className="mono">Outcome</dt>
+            <dd>{study.highlights.outcome}</dd>
+          </div>
+        </dl>
+      )}
       {study.notes.map(({ title, body }, i) => (
         <section key={i} data-reveal>
           <span className="mono">{String(i + 1).padStart(2, '0')}</span>
@@ -79,7 +105,7 @@ export default async function WorkDetailPage({ params }: Props) {
       {/* Animate outside Suspense so GSAP never styles a link awaiting hydration. */}
       {studies.length > 1 && (
         <div data-reveal>
-          <CaseNavigation next={{ slug: next.slug, title: next.title }} />
+          <CaseNavigation preview={next.preview} next={{ slug: next.slug, title: next.title }} />
         </div>
       )}
     </article>

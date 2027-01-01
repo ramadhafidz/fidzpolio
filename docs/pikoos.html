@@ -1,0 +1,2247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PikoOS 1.0 · fidzpolio prototype</title>
+<link rel="stylesheet" href="../src/styles/tokens.css">
+<style>
+  @font-face { font-family: Archivo; src: url(../src/fonts/archivo-200_900-normal.woff2) format("woff2"); font-weight: 200 900; font-display: swap }
+  @font-face { font-family: General; src: url(../src/fonts/general-sans-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap }
+  @font-face { font-family: General; src: url(../src/fonts/general-sans-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap }
+  @font-face { font-family: General; src: url(../src/fonts/general-sans-700-normal.woff2) format("woff2"); font-weight: 700; font-display: swap }
+  @font-face { font-family: Azeret; src: url(../src/fonts/azeret-mono-400-normal.woff2) format("woff2"); font-weight: 400; font-display: swap }
+  @font-face { font-family: Azeret; src: url(../src/fonts/azeret-mono-500-normal.woff2) format("woff2"); font-weight: 500; font-display: swap }
+  @font-face { font-family: Jakarta; src: url(../src/fonts/plus-jakarta-sans-700.woff2) format("woff2"); font-weight: 700; font-display: swap }
+
+  :root {
+    --font-archivo: Archivo;
+    --font-general-sans: General;
+    --font-azeret-mono: Azeret;
+    --os-bar-h: 36px;
+    --os-chrome: #18171f;
+    --os-chrome-2: #242130;
+    --os-border: #3c3654;
+    --os-panel: #141319;
+    --os-text: #f4efe6;
+    --os-muted: #c4b5fd;
+    --os-crt-bg: radial-gradient(ellipse at center, #23331b, #0d140c);
+    --os-crt-line: #a3e63545;
+    --os-shadow: 5px 5px 0 #09090d;
+    --os-shadow-active: 7px 7px 0 #09090d, 0 0 0 1px var(--c-lime);
+    --os-wallpaper-label: "Night Ledger";
+    color-scheme: dark;
+  }
+
+  :root[data-wallpaper="cream"] {
+    --os-chrome: #101014;
+    --os-chrome-2: #1f1d28;
+    --os-border: #101014;
+    --os-shadow: 5px 5px 0 #101014;
+    --os-shadow-active: 7px 7px 0 #101014, 0 0 0 2px var(--violet);
+  }
+
+  :root[data-wallpaper="crt"] {
+    --os-chrome: #0d140c;
+    --os-chrome-2: #172315;
+    --os-border: #a3e6355c;
+    --os-shadow: 5px 5px 0 #050805;
+    --os-shadow-active: 7px 7px 0 #050805, 0 0 0 1px var(--c-lime);
+  }
+
+  * { box-sizing: border-box }
+  html, body { height: 100%; margin: 0; overflow: hidden; background: var(--ink); color: var(--os-text); font: 400 14px/1.45 var(--f-body); }
+  button, a, input { font: inherit; color: inherit }
+  button { padding: 0; border: 0; background: none; cursor: pointer; touch-action: manipulation }
+  :focus-visible { outline: 2px solid var(--c-lime); outline-offset: 2px }
+  .mono { font-family: var(--f-mono); }
+  .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* Full desktop shell */
+  .os {
+    position: relative;
+    width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+
+  #wallpaper-canvas {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+  }
+
+  .scanlines {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2;
+    background: repeating-linear-gradient(transparent 0 3px, rgba(16, 16, 20, 0.16) 3px 4px);
+    opacity: 0.7;
+    transition: opacity 180ms var(--ease-out);
+  }
+  :root[data-scanlines="off"] .scanlines { opacity: 0 }
+  :root[data-wallpaper="cream"] .scanlines { opacity: 0.18 }
+
+  /* Slim Quickshell-style pixel top bar */
+  .topbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: var(--os-bar-h);
+    z-index: 900;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.65rem;
+    background: rgba(16, 16, 20, 0.94);
+    border-bottom: 2px solid var(--os-border);
+    font: 500 0.7rem/1 var(--f-mono);
+  }
+  :root[data-wallpaper="crt"] .topbar { background: rgba(13, 20, 12, 0.95); }
+  :root[data-wallpaper="cream"] .topbar { background: #101014; border-bottom-color: #101014; }
+
+  .bar-group { display: flex; align-items: center; gap: 0.35rem; min-width: 0; }
+  .bar-group.right { justify-content: flex-end; }
+
+  .bar-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.38rem;
+    height: 24px;
+    padding: 0 0.52rem;
+    border: 1px solid var(--os-border);
+    background: var(--os-chrome-2);
+    color: var(--cream);
+    white-space: nowrap;
+    transition: background 120ms ease, color 120ms ease, border-color 120ms ease;
+  }
+  .bar-btn:hover, .bar-btn[aria-expanded="true"] { background: var(--c-lime); color: var(--ink); border-color: var(--c-lime); }
+  .bar-btn svg { width: 13px; height: 13px; flex: none; --c-bg: var(--ink); --c-accent: var(--violet); }
+  .bar-btn:hover svg, .bar-btn[aria-expanded="true"] svg { --c-bg: var(--c-lime); --c-accent: var(--ink); }
+
+  .bar-btn.brand-pill {
+    font-weight: 500;
+    border-color: var(--lavender);
+    background: var(--violet-deep);
+    color: var(--cream);
+  }
+  .bar-btn.brand-pill svg { --c-bg: var(--violet-deep); --c-accent: var(--c-lime); }
+  .bar-btn.brand-pill:hover, .bar-btn.brand-pill[aria-expanded="true"] { background: var(--c-lime); color: var(--ink); border-color: var(--c-lime); }
+  .bar-btn.brand-pill:hover svg, .bar-btn.brand-pill[aria-expanded="true"] svg { --c-bg: var(--c-lime); --c-accent: var(--ink); }
+
+  .bar-btn.trophy { color: var(--gold); border-color: #fcd34d66; }
+  .bar-btn.trophy:hover { background: var(--gold); color: var(--ink); border-color: var(--gold); }
+
+  .bar-active {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 24px;
+    padding: 0 0.5rem;
+    border: 1px solid transparent;
+    color: var(--lavender);
+    font-size: 0.68rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .bar-active::before { content: ">"; color: var(--c-lime); }
+
+  .bar-status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    height: 24px;
+    padding: 0 0.45rem;
+    color: var(--c-lime);
+    font-size: 0.66rem;
+    letter-spacing: 0.04em;
+    white-space: nowrap;
+  }
+  .bar-status-dot { width: 6px; height: 6px; background: var(--c-lime); flex: none; }
+
+  .clock {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.42rem;
+    height: 24px;
+    padding: 0 0.72rem;
+    border: 1px solid var(--os-border);
+    background: #0b0b10;
+    color: var(--cream);
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0.02em;
+  }
+  .clock-dot { width: 6px; height: 6px; background: var(--violet); flex: none; }
+  .clock-date { color: var(--lavender); }
+  .clock-sep { color: var(--os-border); }
+
+  /* Launcher menu */
+  .launcher {
+    position: fixed;
+    top: calc(var(--os-bar-h) + 6px);
+    left: 10px;
+    width: min(296px, calc(100vw - 20px));
+    z-index: 950;
+    background: var(--os-panel);
+    border: 2px solid var(--violet);
+    box-shadow: 6px 6px 0 #09090d;
+    display: none;
+    color: var(--cream);
+  }
+  .launcher.open { display: block; animation: pop 140ms var(--ease-out); }
+  @keyframes pop { from { opacity: 0; transform: translateY(-6px); } }
+
+  .launcher-head {
+    display: flex;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.85rem;
+    border-bottom: 1px solid var(--os-border);
+    background: linear-gradient(135deg, #24193d, #141319);
+  }
+  .launcher-head svg { width: 38px; height: 38px; flex: none; color: var(--cream); --c-bg: #24193d; --c-accent: var(--c-lime); }
+  .launcher-head strong { display: block; font: 800 1.05rem/1 Archivo, sans-serif; font-stretch: 82%; text-transform: uppercase; letter-spacing: -0.02em; }
+  .launcher-head span { display: block; font: 500 0.68rem/1.3 var(--f-mono); color: var(--gold); margin-top: 0.25rem; }
+
+  .launcher-list { padding: 0.35rem; display: grid; gap: 2px; }
+  .launcher-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    width: 100%;
+    padding: 0.5rem 0.65rem;
+    text-align: left;
+    font: 500 0.78rem/1.2 var(--f-mono);
+    color: var(--cream);
+    text-decoration: none;
+  }
+  .launcher-item > span { display: inline-flex; align-items: center; gap: 0.6rem; }
+  .launcher-item svg { width: 15px; height: 15px; color: var(--lavender); flex: none; }
+  .launcher-item small { color: var(--lavender); font-size: 0.66rem; }
+  .launcher-item:hover { background: var(--c-lime); color: var(--ink); }
+  .launcher-item:hover svg, .launcher-item:hover small { color: var(--ink); }
+  .launcher-sep { height: 1px; background: var(--os-border); margin: 0.25rem 0.4rem; }
+  .launcher-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    border-top: 1px solid var(--os-border);
+    font: 500 0.66rem/1.2 var(--f-mono);
+    color: var(--lavender);
+    background: #0d0d12;
+  }
+
+  /* Desktop Stage */
+  .stage {
+    position: absolute;
+    inset: var(--os-bar-h) 0 82px 0;
+    z-index: 10;
+    overflow: hidden;
+  }
+
+  .wallpaper-badge {
+    position: absolute;
+    top: 12px;
+    right: 16px;
+    z-index: 12;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.32rem 0.58rem;
+    border: 1px solid var(--os-border);
+    background: rgba(16, 16, 20, 0.84);
+    font: 500 0.64rem/1 var(--f-mono);
+    color: var(--lavender);
+    pointer-events: none;
+  }
+  .wallpaper-badge b { color: var(--c-lime); font-weight: 500; }
+
+  /* Floating Pixel App Dock */
+  .dock-wrap {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: 12px;
+    z-index: 900;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+    padding: 0 12px;
+  }
+  .dock {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 8px 8px;
+    background: #141319;
+    border: 2px solid var(--os-border);
+    box-shadow: 5px 5px 0 #09090d, inset 0 1px 0 rgba(196, 181, 253, 0.16);
+  }
+  :root[data-wallpaper="crt"] .dock { background: #0d140c; border-color: #a3e63566; box-shadow: 5px 5px 0 #050805; }
+  :root[data-wallpaper="cream"] .dock { background: #101014; border-color: #101014; box-shadow: 5px 5px 0 rgba(16, 16, 20, 0.38); }
+
+  .dock-sep {
+    width: 2px;
+    height: 30px;
+    background: var(--os-border);
+    margin: 0 2px;
+    flex: none;
+  }
+
+  .dock-item {
+    position: relative;
+    width: 46px;
+    height: 46px;
+    display: grid;
+    place-items: center;
+    border: 2px solid #2b263d;
+    background: #1e1b29;
+    color: var(--app-color, var(--cream));
+    transition: transform 120ms var(--ease-out), border-color 120ms ease, background 120ms ease;
+  }
+  :root[data-wallpaper="crt"] .dock-item { background: #152113; border-color: #a3e63536; }
+  .dock-item svg { width: 22px; height: 22px; flex: none; }
+  .dock-item .dock-label {
+    position: absolute;
+    left: 50%;
+    bottom: calc(100% + 10px);
+    transform: translate(-50%, 4px);
+    padding: 4px 7px;
+    background: var(--ink);
+    color: var(--cream);
+    border: 1px solid var(--c-lime);
+    box-shadow: 3px 3px 0 #09090d;
+    font: 500 0.64rem/1 var(--f-mono);
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 110ms ease, transform 110ms var(--ease-out);
+  }
+  .dock-item .dock-short { display: none; }
+  .dock-item::after {
+    content: "";
+    position: absolute;
+    left: 50%;
+    bottom: -6px;
+    width: 0;
+    height: 3px;
+    transform: translateX(-50%);
+    background: transparent;
+    transition: width 120ms var(--ease-out), background 120ms ease;
+  }
+  .dock-item:hover, .dock-item:focus-visible {
+    transform: translateY(-5px);
+    border-color: var(--lavender);
+    background: #2b2540;
+    z-index: 2;
+  }
+  .dock-item:hover .dock-label, .dock-item:focus-visible .dock-label {
+    opacity: 1;
+    transform: translate(-50%, 0);
+  }
+  .dock-item[data-open="true"]::after {
+    width: 8px;
+    background: var(--lavender);
+  }
+  .dock-item[data-active="true"] {
+    border-color: var(--c-lime);
+    background: var(--violet-deep);
+    box-shadow: inset 0 0 0 1px rgba(163, 230, 53, 0.35);
+  }
+  .dock-item[data-active="true"]::after {
+    width: 18px;
+    height: 4px;
+    bottom: -6px;
+    background: var(--c-lime);
+  }
+  .dock-item[data-minimized="true"] { opacity: 0.76; }
+  .dock-item[data-minimized="true"]::after { width: 8px; background: var(--gold); }
+
+  /* Windows */
+  .window {
+    position: absolute;
+    display: flex;
+    flex-direction: column;
+    min-width: 280px;
+    min-height: 190px;
+    background: var(--os-panel);
+    border: 2px solid var(--os-border);
+    box-shadow: var(--os-shadow);
+    color: var(--cream);
+    user-select: text;
+    -webkit-user-select: text;
+    overflow: hidden;
+  }
+  .window.focused { border-color: var(--violet); box-shadow: var(--os-shadow-active); }
+  .window.minimized { display: none; }
+  .window.maximized {
+    top: 8px !important;
+    left: 8px !important;
+    width: calc(100% - 16px) !important;
+    height: calc(100% - 16px) !important;
+  }
+  .window.opening { animation: win-in 150ms var(--ease-out); }
+  @keyframes win-in { from { opacity: 0; transform: scale(0.97) translateY(8px); } }
+
+  .win-bar {
+    flex: none;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0 4px 0 10px;
+    background: var(--os-chrome-2);
+    border-bottom: 1px solid var(--os-border);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .window.focused .win-bar { background: var(--violet-deep); border-bottom-color: var(--lavender); }
+  :root[data-wallpaper="crt"] .window.focused .win-bar { background: #1e3219; border-bottom-color: var(--c-lime); }
+  .win-bar:active { cursor: grabbing; }
+
+  .win-title {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-width: 0;
+    font: 500 0.72rem/1 var(--f-mono);
+    letter-spacing: 0.02em;
+    color: var(--cream);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .win-title svg { width: 14px; height: 14px; flex: none; color: var(--c-lime); }
+  .win-title .path { color: var(--lavender); font-size: 0.68rem; }
+
+  .win-actions { display: flex; align-items: center; gap: 3px; flex: none; }
+  .win-btn {
+    width: 26px;
+    height: 26px;
+    display: grid;
+    place-items: center;
+    border: 1px solid rgba(244, 239, 230, 0.25);
+    background: rgba(16, 16, 20, 0.55);
+    color: var(--cream);
+    font: 500 13px/1 var(--f-mono);
+  }
+  .win-btn:hover { background: var(--c-lime); color: var(--ink); border-color: var(--c-lime); }
+  .win-btn.close:hover { background: #f43f5e; color: #fff; border-color: #f43f5e; }
+
+  .win-body {
+    flex: 1;
+    min-height: 0;
+    overflow: auto;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    scrollbar-width: thin;
+    scrollbar-color: var(--violet) transparent;
+  }
+
+  /* App: Terminal */
+  .term {
+    flex: 1;
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    background: var(--os-crt-bg);
+    font: 500 0.79rem/1.55 var(--f-mono);
+    color: var(--cream);
+    position: relative;
+  }
+  .term::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    background: repeating-linear-gradient(transparent 0 3px, #10101424 3px 4px);
+  }
+  .term-log {
+    padding: 0.75rem 0.9rem;
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    scrollbar-width: thin;
+    scrollbar-color: var(--c-lime) transparent;
+  }
+  .term-entry + .term-entry { margin-top: 0.75rem; }
+  .term-cmd { color: var(--c-lime); margin-bottom: 0.25rem; }
+  .term-profile { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
+  .term-profile svg { width: 64px; height: 68px; color: var(--c-lime); flex: none; --c-bg: #121c10; --c-accent: var(--c-lime); }
+  .term-kv b { color: var(--c-lime); font-weight: 500; }
+  .term-kv div { line-height: 1.45; }
+  .term-muted { color: var(--lavender); }
+  .term-gold { color: var(--gold); }
+  .term-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.2rem 0.9rem; }
+  .term-form {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0 0 0.9rem;
+    border-top: 1px solid var(--os-crt-line);
+    position: relative;
+    z-index: 1;
+  }
+  .term-form:focus-within { box-shadow: inset 0 0 0 2px var(--c-lime); }
+  .term-form label { color: var(--c-lime); }
+  .term-form input {
+    flex: 1;
+    min-width: 0;
+    height: 40px;
+    border: 0;
+    background: none;
+    outline: none;
+    font: 500 0.85rem/1 var(--f-mono);
+    color: var(--cream);
+    caret-color: var(--c-lime);
+  }
+  .term-form input::placeholder { color: #b5caa0; }
+  .term-form button { width: 42px; height: 40px; color: var(--c-lime); font-size: 1.15rem; }
+  .term-form button:hover { background: var(--c-lime); color: var(--ink); }
+  .term-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 1px;
+    background: var(--os-crt-line);
+    border-top: 1px solid var(--os-crt-line);
+    position: relative;
+    z-index: 1;
+  }
+  .term-chips button {
+    flex: 1 0 auto;
+    height: 30px;
+    padding: 0 0.55rem;
+    background: #10170f;
+    color: var(--cream);
+    font: 500 0.68rem/1 var(--f-mono);
+  }
+  .term-chips button::before { content: "$ "; color: var(--c-lime); }
+  .term-chips button:hover { background: var(--c-lime); color: var(--ink); }
+  .term-chips button:hover::before { color: inherit; }
+
+  /* App: File Explorer */
+  .explorer {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 148px minmax(0, 1fr);
+    min-height: 0;
+    background: #181620;
+  }
+  .exp-side {
+    padding: 0.65rem 0.5rem;
+    border-right: 1px solid var(--os-border);
+    background: #111017;
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+  }
+  .exp-label { padding: 0.25rem 0.45rem; font: 500 0.63rem/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--lavender); opacity: 0.75; }
+  .exp-folder {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    padding: 0.42rem 0.5rem;
+    font: 500 0.73rem/1.2 var(--f-mono);
+    color: var(--cream);
+    text-align: left;
+  }
+  .exp-folder svg { width: 14px; height: 14px; color: var(--lavender); flex: none; }
+  .exp-folder:hover { background: #262235; }
+  .exp-folder[aria-selected="true"] { background: var(--violet); color: var(--cream); }
+  .exp-folder[aria-selected="true"] svg { color: var(--c-lime); }
+  .exp-meta { margin-top: auto; padding: 0.5rem; border-top: 1px solid var(--os-border); font: 400 0.65rem/1.35 var(--f-mono); color: var(--lavender); }
+
+  .exp-main {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    min-width: 0;
+    min-height: 0;
+  }
+  .exp-crumb {
+    padding: 0.48rem 0.8rem;
+    border-bottom: 1px solid var(--os-border);
+    font: 500 0.7rem/1.2 var(--f-mono);
+    color: var(--c-lime);
+    background: #14121b;
+    display: flex;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .exp-crumb span:last-child { color: var(--lavender); }
+  .exp-grid {
+    padding: 0.75rem;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.55rem;
+    align-content: start;
+    overflow-y: auto;
+  }
+  .exp-entry {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.35rem;
+    padding: 0.65rem;
+    border: 1px solid var(--os-border);
+    background: #1f1c2b;
+    text-align: left;
+    transition: border-color 120ms ease, background 120ms ease;
+  }
+  .exp-entry:hover { border-color: var(--lavender); background: #262236; }
+  .exp-entry[aria-selected="true"] { border-color: var(--c-lime); background: #2a2440; box-shadow: 3px 3px 0 #09090d; }
+  .exp-entry svg { width: 28px; height: 28px; flex: none; }
+  .exp-entry strong { font: 700 0.8rem/1.15 var(--f-body); color: var(--cream); }
+  .exp-entry small { font: 500 0.62rem/1.2 var(--f-mono); color: var(--lavender); }
+
+  .exp-preview {
+    padding: 0.75rem 0.85rem;
+    border-top: 1px solid var(--os-border);
+    background: #111017;
+    display: grid;
+    gap: 0.35rem;
+  }
+  .exp-preview-head { display: flex; justify-content: space-between; align-items: baseline; gap: 0.5rem; flex-wrap: wrap; }
+  .exp-preview strong { font: 800 0.96rem/1 Archivo, sans-serif; text-transform: uppercase; letter-spacing: -0.02em; color: var(--cream); }
+  .exp-preview .tag { font: 500 0.64rem/1 var(--f-mono); color: var(--c-lime); }
+  .exp-preview p { margin: 0; font-size: 0.77rem; line-height: 1.4; color: #e2ddf0; }
+  .exp-preview .hi { font: 400 0.72rem/1.38 var(--f-body); color: var(--lavender); }
+  .exp-preview .hi b { color: var(--cream); font-weight: 500; }
+  .exp-preview-actions { display: flex; gap: 0.5rem; margin-top: 0.25rem; flex-wrap: wrap; }
+
+  .os-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.68rem;
+    border: 1px solid var(--ink);
+    background: var(--c-lime);
+    color: var(--ink);
+    font: 500 0.7rem/1 var(--f-mono);
+    text-decoration: none;
+    box-shadow: 2px 2px 0 #09090d;
+  }
+  .os-btn:hover { background: var(--cream); }
+  .os-btn.ghost { background: transparent; color: var(--cream); border-color: var(--os-border); box-shadow: none; }
+  .os-btn.ghost:hover { border-color: var(--c-lime); color: var(--c-lime); }
+  .os-btn.violet { background: var(--violet); color: var(--cream); border-color: var(--lavender); }
+  .os-btn.violet:hover { background: var(--violet-dark); }
+
+  /* App: CV Document & Personal Note (cream editorial paper) */
+  .paper {
+    flex: 1;
+    background: var(--cream);
+    color: var(--ink);
+    padding: 1.2rem 1.3rem 1.4rem;
+    overflow-y: auto;
+    font: 400 0.86rem/1.5 var(--f-body);
+  }
+  .paper-tools {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.7rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--ink);
+    font: 500 0.68rem/1 var(--f-mono);
+    flex-wrap: wrap;
+  }
+  .paper h2 {
+    margin: 0;
+    font: 900 1.85rem/0.96 Archivo, sans-serif;
+    font-stretch: 76%;
+    letter-spacing: -0.04em;
+    text-transform: uppercase;
+  }
+  .paper .role { margin: 0.28rem 0 0.55rem; color: var(--violet); font-weight: 700; font-size: 0.9rem; }
+  .paper .contacts { display: flex; flex-wrap: wrap; gap: 0.35rem 0.9rem; font: 500 0.7rem/1.3 var(--f-mono); margin-bottom: 0.85rem; }
+  .paper a { color: inherit; text-decoration-color: var(--violet); text-underline-offset: 2px; }
+  .paper h3 {
+    margin: 1rem 0 0.35rem;
+    padding-top: 0.48rem;
+    border-top: 1.5px solid var(--ink);
+    font: 900 0.92rem/1 Archivo, sans-serif;
+    font-stretch: 78%;
+    letter-spacing: -0.02em;
+    text-transform: uppercase;
+  }
+  .paper h4 { margin: 0.6rem 0 0.12rem; font-size: 0.85rem; }
+  .paper p { margin: 0 0 0.45rem; }
+  .paper .dl-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.38rem 0.65rem;
+    background: var(--ink);
+    color: var(--cream);
+    font: 500 0.68rem/1 var(--f-mono);
+    text-decoration: none;
+  }
+  .paper .dl-btn:hover { background: var(--violet); }
+
+  /* Note specifics */
+  .note-head { display: flex; align-items: center; gap: 0.8rem; margin-bottom: 0.8rem; }
+  .note-head svg { width: 46px; height: 48px; flex: none; color: var(--ink); --c-bg: var(--cream); --c-accent: var(--violet); }
+  .note-head small { display: block; font: 500 0.66rem/1.2 var(--f-mono); color: var(--violet); text-transform: uppercase; letter-spacing: 0.04em; margin-top: 0.25rem; }
+  .lang-switch { display: inline-flex; border: 1px solid var(--ink); }
+  .lang-switch button { padding: 0.25rem 0.5rem; font: 500 0.66rem/1 var(--f-mono); color: var(--ink); }
+  .lang-switch button[aria-pressed="true"] { background: var(--ink); color: var(--cream); }
+  .note-sign {
+    margin-top: 1rem;
+    padding-top: 0.7rem;
+    border-top: 1px dashed rgba(16, 16, 20, 0.35);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    font: 500 0.74rem/1.3 var(--f-mono);
+  }
+  .note-sign .stamp { padding: 0.25rem 0.45rem; border: 1.5px solid var(--violet); color: var(--violet); font-size: 0.64rem; text-transform: uppercase; }
+
+  /* App: Mini Game (Signal Catch) */
+  .game-wrap {
+    flex: 1;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    background: #0d140c;
+    font-family: var(--f-mono);
+  }
+  .game-hud {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.45rem 0.75rem;
+    background: #141c13;
+    border-bottom: 1px solid var(--os-crt-line);
+    font-size: 0.72rem;
+    color: var(--cream);
+  }
+  .game-hud .score b { color: var(--c-lime); }
+  .game-hud .best b { color: var(--gold); }
+  .hearts { display: inline-flex; gap: 3px; align-items: center; }
+  .hearts svg { width: 13px; height: 13px; color: #f43f5e; }
+  .hearts svg.lost { opacity: 0.22; color: var(--cream); }
+  .game-stage {
+    position: relative;
+    display: grid;
+    place-items: center;
+    background: #0a1009;
+    overflow: hidden;
+    min-height: 210px;
+  }
+  #game-canvas {
+    width: 100%;
+    height: 100%;
+    display: block;
+    image-rendering: pixelated;
+    touch-action: none;
+  }
+  .game-overlay {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.55rem;
+    padding: 1rem;
+    text-align: center;
+    background: rgba(13, 20, 12, 0.84);
+    color: var(--cream);
+  }
+  .game-overlay.hidden { display: none; }
+  .game-overlay h3 { margin: 0; font: 900 1.45rem/1 Archivo, sans-serif; font-stretch: 78%; text-transform: uppercase; letter-spacing: -0.03em; color: var(--c-lime); }
+  .game-overlay p { margin: 0; font-size: 0.72rem; color: var(--lavender); max-width: 28ch; }
+  .game-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.42rem 0.75rem;
+    background: #141c13;
+    border-top: 1px solid var(--os-crt-line);
+    font-size: 0.66rem;
+    color: var(--lavender);
+  }
+  .game-pad { display: flex; gap: 0.35rem; }
+  .game-pad button {
+    width: 44px;
+    height: 30px;
+    border: 1px solid var(--os-crt-line);
+    background: #0d140c;
+    color: var(--c-lime);
+    font-size: 0.8rem;
+  }
+  .game-pad button:active { background: var(--c-lime); color: var(--ink); }
+
+  /* App: Wallpaper Picker */
+  .wp-panel {
+    flex: 1;
+    padding: 0.9rem;
+    background: #16141e;
+    display: grid;
+    gap: 0.85rem;
+    align-content: start;
+  }
+  .wp-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.6rem; }
+  .wp-card {
+    display: grid;
+    gap: 0.4rem;
+    padding: 0.45rem;
+    border: 2px solid var(--os-border);
+    background: #101014;
+    text-align: left;
+  }
+  .wp-card[aria-pressed="true"] { border-color: var(--c-lime); }
+  .wp-thumb { height: 64px; border: 1px solid rgba(255,255,255,0.14); position: relative; overflow: hidden; }
+  .wp-card strong { font: 500 0.72rem/1 var(--f-mono); color: var(--cream); }
+  .wp-card small { font: 400 0.64rem/1.2 var(--f-mono); color: var(--lavender); }
+  .wp-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--os-border);
+    background: #101014;
+    font: 500 0.72rem/1 var(--f-mono);
+  }
+  .switch {
+    width: 40px;
+    height: 22px;
+    border: 1px solid var(--lavender);
+    background: #221f2d;
+    position: relative;
+  }
+  .switch::after {
+    content: "";
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 14px;
+    height: 14px;
+    background: var(--lavender);
+    transition: transform 140ms var(--ease-out), background 140ms ease;
+  }
+  .switch[aria-checked="true"] { border-color: var(--c-lime); }
+  .switch[aria-checked="true"]::after { transform: translateX(18px); background: var(--c-lime); }
+
+  /* App: Achievements */
+  .badges-app {
+    flex: 1;
+    padding: 0.9rem;
+    background: var(--os-crt-bg);
+    font: 500 0.8rem/1.4 var(--f-mono);
+    display: grid;
+    gap: 0.45rem;
+    align-content: start;
+  }
+  .badges-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-bottom: 0.55rem;
+    margin-bottom: 0.15rem;
+    border-bottom: 1px solid var(--os-crt-line);
+    color: var(--gold);
+    font-size: 0.74rem;
+  }
+  .badge-row {
+    display: grid;
+    grid-template-columns: 20px 1fr auto;
+    align-items: center;
+    gap: 0.7rem;
+    padding: 0.48rem 0.55rem;
+    border: 1px solid #a3e63536;
+    background: rgba(13, 20, 12, 0.5);
+    color: var(--c-lime);
+  }
+  .badge-row small { display: block; color: #c7d9b6; font-size: 0.66rem; font-weight: 400; }
+  .badge-row.meta { border-color: #fcd34d88; color: var(--gold); margin-top: 0.25rem; }
+
+  /* Boot splash */
+  .boot {
+    position: fixed;
+    inset: 0;
+    z-index: 1500;
+    background: #0d140c;
+    color: var(--c-lime);
+    display: grid;
+    place-items: center;
+    padding: 1.5rem;
+    font: 500 0.82rem/1.6 var(--f-mono);
+    transition: opacity 260ms var(--ease-out);
+  }
+  .boot.done { opacity: 0; pointer-events: none; }
+  .boot-box { width: min(460px, 100%); display: grid; gap: 0.85rem; }
+  .boot-brand { display: flex; align-items: center; gap: 0.85rem; color: var(--cream); }
+  .boot-brand svg { width: 52px; height: 56px; color: var(--c-lime); --c-bg: #0d140c; --c-accent: var(--violet); }
+  .boot-brand h1 { margin: 0; font: 900 2rem/0.95 Archivo, sans-serif; font-stretch: 76%; text-transform: uppercase; letter-spacing: -0.04em; }
+  .boot-brand span { display: block; font: 500 0.72rem/1.2 var(--f-mono); color: var(--lavender); margin-top: 0.25rem; }
+  .boot-lines { display: grid; gap: 0.2rem; color: var(--cream); font-size: 0.74rem; }
+  .boot-lines .ok { color: var(--c-lime); }
+  .boot-lines .gold { color: var(--gold); }
+  .boot-bar { height: 10px; border: 1px solid var(--c-lime); padding: 2px; }
+  .boot-bar i { display: block; height: 100%; width: 0%; background: var(--c-lime); transition: width 180ms linear; }
+  .boot-skip { font-size: 0.68rem; color: var(--lavender); }
+
+  /* Mobile Pocket Layout */
+  @media (max-width: 720px) {
+    :root { --os-bar-h: 42px; }
+    .topbar { display: flex; justify-content: space-between; gap: 0.3rem; padding: 0 0.45rem; }
+    .bar-active, .bar-status, .clock-date, .clock-sep { display: none; }
+    .bar-btn { height: 28px; padding: 0 0.45rem; font-size: 0.66rem; }
+    .clock { height: 28px; padding: 0 0.5rem; font-size: 0.66rem; }
+    .wallpaper-badge { display: none; }
+    .stage { bottom: 62px; }
+    .dock-wrap { bottom: 0; padding: 0; }
+    .dock {
+      width: 100%;
+      padding: 0;
+      gap: 1px;
+      border-width: 2px 0 0 0;
+      box-shadow: none;
+      background: var(--os-border);
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+    .dock-sep, .dock-item[data-dock-util="true"], .dock-item .dock-label { display: none; }
+    .dock-item {
+      width: auto;
+      height: 60px;
+      border: 0;
+      background: var(--ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      color: var(--lavender);
+    }
+    .dock-item svg { width: 19px; height: 19px; }
+    .dock-item .dock-short { display: block; font: 500 0.58rem/1 var(--f-mono); }
+    .dock-item:hover, .dock-item:focus-visible { transform: none; background: #1d1a28; }
+    .dock-item::after { bottom: auto; top: 0; height: 3px; }
+    .dock-item[data-active="true"] {
+      background: var(--violet-deep);
+      color: var(--c-lime);
+      box-shadow: none;
+    }
+    .dock-item[data-active="true"]::after { width: 100%; height: 3px; bottom: auto; top: 0; background: var(--c-lime); }
+    .window {
+      inset: 8px !important;
+      width: auto !important;
+      height: auto !important;
+      min-width: 0;
+      min-height: 0;
+    }
+    .window:not(.focused) { display: none; }
+    .win-bar { height: 42px; cursor: default; }
+    .win-btn { width: 32px; height: 32px; }
+    .win-btn.min, .win-btn.max { display: none; }
+    .explorer { grid-template-columns: 1fr; grid-template-rows: auto minmax(0, 1fr); }
+    .exp-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--os-border); padding: 0.4rem; }
+    .exp-label, .exp-meta { display: none; }
+    .exp-folder { white-space: nowrap; min-height: 36px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .launcher.open, .window.opening { animation: none; }
+    .boot { display: none !important; }
+  }
+</style>
+</head>
+<body>
+<div class="os" id="os">
+  <canvas id="wallpaper-canvas" aria-hidden="true"></canvas>
+  <div class="scanlines" aria-hidden="true"></div>
+
+  <header class="topbar" aria-label="PikoOS status bar">
+    <div class="bar-group">
+      <button type="button" class="bar-btn brand-pill" id="launcher-btn" aria-expanded="false" aria-controls="launcher">
+        <svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
+          <path d="M380 32V16H388V8H400V16H392V24H388V32Z"/>
+          <rect x="387" y="3" width="18" height="18" fill="var(--c-accent)"/>
+          <path d="M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z"/>
+          <rect x="355" y="43" width="12" height="16" fill="var(--c-bg)"/>
+          <rect x="375" y="43" width="12" height="16" fill="var(--c-bg)"/>
+        </svg>
+        <span>PikoOS</span>
+      </button>
+      <span class="bar-active" id="bar-active">desktop</span>
+    </div>
+
+    <div class="clock" aria-label="Indonesia date and time">
+      <span class="clock-dot" aria-hidden="true"></span>
+      <span class="clock-date" id="clock-date">---</span>
+      <span class="clock-sep" aria-hidden="true">|</span>
+      <span id="clock">--:-- WIB</span>
+    </div>
+
+    <div class="bar-group right">
+      <span class="bar-status" aria-hidden="true"><span class="bar-status-dot"></span>LIVE</span>
+      <button type="button" class="bar-btn trophy" data-open="badges" title="Achievements (5/5)">
+        <svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd" aria-hidden="true"><path d="M3 1h10v2h3v5h-2v2h-3v1H9v2h4v2H3v-2h4v-2H5v-1H2V8H0V3h3zm0 4H2v2h1zm10 0v2h1V5z"/></svg>
+        <span>5/5</span>
+      </button>
+      <button type="button" class="bar-btn" id="wp-cycle" title="Switch wallpaper" aria-label="Switch wallpaper">
+        <svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M1 2h14v12H1zm2 2v8h10V4zm2 2h2v2H5zm4 2h2v1h1v2H4v-1h2V9h2v1h1z"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="launcher" id="launcher" role="menu" aria-label="PikoOS menu">
+    <div class="launcher-head">
+      <svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
+        <path d="M380 32V16H388V8H400V16H392V24H388V32Z"/>
+        <rect x="387" y="3" width="18" height="18" fill="var(--c-accent)"/>
+        <path d="M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z"/>
+        <rect x="355" y="43" width="12" height="16" fill="var(--c-bg)"/>
+        <rect x="375" y="43" width="12" height="16" fill="var(--c-bg)"/>
+      </svg>
+      <div>
+        <strong>PikoOS 1.0</strong>
+        <span>Pixel Hunter Edition · 5/5</span>
+      </div>
+    </div>
+    <div class="launcher-list">
+      <button type="button" class="launcher-item" data-open="terminal"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 3h2v2h2v2h2v2H5v2H3v2H1v-3h2V8H1V6h2V5H1zm7 9h7v2H8z"/></svg>Terminal</span><small>sh</small></button>
+      <button type="button" class="launcher-item" data-open="files"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h6l2 2h6v10H1zm2 4v6h10V6z"/></svg>Projects</span><small>~/projects</small></button>
+      <button type="button" class="launcher-item" data-open="cv"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1h7l3 3v11H3zm2 2v10h6V5H9V3zm1 4h4v1H6zm0 2h4v1H6zm0 2h3v1H6z"/></svg>CV Document</span><small>cv.md</small></button>
+      <button type="button" class="launcher-item" data-open="note"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/></svg>Note from Hafidz</span><small>note.txt</small></button>
+      <button type="button" class="launcher-item" data-open="game"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12v2h2v5h-2v2h-3v-2H5v2H2v-2H0V6h2zm3 2H4v1H3v2h1v1h1V9h1V7H5zm6 0v2h2V6zm-1 3v2h2V9z"/></svg>Signal Catch</span><small>game</small></button>
+      <button type="button" class="launcher-item" data-open="wallpaper"><span><svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v12H1zm2 2v8h10V4zm2 2h2v2H5zm4 2h2v1h1v2H4v-1h2V9h2v1h1z"/></svg>Wallpapers</span><small>config</small></button>
+      <button type="button" class="launcher-item" data-open="badges"><span><svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M3 1h10v2h3v5h-2v2h-3v1H9v2h4v2H3v-2h4v-2H5v-1H2V8H0V3h3zm0 4H2v2h1zm10 0v2h1V5z"/></svg>Achievements</span><small>5/5</small></button>
+      <div class="launcher-sep"></div>
+      <button type="button" class="launcher-item" id="reset-layout"><span>Reset windows</span><small>tile</small></button>
+      <button type="button" class="launcher-item" id="replay-boot"><span>Replay boot</span><small>1.1s</small></button>
+    </div>
+    <div class="launcher-foot">
+      <span>HTML PROTOTYPE</span>
+      <span>docs/pikoos.html</span>
+    </div>
+  </div>
+
+  <main class="stage" id="stage" aria-label="PikoOS desktop">
+    <div class="wallpaper-badge" id="wp-badge">WALLPAPER: <b id="wp-name">Night Ledger</b></div>
+
+    <!-- Windows are injected/managed by script -->
+  </main>
+
+  <div class="dock-wrap">
+    <nav class="dock" id="dock" aria-label="App dock"></nav>
+  </div>
+
+  <div class="boot" id="boot" role="dialog" aria-label="PikoOS starting">
+    <div class="boot-box">
+      <div class="boot-brand">
+        <svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
+          <path d="M380 32V16H388V8H400V16H392V24H388V32Z"/>
+          <rect x="387" y="3" width="18" height="18" fill="var(--c-accent)"/>
+          <path d="M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z"/>
+          <rect x="355" y="43" width="12" height="16" fill="var(--c-bg)"/>
+          <rect x="375" y="43" width="12" height="16" fill="var(--c-bg)"/>
+        </svg>
+        <div>
+          <h1>PikoOS 1.0</h1>
+          <span>Secret retro desktop · unlocked via 5/5 badges</span>
+        </div>
+      </div>
+      <div class="boot-lines" id="boot-lines"></div>
+      <div class="boot-bar"><i id="boot-fill"></i></div>
+      <div class="boot-skip">Click or press any key to skip</div>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const prefersReduced = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const isMobile = () => innerWidth <= 720;
+
+  const ICONS = {
+    terminal: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M0 2h16v12H0zm2 2v8h12V4zm1 1h2v1h1v1h1v2H6v1H5v1H3V9h1V8h1V7H4V6H3zm4 4h4v1.5H7z"/></svg>',
+    files: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h6l2 2h6v10H1zm2 4v6h10V6z"/></svg>',
+    cv: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M3 1h7l3 3v11H3zm2 2v10h6V5H9V3zm1 4h4v1H6zm0 2h4v1H6zm0 2h3v1H6z"/></svg>',
+    note: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/></svg>',
+    game: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 4h12v2h2v5h-2v2h-3v-2H5v2H2v-2H0V6h2zm3 2H4v1H3v2h1v1h1V9h1V7H5zm6 0v2h2V6zm-1 3v2h2V9z"/></svg>',
+    wallpaper: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 2h14v12H1zm2 2v8h10V4zm2 2h2v2H5zm4 2h2v1h1v2H4v-1h2V9h2v1h1z"/></svg>',
+    badges: '<svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M3 1h10v2h3v5h-2v2h-3v1H9v2h4v2H3v-2h4v-2H5v-1H2V8H0V3h3zm0 4H2v2h1zm10 0v2h1V5z"/></svg>',
+    hunter: '<svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M3 1h10v2h3v5h-2v2h-3v1H9v2h4v2H3v-2h4v-2H5v-1H2V8H0V3h3zm0 4H2v2h1zm10 0v2h1V5z"/></svg>',
+    heart: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/></svg>',
+    channel: '<svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M0 2h16v11H9v1h3v2H4v-2h3v-1H0zm2 2v7h12V4zm2 1h2v1h2v3H6v1H4V8h2V7H4zm5 3h3v2H9z"/></svg>',
+    night: '<svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M6 1h2v5h2v2h5v3h-2v2h-2v2H5v-2H3v-2H1V5h2V3h3zm6 0h2v2h2v2h-2v2h-2V5h-2V3h2z"/></svg>',
+    lost: '<svg viewBox="0 0 16 16" fill="currentColor" fill-rule="evenodd"><path d="M3 1h2v2h2v2h2V3h2V1h2v2h-2v2h5v10H0V5h5V3H3zm-1 6v6h9V7zm11 0v2h1V7zM4 9h2v2H4zm3 0h2v2H7z"/></svg>',
+    check: '<svg viewBox="0 0 16 16" fill="currentColor"><path d="M1 7h2v2h2v2h2V9h2V7h2V5h2V3h3v3h-2v2h-2v2h-2v2H8v2H4v-2H2v-2H0V7z"/></svg>',
+  };
+
+  const PIKO_SVG = `<svg viewBox="332 0 76 84" fill="currentColor" aria-hidden="true">
+    <path d="M380 32V16H388V8H400V16H392V24H388V32Z"/>
+    <rect x="387" y="3" width="18" height="18" fill="var(--c-accent)"/>
+    <path d="M340 38H348V30H356V22H384V30H392V38H400V62H392V70H384V78H356V70H348V62H340Z"/>
+    <rect x="355" y="43" width="12" height="16" fill="var(--c-bg)"/>
+    <rect x="375" y="43" width="12" height="16" fill="var(--c-bg)"/>
+  </svg>`;
+
+  const WALLPAPERS = {
+    night: {
+      name: 'Night Ledger',
+      desc: 'Ink sky, violet crosses, lime fireflies',
+      bgTop: '#0d0c14',
+      bgBot: '#21153b',
+      grid: 'rgba(139, 92, 246, 0.24)',
+      hill1: '#191429',
+      hill2: '#110f1b',
+      moon: '#fcd34d',
+      spark: '#a3e635',
+      star: '#f4efe6',
+    },
+    crt: {
+      name: 'CRT Moss',
+      desc: 'Phosphor terminal hills & scanlines',
+      bgTop: '#091008',
+      bgBot: '#1d3017',
+      grid: 'rgba(163, 230, 53, 0.16)',
+      hill1: '#122010',
+      hill2: '#0b130a',
+      moon: '#a3e635',
+      spark: '#fcd34d',
+      star: '#c7e8a4',
+    },
+    cream: {
+      name: 'Cream Grid',
+      desc: 'Editorial Swiss daylight mode',
+      bgTop: '#f4efe6',
+      bgBot: '#e8e0d2',
+      grid: 'rgba(16, 16, 20, 0.13)',
+      hill1: '#dcd1be',
+      hill2: '#cbc0ac',
+      moon: '#7c3aed',
+      spark: '#65a30d',
+      star: '#7c3aed',
+    },
+    dusk: {
+      name: 'Violet Dusk',
+      desc: 'Quickshell notch horizon & gold stars',
+      bgTop: '#2e1065',
+      bgBot: '#141319',
+      grid: 'rgba(196, 181, 253, 0.22)',
+      hill1: '#3b1d70',
+      hill2: '#1d1236',
+      moon: '#f4efe6',
+      spark: '#fcd34d',
+      star: '#c4b5fd',
+    },
+  };
+
+  const PROJECTS = [
+    {
+      slug: 'approveit',
+      name: 'ApproveIt',
+      category: 'Client work',
+      status: 'Deployed · Private source',
+      stack: 'Laravel / PHP / Google Auth',
+      summary: 'A document approval app for school and office workflows, running on a client’s server.',
+      contribution: 'Built the approval workflow and Google sign-in, then traced slow PDF previews to full-file buffering in PHP.',
+      outcome: 'Live on the client’s office server. The HTTP Range PDF streaming patch is ready for testing.',
+      color: '#7c3aed',
+    },
+    {
+      slug: 'nixos-pulse',
+      name: 'nixos-pulse',
+      category: 'Open source',
+      status: 'In personal use · Public source',
+      stack: 'NixOS / MCP / Agent skills',
+      summary: 'Read-only system checks that help AI agents assess a NixOS machine before a rebuild.',
+      contribution: 'Built a read-only MCP server and wrote agent skills for health, disk, memory, failed services, and flakes.',
+      outcome: 'Reports go, caution, or no-go before a NixOS rebuild with zero shell passthrough.',
+      repo: 'https://github.com/ramadhafidz/nixos-pulse',
+      color: '#a3e635',
+    },
+    {
+      slug: 'luma-dots',
+      name: 'luma-dots',
+      category: 'Desktop UI',
+      status: 'Private source · MIT license',
+      stack: 'QML / Quickshell / Nix / Home Manager',
+      summary: 'A custom layer for KDE Plasma on Wayland, with a Quickshell notch one shortcut away.',
+      contribution: 'Built the Meta + Space notch in QML/Quickshell and packaged the config with Nix and Home Manager.',
+      outcome: 'Clean activation verified ahead of the planned public MIT release.',
+      color: '#c4b5fd',
+    },
+    {
+      slug: 'fidzhome',
+      name: 'fidzhome',
+      category: 'Infrastructure',
+      status: 'Personal server · Private network',
+      stack: 'Debian / Docker / Tailscale',
+      summary: 'The Debian home server where I deploy services, run bots and maintain AI agent tools.',
+      contribution: 'Deploy containerized services, monitor SSD health, manage backups and Tailscale networking.',
+      outcome: 'Bots and AI tools run reliably on one Debian host reachable over a private mesh.',
+      color: '#fcd34d',
+    },
+  ];
+
+  const BADGES = [
+    { key: 'channel', title: 'Curious Mind', desc: 'Unlocked Channel 00 from the hero word cycle' },
+    { key: 'heart', title: 'Heartbreaker', desc: 'Pressed Piko’s heart button in About' },
+    { key: 'night', title: 'Night Owl', desc: 'Visited between 00:00 and 04:00 local time' },
+    { key: 'lost', title: 'Lost Traveler', desc: 'Tuned into the Wrong Channel 404 TV' },
+    { key: 'hunter', title: 'Pixel Hunter', desc: 'Found all 4 secrets — granted access to PikoOS', meta: true },
+  ];
+
+  const DESK_APPS = [
+    { id: 'terminal', label: 'Terminal', short: 'Term', icon: ICONS.terminal, color: '#a3e635' },
+    { id: 'files', label: 'Projects', short: 'Files', icon: ICONS.files, color: '#c4b5fd' },
+    { id: 'cv', label: 'CV Document', short: 'CV', icon: ICONS.cv, color: '#f4efe6' },
+    { id: 'note', label: 'note.txt', short: 'Note', icon: ICONS.note, color: '#fcd34d' },
+    { id: 'game', label: 'Signal Catch', short: 'Game', icon: ICONS.game, color: '#a3e635' },
+    { id: 'wallpaper', label: 'Wallpapers', short: 'BG', icon: ICONS.wallpaper, color: '#c4b5fd', util: true },
+    { id: 'badges', label: 'Badges 5/5', short: '5/5', icon: ICONS.badges, color: '#fcd34d', util: true },
+  ];
+
+  const APP_META = {
+    terminal: { title: 'guest@pikoos', path: '~/', icon: ICONS.terminal, w: 500, h: 344 },
+    files: { title: 'Projects', path: '~/projects', icon: ICONS.files, w: 580, h: 468 },
+    cv: { title: 'CV Document', path: '~/docs/cv.md', icon: ICONS.cv, w: 550, h: 510 },
+    note: { title: 'note.txt', path: '~/docs/note.txt', icon: ICONS.note, w: 404, h: 396 },
+    game: { title: 'Signal Catch', path: '~/games/catch', icon: ICONS.game, w: 430, h: 390 },
+    wallpaper: { title: 'Wallpapers', path: '~/.config/bg', icon: ICONS.wallpaper, w: 400, h: 396 },
+    badges: { title: 'Achievements', path: '~/.piko/5-5', icon: ICONS.badges, w: 430, h: 372 },
+  };
+
+  /* -------------------- WALLPAPER CANVAS -------------------- */
+  const wpCanvas = document.getElementById('wallpaper-canvas');
+  const wpCtx = wpCanvas.getContext('2d');
+  let wpId = 'night';
+  let wpRaf = 0;
+  let wpStart = performance.now();
+
+  const stars = Array.from({ length: 42 }, (_, i) => ({
+    x: ((i * 73 + 19) % 100) / 100,
+    y: ((i * 41 + 7) % 62) / 100,
+    s: i % 5 === 0 ? 4 : 2,
+    phase: i * 0.9,
+    firefly: i % 9 === 0,
+  }));
+
+  function setWallpaper(id) {
+    if (!WALLPAPERS[id]) return;
+    wpId = id;
+    document.documentElement.dataset.wallpaper = id;
+    document.getElementById('wp-name').textContent = WALLPAPERS[id].name;
+    document.querySelectorAll('.wp-card').forEach(btn => {
+      btn.setAttribute('aria-pressed', String(btn.dataset.wp === id));
+    });
+    drawWallpaper(performance.now());
+  }
+
+  function resizeWallpaper() {
+    const dpr = Math.min(devicePixelRatio || 1, 2);
+    wpCanvas.width = Math.max(1, Math.floor(innerWidth * dpr));
+    wpCanvas.height = Math.max(1, Math.floor(innerHeight * dpr));
+    wpCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    wpCtx.imageSmoothingEnabled = false;
+    drawWallpaper(performance.now());
+  }
+
+  function drawCross(ctx, cx, cy, r) {
+    ctx.fillRect(cx - 1, cy - r, 2, r * 2);
+    ctx.fillRect(cx - r, cy - 1, r * 2, 2);
+  }
+
+  function drawWallpaper(now) {
+    const w = innerWidth;
+    const h = innerHeight;
+    const t = (now - wpStart) / 1000;
+    const p = WALLPAPERS[wpId];
+
+    const grad = wpCtx.createLinearGradient(0, 0, 0, h);
+    grad.addColorStop(0, p.bgTop);
+    grad.addColorStop(1, p.bgBot);
+    wpCtx.fillStyle = grad;
+    wpCtx.fillRect(0, 0, w, h);
+
+    // Subtle Ledger cross grid
+    const step = w < 600 ? 42 : 52;
+    wpCtx.fillStyle = p.grid;
+    for (let y = 32; y < h; y += step) {
+      for (let x = 24; x < w; x += step) {
+        if (wpId === 'cream' && y > h * 0.72) continue;
+        drawCross(wpCtx, x, y, 4);
+      }
+    }
+
+    // Pixel moon / sun
+    const mx = Math.floor(w * 0.57);
+    const my = Math.floor(h * 0.21);
+    const ms = w < 600 ? 44 : 68;
+    wpCtx.fillStyle = p.moon;
+    wpCtx.fillRect(mx - ms * 0.35, my - ms * 0.5, ms * 0.7, ms);
+    wpCtx.fillRect(mx - ms * 0.5, my - ms * 0.35, ms, ms * 0.7);
+    if (wpId !== 'cream') {
+      wpCtx.fillStyle = grad;
+      wpCtx.fillRect(mx - ms * 0.05, my - ms * 0.42, ms * 0.48, ms * 0.65);
+    }
+
+    // Twinkling stars & fireflies
+    for (const s of stars) {
+      const pulse = prefersReduced() ? 1 : 0.45 + 0.55 * Math.sin(t * 2.1 + s.phase);
+      const sx = Math.floor(s.x * w);
+      const sy = Math.floor((s.firefly ? 0.58 + 0.2 * Math.sin(t * 0.5 + s.phase) : s.y) * h);
+      wpCtx.globalAlpha = s.firefly ? 0.35 + pulse * 0.55 : pulse * 0.78;
+      wpCtx.fillStyle = s.firefly ? p.spark : p.star;
+      wpCtx.fillRect(sx, sy, s.s, s.s);
+    }
+    wpCtx.globalAlpha = 1;
+
+    // Stepped pixel mountain silhouette (inspired by luma-dots pixel landscape)
+    const block = 16;
+    wpCtx.fillStyle = p.hill1;
+    for (let x = 0; x < w + block; x += block) {
+      const ridge = Math.round((Math.sin(x * 0.0065 + 1.2) * 32 + Math.cos(x * 0.015) * 18) / block) * block;
+      const top = Math.floor((h * 0.78 - ridge) / block) * block;
+      wpCtx.fillRect(x, top, block, h - top);
+    }
+    wpCtx.fillStyle = p.hill2;
+    for (let x = 0; x < w + block; x += block) {
+      const ridge = Math.round((Math.sin(x * 0.009 + 3.4) * 26 + Math.cos(x * 0.022) * 14) / block) * block;
+      const top = Math.floor((h * 0.87 - ridge) / block) * block;
+      wpCtx.fillRect(x, top, block, h - top);
+    }
+  }
+
+  function loopWallpaper(now) {
+    drawWallpaper(now);
+    wpRaf = prefersReduced() ? 0 : requestAnimationFrame(loopWallpaper);
+  }
+  resizeWallpaper();
+  if (!prefersReduced()) wpRaf = requestAnimationFrame(loopWallpaper);
+  addEventListener('resize', resizeWallpaper);
+
+  /* -------------------- CLOCK -------------------- */
+  const clockEl = document.getElementById('clock');
+  const clockDateEl = document.getElementById('clock-date');
+  const wibTimeFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit' });
+  const wibDateFmt = new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', weekday: 'short', day: '2-digit', month: 'short' });
+  function updateClock() {
+    const now = new Date();
+    clockEl.textContent = `${wibTimeFmt.format(now)} WIB`;
+    clockDateEl.textContent = wibDateFmt.format(now);
+  }
+  updateClock();
+  setInterval(updateClock, 15000);
+
+  /* -------------------- APP DOCK -------------------- */
+  const dockEl = document.getElementById('dock');
+  const barActiveEl = document.getElementById('bar-active');
+  let addedSep = false;
+  for (const app of DESK_APPS) {
+    if (app.util && !addedSep) {
+      const sep = document.createElement('span');
+      sep.className = 'dock-sep';
+      sep.setAttribute('aria-hidden', 'true');
+      dockEl.appendChild(sep);
+      addedSep = true;
+    }
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'dock-item';
+    btn.dataset.dockApp = app.id;
+    if (app.util) btn.dataset.dockUtil = 'true';
+    btn.style.setProperty('--app-color', app.color);
+    btn.setAttribute('aria-label', app.label);
+    btn.innerHTML = `${app.icon}<span class="dock-label">${app.label}</span><span class="dock-short">${app.short}</span>`;
+    btn.addEventListener('click', () => {
+      const win = windows.get(app.id);
+      if (!win) openApp(app.id);
+      else if (focusedId === app.id && !win.minimized && !isMobile()) minimizeApp(app.id);
+      else focusApp(app.id);
+    });
+    dockEl.appendChild(btn);
+  }
+  document.getElementById('stage').addEventListener('click', (e) => {
+    if (e.target.id === 'stage') closeLauncher();
+  });
+
+  /* -------------------- LAUNCHER -------------------- */
+  const launcher = document.getElementById('launcher');
+  const launcherBtn = document.getElementById('launcher-btn');
+  function closeLauncher() {
+    launcher.classList.remove('open');
+    launcherBtn.setAttribute('aria-expanded', 'false');
+  }
+  launcherBtn.addEventListener('click', (e) => {
+    e.stopPropagation();
+    const open = launcher.classList.toggle('open');
+    launcherBtn.setAttribute('aria-expanded', String(open));
+  });
+  document.addEventListener('click', (e) => {
+    if (!launcher.contains(e.target) && e.target !== launcherBtn) closeLauncher();
+  });
+  document.getElementById('wp-cycle').addEventListener('click', () => {
+    const keys = Object.keys(WALLPAPERS);
+    setWallpaper(keys[(keys.indexOf(wpId) + 1) % keys.length]);
+  });
+
+  /* -------------------- WINDOW MANAGER -------------------- */
+  const stage = document.getElementById('stage');
+  const windows = new Map();
+  let zTop = 50;
+  let focusedId = null;
+
+  function defaultRect(id) {
+    const meta = APP_META[id];
+    const sw = stage.clientWidth || innerWidth;
+    const sh = stage.clientHeight || innerHeight - 118;
+    const w = Math.min(meta.w, sw - 28);
+    const h = Math.min(meta.h, sh - 28);
+    const presets = {
+      files: { x: Math.max(24, Math.round(sw * 0.045)), y: Math.max(22, Math.round(sh * 0.04)) },
+      terminal: { x: Math.max(24, Math.round((sw - w) * 0.49)), y: Math.max(28, sh - h - 24) },
+      note: { x: Math.max(24, sw - w - Math.round(sw * 0.04)), y: Math.max(24, Math.round(sh * 0.14)) },
+      cv: { x: Math.max(24, Math.round((sw - w) * 0.42)), y: Math.max(22, Math.round((sh - h) * 0.30)) },
+      game: { x: Math.max(24, Math.round((sw - w) * 0.72)), y: Math.max(28, Math.round((sh - h) * 0.50)) },
+      wallpaper: { x: Math.max(24, sw - w - 56), y: Math.max(28, Math.round(sh * 0.18)) },
+      badges: { x: Math.max(24, Math.round((sw - w) * 0.50)), y: Math.max(30, Math.round((sh - h) * 0.34)) },
+    };
+    const p = presets[id] || { x: 100, y: 40 };
+    return {
+      x: Math.min(Math.max(12, p.x), Math.max(12, sw - w - 12)),
+      y: Math.min(Math.max(12, p.y), Math.max(12, sh - h - 12)),
+      w,
+      h,
+    };
+  }
+
+  function renderNotch() {
+    if (focusedId && windows.has(focusedId)) {
+      barActiveEl.textContent = APP_META[focusedId].path;
+    } else {
+      barActiveEl.textContent = 'desktop';
+    }
+    dockEl.querySelectorAll('.dock-item').forEach(btn => {
+      const id = btn.dataset.dockApp;
+      const win = windows.get(id);
+      btn.dataset.open = String(Boolean(win));
+      btn.dataset.active = String(focusedId === id && Boolean(win) && !win.minimized);
+      btn.dataset.minimized = String(Boolean(win && win.minimized));
+    });
+  }
+
+  function focusApp(id) {
+    const win = windows.get(id);
+    if (!win) return;
+    win.minimized = false;
+    win.el.classList.remove('minimized');
+    windows.forEach((other, oid) => other.el.classList.toggle('focused', oid === id));
+    win.el.style.zIndex = String(++zTop);
+    focusedId = id;
+    renderNotch();
+    if (id === 'terminal') {
+      const input = win.el.querySelector('#piko-cmd');
+      if (input && !isMobile()) input.focus({ preventScroll: true });
+    }
+    if (id === 'game') resizeGameCanvas();
+  }
+
+  function minimizeApp(id) {
+    const win = windows.get(id);
+    if (!win) return;
+    win.minimized = true;
+    win.el.classList.add('minimized');
+    win.el.classList.remove('focused');
+    if (focusedId === id) {
+      const next = [...windows.entries()].reverse().find(([, w]) => !w.minimized);
+      focusedId = next ? next[0] : null;
+      if (focusedId) windows.get(focusedId).el.classList.add('focused');
+    }
+    renderNotch();
+  }
+
+  function closeApp(id) {
+    const win = windows.get(id);
+    if (!win) return;
+    if (id === 'game') stopGameLoop();
+    win.el.remove();
+    windows.delete(id);
+    if (focusedId === id) {
+      const next = [...windows.entries()].reverse().find(([, w]) => !w.minimized);
+      focusedId = next ? next[0] : null;
+      if (focusedId) windows.get(focusedId).el.classList.add('focused');
+    }
+    renderNotch();
+  }
+
+  function buildWindow(id) {
+    const meta = APP_META[id];
+    const r = defaultRect(id);
+    const el = document.createElement('section');
+    el.className = 'window opening';
+    el.setAttribute('role', 'dialog');
+    el.setAttribute('aria-label', meta.title);
+    el.style.left = r.x + 'px';
+    el.style.top = r.y + 'px';
+    el.style.width = r.w + 'px';
+    el.style.height = r.h + 'px';
+    el.innerHTML = `
+      <div class="win-bar">
+        <div class="win-title">${meta.icon}<span>${meta.title}</span><span class="path">${meta.path}</span></div>
+        <div class="win-actions">
+          <button type="button" class="win-btn min" aria-label="Minimize ${meta.title}" title="Minimize">_</button>
+          <button type="button" class="win-btn max" aria-label="Maximize ${meta.title}" title="Maximize">□</button>
+          <button type="button" class="win-btn close" aria-label="Close ${meta.title}" title="Close">×</button>
+        </div>
+      </div>
+      <div class="win-body"></div>
+    `;
+    const body = el.querySelector('.win-body');
+    const bar = el.querySelector('.win-bar');
+    el.addEventListener('pointerdown', () => focusApp(id));
+    el.querySelector('.win-btn.min').addEventListener('click', (e) => { e.stopPropagation(); minimizeApp(id); });
+    el.querySelector('.win-btn.max').addEventListener('click', (e) => {
+      e.stopPropagation();
+      el.classList.toggle('maximized');
+      if (id === 'game') setTimeout(resizeGameCanvas, 20);
+    });
+    el.querySelector('.win-btn.close').addEventListener('click', (e) => { e.stopPropagation(); closeApp(id); });
+    bar.addEventListener('dblclick', (e) => {
+      if (isMobile() || e.target.closest('.win-btn')) return;
+      el.classList.toggle('maximized');
+      if (id === 'game') setTimeout(resizeGameCanvas, 20);
+    });
+
+    // Pointer drag (clamped inside stage)
+    let drag = null;
+    bar.addEventListener('pointerdown', (e) => {
+      if (isMobile() || e.button !== 0 || e.target.closest('.win-btn') || el.classList.contains('maximized')) return;
+      drag = { sx: e.clientX, sy: e.clientY, ox: el.offsetLeft, oy: el.offsetTop };
+      bar.setPointerCapture(e.pointerId);
+    });
+    bar.addEventListener('pointermove', (e) => {
+      if (!drag) return;
+      const nx = drag.ox + (e.clientX - drag.sx);
+      const ny = drag.oy + (e.clientY - drag.sy);
+      const maxX = Math.max(0, stage.clientWidth - 110);
+      const maxY = Math.max(0, stage.clientHeight - 40);
+      el.style.left = Math.min(maxX, Math.max(-el.offsetWidth + 110, nx)) + 'px';
+      el.style.top = Math.min(maxY, Math.max(0, ny)) + 'px';
+    });
+    bar.addEventListener('pointerup', () => { drag = null; });
+    bar.addEventListener('pointercancel', () => { drag = null; });
+
+    mountApp(id, body);
+    stage.appendChild(el);
+    return { el, minimized: false };
+  }
+
+  function openApp(id) {
+    closeLauncher();
+    if (!APP_META[id]) return;
+    if (!windows.has(id)) windows.set(id, buildWindow(id));
+    focusApp(id);
+  }
+
+  function resetLayout() {
+    closeLauncher();
+    for (const id of [...windows.keys()]) closeApp(id);
+    if (isMobile()) {
+      openApp('terminal');
+    } else {
+      openApp('files');
+      openApp('note');
+      openApp('terminal');
+    }
+  }
+
+  document.querySelectorAll('[data-open]').forEach(btn => {
+    btn.addEventListener('click', () => openApp(btn.dataset.open));
+  });
+  document.getElementById('reset-layout').addEventListener('click', resetLayout);
+
+  /* -------------------- APP CONTENT -------------------- */
+  function mountApp(id, host) {
+    if (id === 'terminal') return mountTerminal(host);
+    if (id === 'files') return mountExplorer(host);
+    if (id === 'cv') return mountCV(host);
+    if (id === 'note') return mountNote(host);
+    if (id === 'game') return mountGame(host);
+    if (id === 'wallpaper') return mountWallpaper(host);
+    if (id === 'badges') return mountBadges(host);
+  }
+
+  /* 1. Terminal */
+  function mountTerminal(host) {
+    host.innerHTML = `
+      <div class="term">
+        <div class="term-log" role="log" aria-label="PikoOS terminal output"></div>
+        <form class="term-form">
+          <label for="piko-cmd" aria-hidden="true">$</label>
+          <input id="piko-cmd" type="text" placeholder="Type help (or open game)" autocomplete="off" spellcheck="false" aria-label="Terminal command">
+          <button type="submit" aria-label="Run command">↵</button>
+        </form>
+        <div class="term-chips" role="group" aria-label="Quick commands">
+          <button type="button" data-cmd="neofetch">neofetch</button>
+          <button type="button" data-cmd="ls">ls</button>
+          <button type="button" data-cmd="achievements">achievements</button>
+          <button type="button" data-cmd="open game">open game</button>
+          <button type="button" data-cmd="help">help</button>
+        </div>
+      </div>
+    `;
+    const log = host.querySelector('.term-log');
+    const input = host.querySelector('#piko-cmd');
+    const history = ['neofetch'];
+    let hIdx = history.length;
+
+    function output(cmd) {
+      const [head, ...rest] = cmd.split(/\s+/);
+      const arg = rest.join(' ');
+      switch (head) {
+        case 'neofetch':
+          return `<div class="term-profile">${PIKO_SVG}<div class="term-kv">
+            <div><b>guest@pikoos</b></div>
+            <div>OS: PikoOS 1.0 (Pixel Hunter)</div>
+            <div>Host: fidzpolio static export</div>
+            <div>Shell: piko-sh · NixOS aesthetic</div>
+            <div>Badges: <span class="term-gold">5/5 unlocked</span></div>
+            <div>WM: notch-smart prototype</div>
+          </div></div>`;
+        case 'help':
+          return `<div>neofetch · whoami · skills · ls · cat note.txt · achievements · open &lt;app&gt; · wallpaper &lt;night|crt|cream|dusk&gt; · date · uname -a · clear · reboot</div>
+            <div class="term-muted">Apps: terminal, files, cv, note, game, wallpaper, badges</div>`;
+        case 'whoami':
+          return 'Hafidz Ramadhan — software developer from Indonesia building web apps, read-only AI tools, and custom Linux desktops.';
+        case 'skills':
+          return 'Web · Laravel, PHP, TypeScript, React, Next.js<br>Tools · Go, Python, MCP<br>Systems · NixOS, Debian, Docker, Tailscale';
+        case 'ls':
+          return `<div class="term-grid"><span>projects/</span><span>cv.md</span><span>note.txt</span><span>signal-catch.exe</span><span>wallpaper.conf</span><span>badges.log</span></div>`;
+        case 'achievements':
+          return BADGES.map(b => `<div class="${b.meta ? 'term-gold' : ''}">[✓] ${b.title}</div>`).join('');
+        case 'date':
+          return new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Jakarta', dateStyle: 'medium', timeStyle: 'short' }).format(new Date()) + ' WIB';
+        case 'uname':
+          return 'PikoOS 1.0.0 fidzpolio-x86_64 Nix-inspired-static';
+        case 'cat':
+          if (arg === 'note.txt') { openApp('note'); return 'Opening note.txt...'; }
+          if (arg === 'cv.txt' || arg === 'cv.md') { openApp('cv'); return 'Opening cv.md...'; }
+          return `cat: ${escapeHtml(arg || '(missing)')}: try note.txt or cv.md`;
+        case 'wallpaper':
+          if (WALLPAPERS[arg]) { setWallpaper(arg); return `Wallpaper set to <b>${WALLPAPERS[arg].name}</b>.`; }
+          return `Available: ${Object.keys(WALLPAPERS).join(', ')}`;
+        case 'open': {
+          const map = { files: 'files', projects: 'files', cv: 'cv', note: 'note', game: 'game', catch: 'game', wallpaper: 'wallpaper', badges: 'badges', terminal: 'terminal' };
+          if (map[arg]) { openApp(map[arg]); return `Launching ${map[arg]}...`; }
+          return 'Try: open files | open cv | open note | open game | open wallpaper | open badges';
+        }
+        case 'reboot':
+          playBoot();
+          return 'Rebooting PikoOS...';
+        case 'exit':
+          closeApp('terminal');
+          return '';
+        default:
+          return `Unknown command: <b>${escapeHtml(head)}</b>. Type <b>help</b>.`;
+      }
+    }
+
+    function run(raw) {
+      const cmd = raw.trim().toLowerCase();
+      if (!cmd) return;
+      input.value = '';
+      history.push(cmd);
+      hIdx = history.length;
+      if (cmd === 'clear') { log.innerHTML = ''; return; }
+      const html = output(cmd);
+      if (!html) return;
+      const entry = document.createElement('div');
+      entry.className = 'term-entry';
+      entry.innerHTML = `<div class="term-cmd">$ ${escapeHtml(raw.trim())}</div><div>${html}</div>`;
+      log.appendChild(entry);
+      log.scrollTop = log.scrollHeight;
+    }
+
+    host.querySelector('.term-form').addEventListener('submit', (e) => { e.preventDefault(); run(input.value); });
+    host.querySelectorAll('[data-cmd]').forEach(b => b.addEventListener('click', () => run(b.dataset.cmd)));
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowUp') { e.preventDefault(); hIdx = Math.max(0, hIdx - 1); input.value = history[hIdx] || ''; }
+      if (e.key === 'ArrowDown') { e.preventDefault(); hIdx = Math.min(history.length, hIdx + 1); input.value = history[hIdx] || ''; }
+    });
+    const init = document.createElement('div');
+    init.className = 'term-entry';
+    init.innerHTML = `<div class="term-cmd">$ neofetch</div><div>${output('neofetch')}</div>`;
+    log.appendChild(init);
+  }
+
+  /* 2. File Explorer */
+  function mountExplorer(host) {
+    let activeFolder = 'projects';
+    let activeItem = PROJECTS[0].slug;
+    host.innerHTML = `
+      <div class="explorer">
+        <div class="exp-side" role="tablist" aria-label="Folders">
+          <div class="exp-label">Places</div>
+          <button type="button" class="exp-folder" data-folder="projects" role="tab" aria-selected="true">${ICONS.files}<span>projects</span></button>
+          <button type="button" class="exp-folder" data-folder="documents" role="tab" aria-selected="false">${ICONS.cv}<span>documents</span></button>
+          <button type="button" class="exp-folder" data-folder="system" role="tab" aria-selected="false">${ICONS.wallpaper}<span>system</span></button>
+          <div class="exp-meta">Pixel Hunter OS<br>4 projects · 5/5 badges</div>
+        </div>
+        <div class="exp-main">
+          <div class="exp-crumb"><span id="exp-path">~/projects</span><span id="exp-count">4 items</span></div>
+          <div class="exp-grid" id="exp-grid"></div>
+          <div class="exp-preview" id="exp-preview"></div>
+        </div>
+      </div>
+    `;
+    const grid = host.querySelector('#exp-grid');
+    const preview = host.querySelector('#exp-preview');
+    const pathEl = host.querySelector('#exp-path');
+    const countEl = host.querySelector('#exp-count');
+
+    const folders = {
+      projects: PROJECTS.map(p => ({
+        id: p.slug,
+        icon: ICONS.files,
+        color: p.color,
+        title: p.name,
+        sub: p.category,
+        data: p,
+      })),
+      documents: [
+        { id: 'cv', icon: ICONS.cv, color: '#f4efe6', title: 'cv.md', sub: 'Curriculum vitae', open: 'cv', desc: 'Readable CV with client work, open source projects, skills, and downloadable PDF.' },
+        { id: 'note', icon: ICONS.note, color: '#fcd34d', title: 'note.txt', sub: 'Personal note', open: 'note', desc: 'A short thank-you note from Hafidz for unlocking all 5/5 hidden achievements.' },
+      ],
+      system: [
+        { id: 'game', icon: ICONS.game, color: '#a3e635', title: 'signal-catch.exe', sub: 'Mini game', open: 'game', desc: 'Catch lime signal bytes and gold trophies with Piko. Dodge corrupted violet bugs.' },
+        { id: 'wallpaper', icon: ICONS.wallpaper, color: '#c4b5fd', title: 'wallpaper.conf', sub: '4 presets', open: 'wallpaper', desc: 'Switch between Night Ledger, CRT Moss, Cream Grid, and Violet Dusk.' },
+        { id: 'badges', icon: ICONS.badges, color: '#fcd34d', title: 'badges.log', sub: '5/5 unlocked', open: 'badges', desc: 'Record of all five fidzpolio hidden achievements.' },
+      ],
+    };
+
+    function renderPreview(entry) {
+      if (entry.data) {
+        const p = entry.data;
+        preview.innerHTML = `
+          <div class="exp-preview-head"><strong>${p.name}</strong><span class="tag">${p.status}</span></div>
+          <p>${p.summary}</p>
+          <div class="hi"><b>Stack:</b> ${p.stack}</div>
+          <div class="hi"><b>Contribution:</b> ${p.contribution}</div>
+          <div class="hi"><b>Outcome:</b> ${p.outcome}</div>
+          <div class="exp-preview-actions">
+            ${p.repo ? `<a class="os-btn" href="${p.repo}" target="_blank" rel="noopener noreferrer">View GitHub ↗</a>` : ''}
+            <button type="button" class="os-btn ghost" data-open-doc="cv">Open CV</button>
+          </div>
+        `;
+        preview.querySelector('[data-open-doc]')?.addEventListener('click', () => openApp('cv'));
+      } else {
+        preview.innerHTML = `
+          <div class="exp-preview-head"><strong>${entry.title}</strong><span class="tag">${entry.sub}</span></div>
+          <p>${entry.desc}</p>
+          <div class="exp-preview-actions">
+            <button type="button" class="os-btn" data-launch="${entry.open}">Open ${entry.title}</button>
+          </div>
+        `;
+        preview.querySelector('[data-launch]').addEventListener('click', () => openApp(entry.open));
+      }
+    }
+
+    function renderFolder() {
+      const items = folders[activeFolder];
+      pathEl.textContent = `~/${activeFolder}`;
+      countEl.textContent = `${items.length} items`;
+      if (!items.some(i => i.id === activeItem)) activeItem = items[0].id;
+      grid.innerHTML = '';
+      for (const item of items) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'exp-entry';
+        btn.setAttribute('aria-selected', String(item.id === activeItem));
+        btn.innerHTML = `<span style="color:${item.color}">${item.icon}</span><strong>${item.title}</strong><small>${item.sub}</small>`;
+        btn.addEventListener('click', () => {
+          activeItem = item.id;
+          grid.querySelectorAll('.exp-entry').forEach(e => e.setAttribute('aria-selected', 'false'));
+          btn.setAttribute('aria-selected', 'true');
+          renderPreview(item);
+        });
+        btn.addEventListener('dblclick', () => { if (item.open) openApp(item.open); });
+        grid.appendChild(btn);
+      }
+      renderPreview(items.find(i => i.id === activeItem));
+    }
+
+    host.querySelectorAll('.exp-folder').forEach(btn => {
+      btn.addEventListener('click', () => {
+        activeFolder = btn.dataset.folder;
+        host.querySelectorAll('.exp-folder').forEach(f => f.setAttribute('aria-selected', String(f === btn)));
+        renderFolder();
+      });
+    });
+    renderFolder();
+  }
+
+  /* 3. CV Document */
+  function mountCV(host) {
+    host.innerHTML = `
+      <div class="paper">
+        <div class="paper-tools">
+          <span>~/docs/cv.md · print-synced</span>
+          <a class="dl-btn" href="../public/Hafidz-Ramadhan-CV.pdf" download>Download PDF ↓</a>
+        </div>
+        <h2>Hafidz Ramadhan</h2>
+        <p class="role">Software Developer · Full-stack Web &amp; Linux Systems</p>
+        <div class="contacts">
+          <a href="mailto:hrghiffari@gmail.com" target="_blank" rel="noopener noreferrer">hrghiffari@gmail.com</a>
+          <a href="https://github.com/ramadhafidz" target="_blank" rel="noopener noreferrer">github.com/ramadhafidz</a>
+          <a href="https://www.linkedin.com/in/ramadhafidz" target="_blank" rel="noopener noreferrer">linkedin.com/in/ramadhafidz</a>
+        </div>
+        <p>Informatics student building web applications for clients, read-only tools for AI agents and custom Linux desktops. I also manage deployments and backups on a personal Debian server.</p>
+        <h3>Client work</h3>
+        <h4>ApproveIt · Laravel, PHP, Google authentication</h4>
+        <p>Built an approval application used on a client’s office server. Prepared a streaming patch with HTTP Range requests, caching and ETags for large PDF previews.</p>
+        <h4>Aveiblox · Laravel, payment integration</h4>
+        <p>Built a Roblox top-up application with payment gateway integration.</p>
+        <h3>Open source &amp; personal projects</h3>
+        <h4><a href="https://github.com/ramadhafidz/nixos-pulse" target="_blank" rel="noopener noreferrer">nixos-pulse</a> · NixOS, MCP, agent skills</h4>
+        <p>Read-only MCP server that lets AI agents check memory, disk space, failed services, generations and flake inputs before a NixOS rebuild.</p>
+        <h4><a href="https://github.com/Dittobyte/Recompia/pulls?q=is%3Apr+is%3Amerged+author%3Aramadhafidz" target="_blank" rel="noopener noreferrer">Recompia</a> · Open-source contributor</h4>
+        <p>Contributed a NixOS flake package, dev shell, setup documentation and Indonesian translations via merged PRs.</p>
+        <h4>fidzhome · Debian, Docker, Tailscale</h4>
+        <p>Deploy containerized services, bots and AI agent tools with SSD monitoring, backups and private networking.</p>
+        <h4>luma-dots · QML, Quickshell, Nix, Home Manager</h4>
+        <p>Custom desktop layer for KDE Plasma Wayland with a keyboard-activated notch.</p>
+        <h3>Technical skills</h3>
+        <p><b>Development</b> · PHP, Laravel, TypeScript, Node.js, Next.js, Express, Python, Go</p>
+        <p><b>Systems</b> · Linux, Debian, Nix, NixOS, Docker, Home Manager, Tailscale</p>
+        <h3>Education</h3>
+        <h4>Universitas Sultan Ageng Tirtayasa · Indonesia</h4>
+        <p>Informatics, seventh semester</p>
+      </div>
+    `;
+  }
+
+  /* 4. Personal Note */
+  function mountNote(host) {
+    let lang = 'en';
+    const copy = {
+      en: {
+        sub: 'Unlocked at 5/5 · draft copy',
+        p1: 'Hey — you actually found all five secrets. Most people scroll past the word cycle, never poke Piko in About, and definitely never visit at midnight.',
+        p2: 'I built this tiny desktop because I love turning ordinary tools into places with personality — the same impulse behind my NixOS setup, Quickshell notch, and fidzhome server.',
+        p3: 'Thanks for exploring slowly. Try Signal Catch, swap the wallpaper, or drop a message anytime if you have a weird idea worth building.',
+      },
+      id: {
+        sub: 'Terbuka di 5/5 · draf teks',
+        p1: 'Hei — kamu beneran nemuin kelima rahasianya. Kebanyakan orang cuma lewat aja tanpa nekan kata ideas, tanpa nyapa Piko di About, apalagi mampir lewat tengah malam.',
+        p2: 'Desktop kecil ini kubuat karena aku suka bikin tools biasa terasa punya karakter — alasan yang sama di balik setup NixOS, notch Quickshell, dan server fidzhome.',
+        p3: 'Makasih sudah menjelajah pelan-pelan. Coba main Signal Catch, ganti wallpaper, atau kirim pesan kapan aja kalau kamu punya ide aneh yang seru buat dibangun.',
+      },
+    };
+    function render() {
+      const c = copy[lang];
+      host.innerHTML = `
+        <div class="paper">
+          <div class="paper-tools">
+            <span>~/docs/note.txt</span>
+            <div class="lang-switch" role="group" aria-label="Note language">
+              <button type="button" data-lang="en" aria-pressed="${lang === 'en'}">EN</button>
+              <button type="button" data-lang="id" aria-pressed="${lang === 'id'}">ID</button>
+            </div>
+          </div>
+          <div class="note-head">
+            ${PIKO_SVG}
+            <div>
+              <h2>You made it.</h2>
+              <small>${c.sub}</small>
+            </div>
+          </div>
+          <p>${c.p1}</p>
+          <p>${c.p2}</p>
+          <p>${c.p3}</p>
+          <div class="note-sign">
+            <span>— Hafidz Ramadhan</span>
+            <span class="stamp">Pixel Hunter 5/5</span>
+          </div>
+        </div>
+      `;
+      host.querySelectorAll('[data-lang]').forEach(btn => {
+        btn.addEventListener('click', () => { lang = btn.dataset.lang; render(); });
+      });
+    }
+    render();
+  }
+
+  /* 5. Mini Game: Signal Catch */
+  let gameRaf = 0;
+  let gameResizeFn = null;
+  function stopGameLoop() {
+    if (gameRaf) cancelAnimationFrame(gameRaf);
+    gameRaf = 0;
+  }
+  function resizeGameCanvas() { gameResizeFn?.(); }
+
+  function mountGame(host) {
+    host.innerHTML = `
+      <div class="game-wrap">
+        <div class="game-hud">
+          <span class="score">SCORE <b id="g-score">0</b></span>
+          <span class="hearts" id="g-hearts" aria-label="Lives"></span>
+          <span class="best">BEST <b id="g-best">0</b></span>
+        </div>
+        <div class="game-stage" id="g-stage">
+          <canvas id="game-canvas" aria-label="Signal Catch game"></canvas>
+          <div class="game-overlay" id="g-overlay">
+            <h3>Signal Catch</h3>
+            <p>Catch lime bytes (+10), gold trophies (+50), and hearts. Dodge corrupted bugs.</p>
+            <button type="button" class="os-btn" id="g-start">Start game</button>
+          </div>
+        </div>
+        <div class="game-controls">
+          <span>← / → or A / D or drag</span>
+          <div class="game-pad">
+            <button type="button" id="g-left" aria-label="Move left">◄</button>
+            <button type="button" id="g-right" aria-label="Move right">►</button>
+          </div>
+        </div>
+      </div>
+    `;
+    const canvas = host.querySelector('#game-canvas');
+    const ctx = canvas.getContext('2d');
+    const gStage = host.querySelector('#g-stage');
+    const scoreEl = host.querySelector('#g-score');
+    const bestEl = host.querySelector('#g-best');
+    const heartsEl = host.querySelector('#g-hearts');
+    const overlay = host.querySelector('#g-overlay');
+    const startBtn = host.querySelector('#g-start');
+
+    let best = 0;
+    try { best = Number(localStorage.getItem('pikoos.catch.best') || 0); } catch {}
+    bestEl.textContent = String(best);
+
+    let gw = 380, gh = 260;
+    gameResizeFn = () => {
+      const r = gStage.getBoundingClientRect();
+      if (!r.width || !r.height) return;
+      gw = Math.max(200, Math.floor(r.width));
+      gh = Math.max(160, Math.floor(r.height));
+      const dpr = Math.min(devicePixelRatio || 1, 2);
+      canvas.width = gw * dpr;
+      canvas.height = gh * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.imageSmoothingEnabled = false;
+      player.x = Math.min(Math.max(24, player.x), gw - 24);
+      drawGame();
+    };
+
+    const player = { x: gw / 2, w: 36, h: 32, vx: 0 };
+    const keys = { left: false, right: false };
+    let drops = [];
+    let score = 0;
+    let lives = 3;
+    let running = false;
+    let spawnTimer = 0;
+    let elapsed = 0;
+    let last = 0;
+
+    function renderHearts() {
+      heartsEl.innerHTML = Array.from({ length: 3 }, (_, i) =>
+        `<svg viewBox="0 0 16 16" fill="currentColor" class="${i >= lives ? 'lost' : ''}" aria-hidden="true"><path d="M2 2h4v2h4V2h4v2h2v5h-2v2h-2v2h-2v2H6v-2H4v-2H2V9H0V4h2z"/></svg>`
+      ).join('');
+    }
+    renderHearts();
+
+    function spawn() {
+      const roll = Math.random();
+      let type = 'byte';
+      if (roll < 0.28 + Math.min(0.18, elapsed * 0.004)) type = 'bug';
+      else if (roll > 0.92 && lives < 3) type = 'heart';
+      else if (roll > 0.84) type = 'trophy';
+      drops.push({
+        x: 20 + Math.random() * Math.max(40, gw - 40),
+        y: -16,
+        vy: 95 + Math.min(130, elapsed * 3.5) + Math.random() * 45,
+        type,
+        size: type === 'trophy' ? 16 : 14,
+      });
+    }
+
+    function drawPiko(cx, cy) {
+      // Crisp pixel Piko silhouette matching fidzpolio mascot
+      ctx.fillStyle = '#a3e635';
+      ctx.fillRect(cx + 8, cy - 10, 4, 8);
+      ctx.fillRect(cx + 12, cy - 14, 8, 8);
+      ctx.fillStyle = '#f4efe6';
+      ctx.fillRect(cx - 12, cy - 2, 24, 24);
+      ctx.fillRect(cx - 16, cy + 2, 32, 16);
+      ctx.fillStyle = '#101014';
+      ctx.fillRect(cx - 9, cy + 5, 6, 8);
+      ctx.fillRect(cx + 3, cy + 5, 6, 8);
+    }
+
+    function drawGame() {
+      ctx.fillStyle = '#0a1009';
+      ctx.fillRect(0, 0, gw, gh);
+      // Ledger grid background
+      ctx.fillStyle = 'rgba(163, 230, 53, 0.1)';
+      for (let y = 20; y < gh; y += 36) {
+        for (let x = 20; x < gw; x += 36) {
+          ctx.fillRect(x - 1, y - 3, 2, 6);
+          ctx.fillRect(x - 3, y - 1, 6, 2);
+        }
+      }
+      // Floor line
+      ctx.fillStyle = '#a3e63555';
+      ctx.fillRect(0, gh - 12, gw, 2);
+
+      // Drops
+      for (const d of drops) {
+        const dx = Math.round(d.x - d.size / 2);
+        const dy = Math.round(d.y - d.size / 2);
+        if (d.type === 'byte') {
+          ctx.fillStyle = '#a3e635';
+          ctx.fillRect(dx, dy, 12, 12);
+          ctx.fillStyle = '#0a1009';
+          ctx.fillRect(dx + 4, dy + 4, 4, 4);
+        } else if (d.type === 'trophy') {
+          ctx.fillStyle = '#fcd34d';
+          ctx.fillRect(dx + 2, dy, 12, 10);
+          ctx.fillRect(dx, dy + 2, 16, 4);
+          ctx.fillRect(dx + 6, dy + 10, 4, 4);
+          ctx.fillRect(dx + 4, dy + 14, 8, 2);
+        } else if (d.type === 'heart') {
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(dx + 1, dy + 2, 5, 5);
+          ctx.fillRect(dx + 8, dy + 2, 5, 5);
+          ctx.fillRect(dx, dy + 4, 14, 4);
+          ctx.fillRect(dx + 2, dy + 8, 10, 3);
+          ctx.fillRect(dx + 5, dy + 11, 4, 3);
+        } else {
+          ctx.fillStyle = '#7c3aed';
+          ctx.fillRect(dx, dy + 2, 14, 10);
+          ctx.fillStyle = '#f43f5e';
+          ctx.fillRect(dx + 2, dy + 5, 3, 3);
+          ctx.fillRect(dx + 9, dy + 5, 3, 3);
+          ctx.fillStyle = '#c4b5fd';
+          ctx.fillRect(dx + 2, dy, 2, 2);
+          ctx.fillRect(dx + 10, dy, 2, 2);
+        }
+      }
+      drawPiko(Math.round(player.x), gh - 34);
+    }
+
+    function step(now) {
+      if (!running) return;
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      elapsed += dt;
+      spawnTimer -= dt;
+      if (spawnTimer <= 0) {
+        spawn();
+        spawnTimer = Math.max(0.32, 0.78 - elapsed * 0.014);
+      }
+      const speed = 280;
+      const dir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+      player.x = Math.min(gw - 22, Math.max(22, player.x + dir * speed * dt));
+
+      const px = player.x, py = gh - 24;
+      drops = drops.filter(d => {
+        d.y += d.vy * dt;
+        const hit = Math.abs(d.x - px) < 24 && Math.abs(d.y - py) < 20;
+        if (hit) {
+          if (d.type === 'bug') {
+            lives--;
+            renderHearts();
+            if (lives <= 0) endGame();
+          } else if (d.type === 'heart') {
+            lives = Math.min(3, lives + 1);
+            renderHearts();
+          } else {
+            score += d.type === 'trophy' ? 50 : 10;
+            scoreEl.textContent = String(score);
+            if (score > best) {
+              best = score;
+              bestEl.textContent = String(best);
+              try { localStorage.setItem('pikoos.catch.best', String(best)); } catch {}
+            }
+          }
+          return false;
+        }
+        return d.y < gh + 16;
+      });
+      drawGame();
+      if (running) gameRaf = requestAnimationFrame(step);
+    }
+
+    function startGame() {
+      stopGameLoop();
+      drops = [];
+      score = 0;
+      lives = 3;
+      elapsed = 0;
+      spawnTimer = 0.25;
+      player.x = gw / 2;
+      scoreEl.textContent = '0';
+      renderHearts();
+      overlay.classList.add('hidden');
+      running = true;
+      last = performance.now();
+      gameRaf = requestAnimationFrame(step);
+    }
+
+    function endGame() {
+      running = false;
+      stopGameLoop();
+      overlay.innerHTML = `
+        <h3>Game Over</h3>
+        <p>Score: <b>${score}</b> · Best: <b>${best}</b></p>
+        <button type="button" class="os-btn" id="g-retry">Play again</button>
+      `;
+      overlay.classList.remove('hidden');
+      overlay.querySelector('#g-retry').addEventListener('click', startGame);
+    }
+
+    startBtn.addEventListener('click', startGame);
+    document.addEventListener('keydown', (e) => {
+      if (focusedId !== 'game') return;
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = true;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = true;
+    });
+    document.addEventListener('keyup', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'a' || e.key === 'A') keys.left = false;
+      if (e.key === 'ArrowRight' || e.key === 'd' || e.key === 'D') keys.right = false;
+    });
+    canvas.addEventListener('pointermove', (e) => {
+      if (!running || e.buttons === 0 && e.pointerType === 'mouse') return;
+      const r = canvas.getBoundingClientRect();
+      player.x = Math.min(gw - 22, Math.max(22, e.clientX - r.left));
+    });
+    const hold = (btn, key) => {
+      btn.addEventListener('pointerdown', (e) => { e.preventDefault(); keys[key] = true; });
+      btn.addEventListener('pointerup', () => { keys[key] = false; });
+      btn.addEventListener('pointerleave', () => { keys[key] = false; });
+      btn.addEventListener('pointercancel', () => { keys[key] = false; });
+    };
+    hold(host.querySelector('#g-left'), 'left');
+    hold(host.querySelector('#g-right'), 'right');
+    setTimeout(gameResizeFn, 30);
+  }
+
+  /* 6. Wallpaper Picker */
+  function mountWallpaper(host) {
+    const scanOn = document.documentElement.dataset.scanlines !== 'off';
+    host.innerHTML = `
+      <div class="wp-panel">
+        <div class="wp-grid">
+          ${Object.entries(WALLPAPERS).map(([key, wp]) => `
+            <button type="button" class="wp-card" data-wp="${key}" aria-pressed="${wpId === key}">
+              <div class="wp-thumb" style="background:linear-gradient(180deg, ${wp.bgTop}, ${wp.bgBot})">
+                <div style="position:absolute;inset:0;background:radial-gradient(circle at 76% 32%, ${wp.moon} 0 10px, transparent 11px)"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:20px;background:${wp.hill1};clip-path:polygon(0 60%,20% 25%,42% 55%,66% 18%,86% 45%,100% 30%,100% 100%,0 100%)"></div>
+                <div style="position:absolute;left:0;right:0;bottom:0;height:12px;background:${wp.hill2}"></div>
+              </div>
+              <strong>${wp.name}</strong>
+              <small>${wp.desc}</small>
+            </button>
+          `).join('')}
+        </div>
+        <div class="wp-toggle">
+          <span>CRT Scanlines</span>
+          <button type="button" class="switch" id="scan-toggle" role="switch" aria-checked="${scanOn}" aria-label="Toggle CRT scanlines"></button>
+        </div>
+      </div>
+    `;
+    host.querySelectorAll('.wp-card').forEach(btn => {
+      btn.addEventListener('click', () => setWallpaper(btn.dataset.wp));
+    });
+    const sw = host.querySelector('#scan-toggle');
+    sw.addEventListener('click', () => {
+      const next = sw.getAttribute('aria-checked') !== 'true';
+      sw.setAttribute('aria-checked', String(next));
+      document.documentElement.dataset.scanlines = next ? 'on' : 'off';
+    });
+  }
+
+  /* 7. Achievements */
+  function mountBadges(host) {
+    host.innerHTML = `
+      <div class="badges-app">
+        <div class="badges-head"><span>PIXEL HUNTER COLLECTION</span><span>5 / 5</span></div>
+        ${BADGES.map(b => `
+          <div class="badge-row ${b.meta ? 'meta' : ''}">
+            <span>${ICONS[b.key]}</span>
+            <div><strong>${b.title}</strong><small>${b.desc}</small></div>
+            <span>${ICONS.check}</span>
+          </div>
+        `).join('')}
+      </div>
+    `;
+  }
+
+  function escapeHtml(text) {
+    return text.replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+  }
+
+  /* -------------------- BOOT SEQUENCE -------------------- */
+  const bootEl = document.getElementById('boot');
+  const bootLines = document.getElementById('boot-lines');
+  const bootFill = document.getElementById('boot-fill');
+  let bootTimers = [];
+  function finishBoot() {
+    bootTimers.forEach(clearTimeout);
+    bootTimers = [];
+    bootEl.classList.add('done');
+  }
+  function playBoot() {
+    if (prefersReduced()) { finishBoot(); return; }
+    bootTimers.forEach(clearTimeout);
+    bootTimers = [];
+    bootLines.innerHTML = '';
+    bootFill.style.width = '0%';
+    bootEl.classList.remove('done');
+    const steps = [
+      [80, '24%', '<span class="ok">[ OK ]</span> Loading Ledger pixel compositor'],
+      [300, '56%', '<span class="ok">[ OK ]</span> Mounting ~/projects (4 entries)'],
+      [560, '84%', '<span class="gold">[ ★  ]</span> Verifying 5/5 Pixel Hunter badges'],
+      [820, '100%', '<span class="ok">[ OK ]</span> Starting PikoOS 1.0 desktop'],
+      [1120, '100%', null],
+    ];
+    for (const [delay, pct, html] of steps) {
+      bootTimers.push(setTimeout(() => {
+        bootFill.style.width = pct;
+        if (html) {
+          const line = document.createElement('div');
+          line.innerHTML = html;
+          bootLines.appendChild(line);
+        } else {
+          finishBoot();
+        }
+      }, delay));
+    }
+  }
+  bootEl.addEventListener('click', finishBoot);
+  document.addEventListener('keydown', () => { if (!bootEl.classList.contains('done')) finishBoot(); });
+  document.getElementById('replay-boot').addEventListener('click', () => { closeLauncher(); playBoot(); });
+
+  /* -------------------- INIT -------------------- */
+  resetLayout();
+  playBoot();
+})();
+</script>
+</body>
+</html>

@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { ChapterNav } from '@/components/ChapterNav';
 import { ChapterMascot } from '@/components/ChapterMascot';
 import { DiscoveryHint } from '@/components/Discovery';
+import { HeroOpening } from '@/components/HeroOpening';
 import { HeroIdea } from '@/components/HeroIdea';
 import { CRT } from '@/components/CRT';
 import { SelectedWork } from '@/components/SelectedWork';
@@ -31,6 +32,7 @@ export default function HomePage() {
       <div className="chapters">
         <ChapterNav />
         <section className="hero chapter" aria-labelledby="hero-title">
+          <HeroOpening />
           <LedgerField />
           <div className="hero__inner wrap">
             <div className="hero__main">
@@ -55,7 +57,12 @@ export default function HomePage() {
                     Explore my work
                     <ActionIcon name="down" />
                   </a>
-                  <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
+                  <span className="cv-links">
+                    <Link className="text-link" href="/cv/">View CV</Link>
+                    <a className="text-link" href={cv} download aria-label="Download CV" title="Download CV">
+                      <ActionIcon name="download" />
+                    </a>
+                  </span>
                 </div>
               </div>
               <DiscoveryHint />
@@ -65,19 +72,19 @@ export default function HomePage() {
 
         <div id="work" className="chapter-anchor" />
         <section className="chapter work-chapter" aria-labelledby="work-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <SelectedWork selected={previews} total={studies.length} />
           </div>
         </section>
 
         <div id="experience" className="chapter-anchor" />
         <section className="chapter experience" aria-labelledby="experience-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <ChapterMascot action="stamp" />
             <div className="feature-grid">
               <div className="experience-intro">
                 <h2 id="experience-title">Experience.</h2>
-                <div className="experience-actions">
+                <div className="experience-actions" data-entry>
                   <Link className="text-link" href="/experience/">View full timeline <ActionIcon name="right" /></Link>
                   <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
                 </div>
@@ -88,11 +95,15 @@ export default function HomePage() {
                     <span className="record-category">{category}</span>
                     <h3>{title}</h3>
                     <p>{description}</p>
-                    {link && (
-                      <Link href={'project' in link ? '/work/' + link.project + '/' : link.href}>
-                        {link.label} <ActionIcon name={'project' in link ? 'right' : 'external'} />
+                    {link && ('project' in link ? (
+                      <Link href={'/work/' + link.project + '/'}>
+                        {link.label} <ActionIcon name="right" />
                       </Link>
-                    )}
+                    ) : (
+                      <a href={link.href} target="_blank" rel="noopener noreferrer">
+                        {link.label} <ActionIcon name="external" />
+                      </a>
+                    ))}
                   </article>
                 ))}
               </div>
@@ -102,7 +113,7 @@ export default function HomePage() {
 
         <div id="playground" className="chapter-anchor" />
         <section className="chapter playground" aria-labelledby="play-title">
-          <div className="wrap chapter-inner" data-reveal>
+          <div className="wrap chapter-inner">
             <ChapterMascot action="launch" />
             <CRT channels={lineup} projects={projectLinks} />
           </div>
@@ -133,7 +144,7 @@ export default function HomePage() {
                   </div>
                   <div className="bio-actions" data-entry>
                     <a className="button" href="#contact">Let’s talk <ActionIcon name="down" /></a>
-                    <a className="text-link" href={cv} download>Download CV <ActionIcon name="download" /></a>
+                    <Link className="text-link" href="/cv/">View CV <ActionIcon name="right" /></Link>
                   </div>
                 </div>
               </div>

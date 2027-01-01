@@ -18,6 +18,12 @@ Keep the complete [BrandLockup](src/components/BrandLockup.tsx) fixed at the top
 
 The wordmark links to `/#main` and sits directly over the page without a navigation bar. Its `difference` blend mode keeps the letters visible across moving panel edges. The antenna tip appears violet on cream and lime on ink.
 
+### Browser tabs
+
+Use “Hafidz Ramadhan · Developer” for the home tab and “Hafidz Ramadhan · Software Developer” for its social preview. Lead other tab titles with the page or project name. Separate parts with a middle dot. Keep titles stable when visitors switch tabs.
+
+The [16px favicon](src/components/piko-tab.svg) uses Piko’s round face, with an ink silhouette and violet antenna tip on light tabs and a cream silhouette and lime tip on dark tabs. The [live favicon](src/components/PikoFavicon.tsx) follows the existing idle and wake expressions, closes its eyes when the tab is hidden and looks puzzled on the 404 page. Reserve pixel Piko for the visible Channel 00 terminal and the PikoOS desktop. Use lime eyes in the terminal, a gold face in PikoOS and a suspicious glance for `sudo`. Change expressions in single steps without looping animation.
+
 ### Voice and content
 
 - Write public copy in English, in Hafidz’s first-person voice. Use sentence case in source text and let CSS handle uppercase display type.
@@ -98,12 +104,18 @@ Treat scrolling direction and column count independently. At 768px wide, for exa
 
 | Section | Content and behavior |
 | --- | --- |
-| [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep the project link and CV download visible below the interactive [pixel field](src/components/LedgerField.tsx). |
+| [Hero](src/app/page.tsx) | Introduce Hafidz and his work. Keep “Explore my work” and “View CV” on one row. Separate the direct PDF download with a fine rule and a 44px target. |
 | [Selected Work](src/components/SelectedWork.tsx) | Align the index and preview directly below the wordmark. Show the project name, stack, summary and interactive preview. Link to the case study for screenshots or video. |
 | Experience | Pair “View full timeline” and a CV download with up to three records. Introduce each category with a small violet square. Use a full-width link when a row has a public destination. |
 | Playground | Use up to four channel buttons to switch the [CRT preview](src/components/CRT.tsx). Keep the screen action paired with its channel when reordering. Label illustrations without a recording as concept art. Keep private work and team credits visible in the selected description. |
 | About | Introduce Hafidz through a short first-person story linked to a project. Group education with the contact and CV links. Update the semester, [CV source](docs/cv.html), and [downloadable PDF](public/Hafidz-Ramadhan-CV.pdf) together. |
-| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, email, GitHub, LinkedIn, CV, and a return link. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
+| [Contact](src/components/Footer.tsx) | Echo the hero in the closing question. Show availability, local time in WIB, email, GitHub, LinkedIn, CV, and a return link. Use minutes only and keep the UTC offset visible without scripting. Make the address and pixel envelope one mail link. Confirm a successful copy on the button and envelope. If copying fails, select the address and explain how to copy it manually. |
+
+### CV and project sharing
+
+The [CV preview](src/app/cv/page.tsx) uses the same document as the PDF. Keep the role, availability and direct contact links near the name. Align section headings with the left column on desktop and stack them above their entries on phones. Keep the PDF available above the name.
+
+Show “My contribution” and “Outcome” just below the case study introduction. Use only verified claims. Align “Share project” opposite the return link. Share the clean project URL, keep navigation context in the current tab, and offer a selectable URL if clipboard access fails.
 
 ### Chapter navigation
 
@@ -141,7 +153,15 @@ Keep the first visit free of hints. After the first activation of the purple her
 
 Keep the unlock in the current tab for the rest of the session. Never scroll or move focus just for unlocking. The link takes visitors to Playground, directly to the monitor on stacked layouts. They can leave the terminal with any channel button or Exit, and reopen it from “Terminal 00” beside “All channels”.
 
-The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+The [terminal](src/components/SecretChannel.tsx) presents public portfolio data locally. Keep `whoami`, `skills`, `projects`, and `neofetch` available as touch controls. Support `achievements`, `help`, `clear`, `exit`, and Up and Down for history. Discard the history when the terminal closes. Keep all interactions available with reduced motion.
+
+Channel 00 and PikoOS share [terminal behavior](src/components/terminal/useTerminal.ts). Keep `help` short and leave the extra commands for visitors to discover. Keep the last 30 submitted commands in memory. Clearing the screen preserves history and the working directory. Tab completes commands and paths, then moves focus onward when suggestions are exhausted. Shift+Tab always moves focus back. Ctrl+C copies selected text or cancels an unselected draft.
+
+Treat published projects as readable files under `~/projects`. Keep `~/docs` exclusive to PikoOS. While `cmatrix` covers the terminal, focus Stop and disable the covered controls. Stop, Escape, Q and Ctrl+C return focus to the input. Keep those shortcuts local to the focused control. Pause drawing offscreen and show a still frame with reduced motion.
+
+Track hidden achievements quietly inside the terminal via the title-bar trophy counter and `achievements` command, with no extra navigation, pop-ups, or toasts elsewhere. Store each discovery independently in `localStorage` (`fidzpolio.achievements.*`) with an in-memory fallback when storage is unavailable, and keep badges separate from the per-tab Channel 00 unlock. Count `Curious Mind` when Channel 00 unlocks, `Heartbreaker` only on a manual activation of Piko in About (never from the automatic heart), `Night Owl` on any visible visit between midnight and 04:00 local time regardless of motion preference, `Lost Traveler` on the 404 TV page, and `Pixel Hunter` once all four secrets are found.
+
+Once `Pixel Hunter` (5/5) is unlocked, expose `pikoos` and a gold `Boot` link on the `Pixel Hunter` row inside the terminal to launch the secret `/pikoos/` desktop. Keep `/pikoos/` out of navigation and `sitemap.xml`, mark it `noindex`, and gate direct visits behind the same 5/5 achievement state. Pair a slim pixel status bar (launcher, active path, WIB date/time, `LIVE`, `5/5`, wallpaper switch) with a floating bottom pixel app dock (full-width 5-app dock on mobile). Reuse the shared tokens, checked-in CV HTML, and published project data. Keep the boot splash skippable and respect reduced motion.
 
 Only scroll the transcript when it has more lines in the wheel direction. When it fits or reaches either edge, the wheel continues the chapter glide with the same weight as elsewhere on the page.
 
@@ -190,6 +210,10 @@ On screens wider than 760px with a fine pointer and hover, use the [pixel cursor
 
 Piko is Hafidz’s pixel friend who lives in the portfolio and guides visitors through his projects and CV. The pixel form is relaxed and playful. The rounded geometric form signals thought and focus. Both are Piko. **Nyanpiko** is the nickname for pixel Piko flying with a lime and violet trail in Playground. Hafidz is the developer and always a separate person.
 
+The launcher, Experience, Nyanpiko, the portrait companion and the footer signature share [ambient reactions](src/components/pikoReactions.ts). After 16 seconds without input, lower the eyelids. At 24 seconds fold the antenna and show a drifting pixel Z. Wake with a 720ms antenna salute on input or return to the tab. From midnight until 04:00 in the visitor’s local time, allow a 1400ms yawn after eight quiet seconds, at most once per 90 seconds. Fast scrolling briefly widens the eyes. On a fine pointer, bend the antenna away from the cursor and hold its direction until the cursor leaves. Keep Nyanpiko flying throughout.
+
+After a successful email copy, show smiling eyes without a mouth in the launcher and footer signature. Keep the smile still with reduced motion and skip all other ambient reactions. Pause the reactions in hidden tabs and while Ask Piko is open. The chat face keeps its own conversation moods.
+
 Keep interface labels in English. Piko communicates only through text, with no speech input, speech output or sound cues. Reply in the visitor’s language, English or Indonesian. Use a few warm sentences, refer to Hafidz in the third person, and let the face carry the expression. A little humor is welcome. Keep claims factual and skip sales pitches and emoji strings. When the approved material runs out, say so and offer direct contact.
 
 - “Hi! I’m Piko, Hafidz’s pixel pal. What would you like to know about his projects or CV?”
@@ -221,18 +245,29 @@ Use [Motion](src/components/Motion.tsx) with the native document scrollbar. On f
 | Element | Behavior |
 | --- | --- |
 | Wordmark | On hover, keyboard focus, or touch, the face looks left. A wave turns the letters and face into pixels. The mascot winks before the wave reverses. |
-| Hero entrance | Raise each word over 780ms with a 65ms stagger from first paint. Fade in the summary and actions over 480ms, starting at 240ms and 360ms. Show them immediately on keyboard focus. |
+| Hero entrance | Play once per tab. Over 1200ms, open Piko’s lime eyes, blink the antenna twice and compress to 92% in the final 260ms. Use the same 300ms pixel flash as About and contract the face for 80ms. Each flying fragment splits 380–740ms after release into smaller pixels that inherit its motion. Assign exactly one pixel to every Ledger cell, including the outer rows and corners. Morph into the grid from the center outward, softening the color behind navigation and copy. Start the header at 1320ms and the headline at 1740ms with a 100ms stagger. Bring in the summary at 2380ms and actions at 2560ms. Ease in pointer response from 2000ms as the assembled field dims, finishing at 3200ms after release. Finish immediately on input or focus. Skip on deep links, late hydration, return visits and reduced motion. |
 | Pixel field | Strengthen the color near the pointer and send a ripple from each click. Keep the effect inside the hero. Activating “ideas” cycles the pixel word between ideas, bugs, hacks and fixes with a stepped wipe, sends a ripple from the word, and briefly forms a matching symbol (lightbulb, bug, `>_`, checkmark) inside the existing dot grid before dissolving it with an echo ripple. |
 | Project preview | Reveal the new preview over the previous one with a stepped edge over 240ms. Lift the supporting copy 8px over 220ms. Keep keyboard selection immediate. |
-| Project navigation | Share the [project media](src/components/ProjectMedia.tsx) between the preview and case study over 440ms. “Back to work” reverses the transition. “Next project” introduces the next preview from the right. Browser history restores the selection without a morph. |
-| Vertical sections | Apply `data-reveal` once per content group. Fade in while rising 16px over 480ms with `power3.out`. |
+| Project navigation | Share the artwork between Selected Work or the archive and the case study for 600ms. Lift it by 12% on desktop and 6% on phones. Sweep a stepped pixel edge from right to left across the page, then across the artwork so text never crossfades. Use violet for workflow and desktop previews, ink for terminals and lime for servers. Reverse the sweep on “Back to work” and “Back to archive”. Move the “Next project” title into the new heading over 440ms, using lavender on dark projects for contrast. Browser history restores selection without a morph. Skip transitions with reduced motion. |
+| Vertical sections | Reveal each group once as it enters view. Rise 12px over 420ms with `power3.out`. Keep the first project card still while its artwork wipes on. Keep the monitor level. |
 | Reading progress | Scale a 2px line across the top edge as the visitor scrolls. |
 
 ### Panel sequence
 
 Move from Hero to Selected Work, Experience, Playground, and About. Use `--chapter-step: clamp(180vh, 115vw, 220vh)` for scroll distance. With wheel smoothing, track the document position directly with `scrub: true`. Reserve 2.5% of a step on each side of interior anchors for a short reading pause. With native touch scrolling, use a `0.72` scrub and 6% pauses. Switch the active index at the midpoint of each transition. Reveal the heading letter by letter before the rows and artwork settle.
 
-Reveal the first project preview with a stepped edge as the index arrives. The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
+Use fractions of a scroll step from the start of panel travel. Let the last stretch settle into the reading pause. Keep the hero words, monitor and layout aligned with their panel so the artwork gets the viewer’s attention.
+
+| Panel | Lead | Supporting content |
+| --- | --- | --- |
+| Work | Upright heading rises from 23% to 65% | Index settles from 40% to 80%. Reveal the first preview with a stepped edge from 52% to 86%. |
+| Experience | Piko stamps the checkmark as the heading rises from 30% to 72% | Links and records follow from 40% to 80%. |
+| Playground | Nyanpiko flies in first. The heading follows from 52% to 76%. | Show the channel controls together from 62% to 82%. |
+| About | Let the portrait flash lead. Start the name 40% of a step before landing. | Start the bio 34% before landing and finish the actions with 4% to spare. |
+
+Keep Work vertically centered below the navigation. Give the chapter headings and their controls separate space, with tighter gaps on short screens. On phones, separate the channel picker from the monitor and the portrait from the introduction.
+
+The first interactive chapter mascot appears in Experience. The unused pixel chase remains available in [MascotFlight](src/components/MascotFlight.tsx) and as the `chase` action in [ChapterMascot](src/components/ChapterMascot.tsx).
 
 ### Mascot behavior
 

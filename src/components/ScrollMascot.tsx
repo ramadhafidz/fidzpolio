@@ -1,5 +1,6 @@
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { antennaDodge } from './pikoReactions';
 import { pixelateMascot } from './Mascot';
 
 // Keep the scroll timeline reversible. Only the nested artwork moves in real time.
@@ -11,6 +12,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
   const select = gsap.utils.selector(flight ?? target.parentElement);
   const piko = target.closest('.portrait-piko');
   const head = select('[data-bounce]');
+  const antenna = antennaDodge(flight ?? target.parentElement!);
   const gaze = select('[data-gaze]')[0];
   const badge = select('[data-sticker]');
   const sparks = select('[data-sparks] > *');
@@ -55,6 +57,8 @@ export function enableMascotInteraction(panel: HTMLElement) {
     const dx = (event.clientX - left) / width - 0.5;
     const dy = (event.clientY - top) / height - 0.5;
     const radius = Math.hypot(dx, dy);
+    if (radius < 1.5 && hover.matches) antenna.follow(event);
+    else antenna.reset();
     if (piko) {
       // Use a wider exit radius so small movements at the edge don't cause jitter.
       nearby = radius < (nearby ? 1 : 0.8);
@@ -66,6 +70,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
     lookY(-3 + 4 * dy / distance);
   };
   const reset = () => {
+    antenna.reset();
     nearby = false;
     piko?.removeAttribute('data-shy');
     lookX(0);
@@ -94,6 +99,7 @@ export function enableMascotInteraction(panel: HTMLElement) {
   panel.addEventListener('pointerleave', reset);
   return () => {
     observer.disconnect();
+    antenna.reset();
     flight?.removeAttribute('data-flying');
     piko?.removeAttribute('data-shy');
     panel.removeEventListener('pointermove', follow);

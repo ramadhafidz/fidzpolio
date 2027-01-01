@@ -5,7 +5,7 @@ import { getPortfolio } from '@/data/getPortfolio';
 import './guide.css';
 
 export const metadata: Metadata = {
-  title: 'All channels · Hafidz Ramadhan',
+  title: 'Playground · Hafidz Ramadhan',
   description: 'Browse my Playground experiments, from Linux desktop tools to augmented reality.',
   alternates: { canonical: '/playground/' },
 };

@@ -1,7 +1,8 @@
 'use client';
 
 import { ActionIcon } from '@/components/ActionIcon';
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { unlock } from './achievements';
 import { chapters } from '@/data/chapters';
 import { Mascot } from './Mascot';
 import { staticDurationMs, useTVSound } from './useTVSound';
@@ -25,6 +26,7 @@ function NoSignal() {
 }
 
 export function ChannelTV() {
+  useEffect(() => { unlock('lost'); }, []);
   // The initial 404 and a return to channel zero have different entrances.
   const [channel, setChannel] = useState<number | null>(null);
   const { muted, toggleMute, playStatic } = useTVSound();

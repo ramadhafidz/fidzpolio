@@ -7,6 +7,9 @@ preview: server
 status: Personal server · Private network
 stack: Debian / Docker / Tailscale
 summary: The Debian home server where I deploy services, run bots and maintain AI agent tools.
+highlights:
+  contribution: I deploy Docker services, monitor drive health and manage backups and Tailscale access.
+  outcome: My bots and AI tools run on one Debian server that I can reach over a private network.
 media:
   image: /projects/fidzhome.png
   placeholder: true

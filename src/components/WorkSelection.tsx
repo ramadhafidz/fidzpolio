@@ -1,11 +1,11 @@
 'use client';
 
 import { ActionIcon } from '@/components/ActionIcon';
-import { createContext, Suspense, useContext, useState, type ReactNode } from 'react';
+import { createContext, Suspense, useContext, useState, ViewTransition, type ReactNode } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { archivePath } from '@/data/archive';
-import type { ProjectLink } from '@/data/content';
+import type { ProjectLink, ProjectPreview } from '@/data/content';
 
 // Keep the preview selected across App Router navigations, including browser Back.
 const Selection = createContext<[string, (slug: string) => void] | null>(null);
@@ -30,9 +30,9 @@ export function TimelineProjectLink({ entry, project, children }: {
   );
 }
 
-type NavigationProps = { next?: ProjectLink; children?: ReactNode };
+type NavigationProps = { preview: ProjectPreview; next?: ProjectLink; children?: ReactNode };
 
-function CaseLink({ next, children, query }: NavigationProps & { query?: URLSearchParams }) {
+function CaseLink({ preview, next, children, query }: NavigationProps & { query?: URLSearchParams }) {
   // Carry the originating entry through subsequent "Next project" links.
   const entry = query?.get('timeline');
   const origin = query?.get('archive');
@@ -49,7 +49,11 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
     const archivePage = Number.isSafeInteger(page) && page > 1 ? page : 1;
     if (!next) {
       const href = archivePath(archivePage) + (params.size ? '?' + params : '') + '#project-' + origin;
-      return <Link className="text-link" href={href}><ActionIcon name="left" /> Back to archive</Link>;
+      return (
+        <Link className="text-link" href={href} transitionTypes={['close-project', preview]}>
+          <ActionIcon name="left" /> Back to archive
+        </Link>
+      );
     }
     if (archivePage > 1) params.set('page', String(archivePage));
     params.set('archive', origin);
@@ -57,8 +61,12 @@ function CaseLink({ next, children, query }: NavigationProps & { query?: URLSear
   if (!next) return children;
   return (
     <Link href={'/work/' + next.slug + '/' + (params.size ? '?' + params : '')}
-      className="case-next" transitionTypes={['next-project']}>
-      <span className="mono">Next project</span> {next.title} <ActionIcon name="right" />
+      className="case-next" transitionTypes={['next-project', preview]}>
+      <span className="mono">Next project</span>
+      <ViewTransition name={'case-title-' + next.slug} default="none" share="project-title">
+        <span className="case-next-title">{next.title}</span>
+      </ViewTransition>{' '}
+      <ActionIcon name="right" />
     </Link>
   );
 }
@@ -76,14 +84,14 @@ export function CaseNavigation(props: NavigationProps) {
   );
 }
 
-export function BackToWork({ slug }: { slug: string }) {
+export function BackToWork({ slug, preview }: { slug: string; preview: ProjectPreview }) {
   const [, select] = useWorkSelection();
   return (
     <>
-      <Link className="text-link back-index" href="/#work" onNavigate={() => select(slug)}>
+      <Link className="text-link back-index" href="/#work" transitionTypes={['close-project', preview]} onNavigate={() => select(slug)}>
         <ActionIcon name="left" /> Back to work
       </Link>
-      <Link className="text-link back-preview" href={'/#project-' + slug} onNavigate={() => select(slug)}>
+      <Link className="text-link back-preview" href={'/#project-' + slug} transitionTypes={['close-project', preview]} onNavigate={() => select(slug)}>
         <ActionIcon name="left" /> Back to work
       </Link>
     </>

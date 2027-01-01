@@ -8,7 +8,7 @@
     "chat:catalog": "node --experimental-strip-types scripts/content.mjs catalog",
     "start": "next start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit",
+    "typecheck": "next typegen && tsc --noEmit",
     "content:new": "node --experimental-strip-types scripts/content.mjs new",
     "content:check": "node --experimental-strip-types scripts/content.mjs check",
     "content:mcp": "node --experimental-strip-types scripts/content-mcp.mjs",

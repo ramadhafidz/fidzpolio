@@ -3,6 +3,7 @@
 import dynamic from 'next/dynamic';
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react';
 import { gsap } from 'gsap';
+import { antennaDodge, enablePikoReactions } from '../pikoReactions';
 import { useDiscovery } from '../Discovery';
 import { Mascot, pixelateMascot } from '../Mascot';
 import { ChatContentContext, type ChatContent } from './ChatContent';
@@ -55,8 +56,10 @@ function Launcher({ content, children }: { content: ChatContent; children: React
     const control = button.current;
     if (!control || open) return;
     const media = gsap.matchMedia();
+    media.add('(prefers-reduced-motion: no-preference)', enablePikoReactions);
     media.add('(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)', () => {
       const icon = control.querySelector<SVGSVGElement>('[data-icon]')!;
+      const antenna = antennaDodge(icon);
       const gaze = icon.querySelector('[data-gaze]');
       const lookX = gsap.quickTo(gaze, 'x', { duration: 0.26, ease: 'power3.out' });
       const lookY = gsap.quickTo(gaze, 'y', { duration: 0.26, ease: 'power3.out' });
@@ -67,6 +70,8 @@ function Launcher({ content, children }: { content: ChatContent; children: React
         if (event.pointerType === 'touch') return;
         const dx = event.clientX - box.left - box.width / 2;
         const dy = event.clientY - box.top - box.height / 2;
+        if (Math.abs(dx) < 64 && Math.abs(dy) < 64) antenna.follow(event);
+        else antenna.reset();
         const distance = Math.max(32, Math.hypot(dx, dy));
         lookX(5 * dx / distance);
         lookY(4 * dy / distance);
@@ -77,11 +82,14 @@ function Launcher({ content, children }: { content: ChatContent; children: React
       if (control.matches(':hover')) enter();
       window.addEventListener('pointermove', follow, { passive: true });
       window.addEventListener('resize', measure);
+      document.addEventListener('pointerleave', antenna.reset);
       control.addEventListener('pointerenter', enter);
       control.addEventListener('pointerleave', leave);
       return () => {
         window.removeEventListener('pointermove', follow);
         window.removeEventListener('resize', measure);
+        document.removeEventListener('pointerleave', antenna.reset);
+        antenna.reset();
         control.removeEventListener('pointerenter', enter);
         control.removeEventListener('pointerleave', leave);
       };
@@ -101,7 +109,7 @@ function Launcher({ content, children }: { content: ChatContent; children: React
         </svg>
         <svg data-icon="" className={styles.mascot} viewBox="336 -3 74 88" fill="currentColor" aria-hidden="true">
           <g className={glyph === 'bug' ? styles.puzzled : undefined}>
-            <Mascot />
+            <Mascot reactive />
           </g>
           {glyph === 'bug' && <path fill="var(--violet)" d="M335 0h20v5h4v10h-5v5h-5v5h-7v-9h5v-5h5V6h-11v5h-6zm7 28h7v7h-7z" />}
           {glyph === 'check' && <path fill="var(--violet)" d="M327 12h7v6h6v-6h6V6h6V0h7v10h-6v6h-6v6h-6v6h-8v-6h-6z" />}

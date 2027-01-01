@@ -1,5 +1,5 @@
 import type { Channel, Experience, Study } from './content.ts';
-import { site } from './site.ts';
+import { availability, site } from './site.ts';
 import { parseAnswer, type Action, type Language } from './chat.ts';
 
 // Public answer text only. The server can select these facts but cannot add prose.
@@ -48,8 +48,8 @@ const profile: Record<string, Fact> = {
     actions: [{ type: 'cv' }],
   },
   availability: {
-    en: 'Hafidz is currently open to freelance work and internships. You can reach him by email or on LinkedIn.',
-    id: 'Saat ini Hafidz terbuka untuk pekerjaan freelance dan magang. Silakan hubungi Hafidz melalui email atau LinkedIn.',
+    en: availability.en,
+    id: availability.id,
     actions: [{ type: 'email' }, { type: 'linkedin' }, { type: 'contact' }],
   },
 };

@@ -34,12 +34,15 @@ See the [mascot chat setup guide](backend/README.md) for the optional fidzhome s
 | Built out of curiosity | [Playground](content/playground/) |
 | Introduction and bio | [Homepage](src/app/page.tsx) |
 | Contact details and CV link | [Portfolio data](src/data/portfolio.ts) |
+| Availability in Contact, the CV and Piko’s answers | [Site configuration](src/data/site.ts) |
 | Site title, description, and base URL | [Site configuration](src/data/site.ts) |
 | Colors, typography, and layout | [Design tokens](src/styles/tokens.css) and [page styles](src/app/portfolio.css) |
 | Scroll transitions and mascot interactions | [Motion](src/components/Motion.tsx) and [ScrollMascot](src/components/ScrollMascot.tsx) |
 | CV and social preview | [Public assets](public/) · [Original profile animation](docs/crt-profile.gif) |
 
 ### Add or edit content
+
+The responsive preview at `/cv/` reads the body of [the print document](docs/cv.html) during the build. Keep it limited to reviewed, public HTML. Update [the PDF](public/Hafidz-Ramadhan-CV.pdf) in the same change. Cloudflare skips documentation-only changes. To change availability, edit `availability.label`, `en` and `id` together, then refresh the [backend chat catalog](backend/README.md).
 
 Each entry is one YAML file. Edit it directly or use one of these commands to create a draft without overwriting an existing file. Use a current Node 22 release or Node 24 for the content commands.
 
@@ -65,6 +68,7 @@ Every published project appears in the [project archive](src/app/work/page.tsx) 
 Every published experience appears on the [full timeline](src/app/experience/page.tsx) at `/experience/`. Use `featured: false` for a timeline-only entry. The timeline shows the newest year first and places undated entries last. Within each group, `order` and filename determine the sequence. The homepage always follows the featured order independently of year. Link directly to an entry with `/experience/#entry-<filename-without-extension>`.
 
 - **Projects** — Follow [ApproveIt](content/projects/approveit.yaml) for screenshots or [luma-dots](content/projects/luma-dots.yaml) for video. Set `preview` (`workflow`, `terminal`, `desktop`, `server`, `code-tree`, or `ar-marker`) for an [interactive demo](src/components/previews/ProjectPreview.tsx) on `/` and a [lightweight illustration](src/components/previews/ArchiveThumbnail.tsx) on `/work/`. Set `media.image` to the local screenshot or poster shown on `/work/<slug>/`. Include alt text, a caption, and `media.captions` for speech. Keep `placeholder: true` on mockups. Supply at least one note with a title and body. Omit `demoUrl` and `repo` unless there is a public HTTPS destination.
+- **Project highlights** — Add both `highlights.contribution` and `highlights.outcome` to show the work and verified result above the case notes. Omit the whole block when evidence is unavailable.
 - **Experience** — Use a short description and an optional link. Choose a [published project slug](content/experience/client-work.yaml) or an [external HTTPS address](content/experience/recompia.yaml) and provide a label.
 - **Playground** — Choose `profile`, `files`, `desktop` or `ar` for `art`. Both `/` and `/playground/` render interactive 100% web-component CRT previews. Pair `href` with `link` for a public destination, or give a short `status` such as “Team project.”
 

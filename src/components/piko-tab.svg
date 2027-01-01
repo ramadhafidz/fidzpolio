@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">
+  <style>
+    svg { color: #101014; --eyes: #f4efe6; --tip: #7c3aed }
+    @media (prefers-color-scheme: dark) {
+      svg { color: #f4efe6; --eyes: #101014; --tip: #a3e635 }
+    }
+  </style>
+  <path d="M10 6 13.5 2.5" stroke="currentColor" stroke-width="1.5"/>
+  <circle cx="13.5" cy="2.5" r="2.4" fill="var(--tip)"/>
+  <ellipse cx="7.5" cy="9.75" rx="7" ry="6.25" fill="currentColor"/>
+  <g fill="var(--eyes)">
+    <rect x="4.5" y="7.5" width="2" height="4.5" rx="1"/>
+    <rect x="8.5" y="7.5" width="2" height="4.5" rx="1"/>
+  </g>
+</svg>
