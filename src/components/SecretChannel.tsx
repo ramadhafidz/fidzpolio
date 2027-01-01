@@ -1,26 +1,18 @@
 import { ActionIcon } from '@/components/ActionIcon';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
 import type { ProjectLink } from '@/data/content';
 import { site } from '@/data/site';
 import { Mascot } from './Mascot';
 import { badges, useAchievements } from './achievements';
-import { triggerPikoReaction } from './pikoReactions';
-import { autocompleteTerminal, resolveTerminalCommand, type TerminalResult } from './terminal/commands';
+import { useTerminal } from './terminal/useTerminal';
+import type { TerminalResult } from './terminal/commands';
 import { SharedOutput } from './terminal/SharedOutput';
 import { MatrixRain } from './terminal/TerminalWidgets';
 import styles from './SecretChannel.module.css';
 
 const shortcuts = ['whoami', 'skills', 'projects', 'neofetch'];
 const commands = [...shortcuts, 'achievements', 'help', 'clear', 'exit'];
-
-type Entry = {
-  id: number;
-  command: string;
-  result: TerminalResult;
-  historySnapshot: string[];
-};
 
 const icons = {
   channel: 'M0 2h16v11H9v1h3v2H4v-2h3v-1H0zm2 2v7h12V4zm2 1h2v1h2v3H6v1H4V8h2V7H4zm5 3h3v2H9z',
@@ -62,8 +54,7 @@ function rememberMonitor() {
   history.replaceState(null, '', hash);
 }
 
-function Output({ entry, projects, found }: { entry: Entry; projects: ProjectLink[]; found: Collection }) {
-  const { result, historySnapshot } = entry;
+function Output({ result, projects, found }: { result: TerminalResult; projects: ProjectLink[]; found: Collection }) {
   if (result.kind === 'builtin') {
     switch (result.name) {
       case 'achievements':
@@ -91,131 +82,29 @@ function Output({ entry, projects, found }: { entry: Entry; projects: ProjectLin
         break;
     }
   }
-  return <SharedOutput result={result} found={found} history={historySnapshot} onNavigate={rememberMonitor} />;
+  return <SharedOutput result={result} found={found} onNavigate={rememberMonitor} />;
 }
 
 type Props = { exit: () => void };
 
 export function SecretChannel({ exit, projects }: Props & { projects: ProjectLink[] }) {
   const router = useRouter();
-  const found = useAchievements();
-  const [draft, setDraft] = useState('');
-  const [cwd, setCwd] = useState('~');
-  const [matrix, setMatrix] = useState(false);
-  const [entries, setEntries] = useState<Entry[]>([
-    { id: 0, command: 'neofetch', result: { kind: 'builtin', name: 'neofetch' }, historySnapshot: ['neofetch'] },
-  ]);
-  const [cursor, setCursor] = useState<number>();
-  const log = useRef<HTMLDivElement>(null);
-  const inputRef = useRef<HTMLInputElement>(null);
-  const unfinished = useRef('');
-  const bootTime = useRef(0);
-  const nextId = useRef(1);
-
-  useEffect(() => {
-    bootTime.current = Date.now();
-  }, []);
-
-  useLayoutEffect(() => {
-    const region = log.current;
-    if (region) region.scrollTop = region.scrollHeight;
-  }, [entries]);
-
-  const stopMatrix = useCallback(() => {
-    setMatrix(false);
-    requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }));
-  }, []);
-
-  function run(value: string) {
-    const clean = value.trim();
-    if (!clean) return;
-    setDraft('');
-    setCursor(undefined);
-    const historyList = [...entries.map(e => e.command), clean].slice(-30);
-    const result = resolveTerminalCommand(clean, {
-      env: 'channel00',
-      cwd,
-      projects,
-      found,
-      history: historyList,
-      uptimeMs: Date.now() - (bootTime.current || Date.now()),
-    });
-
-    if (result.kind === 'exit') return exit();
-    if (result.kind === 'clear') return setEntries([]);
-    if (result.kind === 'cmatrix') {
-      setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: clean, result: { kind: 'lines', lines: ['Running cmatrix... press Esc or Stop to exit.'], muted: true }, historySnapshot: historyList }]);
-      setMatrix(true);
-      return;
-    }
-    if (result.kind === 'sudo') {
-      triggerPikoReaction('suspect', 2800);
-    }
-    if (result.kind === 'cwd') {
-      setCwd(result.cwd);
-      const line: TerminalResult = { kind: 'lines', lines: [result.cwd], muted: true };
-      setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: clean, result: line, historySnapshot: historyList }]);
-      return;
-    }
-    if (result.kind === 'navigate' && result.href === '/pikoos/') {
-      setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: clean, result, historySnapshot: historyList }]);
-      router.push(result.href);
-      return;
-    }
-    if (result.kind === 'builtin' && result.name === 'pikoos' && found.has('hunter')) {
-      setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: clean, result, historySnapshot: historyList }]);
-      router.push('/pikoos/');
-      return;
-    }
-    setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: clean, result, historySnapshot: historyList }]);
-  }
-
-  function recall(event: KeyboardEvent<HTMLInputElement>) {
-    if (event.nativeEvent.isComposing) return;
-    if (event.ctrlKey && event.key.toLowerCase() === 'l') {
-      event.preventDefault();
-      setEntries([]);
-      return;
-    }
-    if (event.ctrlKey && event.key.toLowerCase() === 'c') {
-      event.preventDefault();
-      setDraft('');
-      setCursor(undefined);
-      return;
-    }
-    if (event.key === 'Tab' && draft.trim()) {
-      event.preventDefault();
-      const completed = autocompleteTerminal(draft, {
-        env: 'channel00',
-        cwd,
-        projects,
-        found,
-        history: entries.map(e => e.command),
-        uptimeMs: Date.now() - (bootTime.current || Date.now()),
-      });
-      if (completed.next !== draft) {
-        setDraft(completed.next);
-        setCursor(undefined);
-      } else if (completed.matches?.length) {
-        const line: TerminalResult = { kind: 'lines', lines: [completed.matches.join('  ')], muted: true };
-        setEntries(previous => [...previous.slice(-19), { id: nextId.current++, command: draft, result: line, historySnapshot: entries.map(e => e.command) }]);
+  const { found, draft, cwd, matrix, entries, log, inputRef, edit, run, stopMatrix, onKeyDown } = useTerminal({
+    env: 'channel00', projects, exit,
+    onCommand(result) {
+      if ((result.kind === 'navigate' && result.href === '/pikoos/') ||
+          (result.kind === 'builtin' && result.name === 'pikoos' && found.has('hunter'))) {
+        router.push('/pikoos/');
       }
-      return;
-    }
-    if (!['ArrowUp', 'ArrowDown'].includes(event.key)) return;
-    event.preventDefault();
-    if (cursor === undefined) unfinished.current = draft;
-    const position = (cursor ?? entries.length) + (event.key === 'ArrowUp' ? -1 : 1);
-    const next = Math.min(entries.length, Math.max(0, position));
-    setCursor(next);
-    setDraft(entries[next]?.command ?? unfinished.current);
-  }
+      return result;
+    },
+  });
 
   return (
     <>
       <div className="crt-frame">
         <div className={`crt-screen ${styles.terminal}`}>
-          <div className={styles.title}>{cwd === '~' ? 'guest@fidzpolio' : `guest@fidzpolio ${cwd}`}
+          <div className={styles.title} inert={matrix}>{cwd === '~' ? 'guest@fidzpolio' : `guest@fidzpolio ${cwd}`}
             <button type="button" onClick={() => run('achievements')}
               aria-label={`Achievements, ${found.size} of ${badges.length} unlocked`} title="Achievements">
               <svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" fillRule="evenodd" aria-hidden="true">
@@ -224,17 +113,17 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
               {found.size}/{badges.length}
             </button>
           </div>
-          <div className={styles.log} ref={log} data-terminal-log="" role="log" aria-label="Terminal output" tabIndex={0}>
+          <div className={styles.log} ref={log} inert={matrix} data-terminal-log="" role="log" aria-label="Terminal output" tabIndex={0}>
             {entries.map(entry => <div key={entry.id}>
               <div className={styles.command}>$ {entry.command}</div>
-              <Output entry={entry} projects={projects} found={found} />
+              <Output result={entry.result} projects={projects} found={found} />
             </div>)}
           </div>
-          <form onSubmit={event => { event.preventDefault(); run(draft); }}>
+          <form inert={matrix} onSubmit={event => { event.preventDefault(); run(draft); }}>
             <label htmlFor="channel-command" aria-hidden="true">$</label>
             <input ref={inputRef} id="channel-command" aria-label="Terminal command" value={draft} maxLength={64}
               placeholder="Type help" autoComplete="off" autoCapitalize="none" spellCheck={false} enterKeyHint="go"
-              onChange={event => { setDraft(event.target.value); setCursor(undefined); }} onKeyDown={recall} />
+              onChange={event => edit(event.target.value)} onKeyDown={onKeyDown} />
             <button type="submit" disabled={!draft.trim()} aria-label="Run command"><span>Run</span><span aria-hidden="true">↵</span></button>
           </form>
           {matrix && <MatrixRain onStop={stopMatrix} />}
@@ -244,7 +133,7 @@ export function SecretChannel({ exit, projects }: Props & { projects: ProjectLin
           <button type="button" onClick={exit}><ActionIcon name="left" /> Exit terminal</button>
         </div>
       </div>
-      <div className={styles.shortcuts} role="group" aria-label="Run a command">
+      <div className={styles.shortcuts} inert={matrix} role="group" aria-label="Run a command">
         {shortcuts.map(command => <button key={command} type="button" onClick={() => run(command)}>{command}</button>)}
       </div>
     </>

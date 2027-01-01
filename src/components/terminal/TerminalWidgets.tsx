@@ -17,7 +17,8 @@ export function MatrixRain({ onStop }: { onStop: () => void }) {
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
     const fontSize = 13;
     let width = 0;
     let height = 0;
@@ -45,8 +46,9 @@ export function MatrixRain({ onStop }: { onStop: () => void }) {
     function resize() {
       const parent = canvas!.parentElement;
       if (!parent) return;
-      width = Math.max(120, Math.floor(parent.clientWidth));
-      height = Math.max(100, Math.floor(parent.clientHeight));
+      if (!parent.clientWidth || !parent.clientHeight) return;
+      width = parent.clientWidth;
+      height = parent.clientHeight;
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       canvas!.width = width * dpr;
       canvas!.height = height * dpr;
@@ -55,45 +57,60 @@ export function MatrixRain({ onStop }: { onStop: () => void }) {
       drops = Array.from({ length: cols }, (_, i) => ((i * 7) % Math.max(6, Math.floor(height / fontSize))) + 1);
       ctx!.fillStyle = '#070d06';
       ctx!.fillRect(0, 0, width, height);
-      if (reduce) {
+      if (motion.matches) {
         // Re-draw static readable frame after every resize when motion is reduced.
         for (let frame = 0; frame < 18; frame++) step();
       }
     }
 
-    resize();
-    if (!reduce) {
-      const loop = (now: number) => {
-        if (now - last >= 55) {
-          last = now;
-          step();
-        }
-        raf = requestAnimationFrame(loop);
-      };
+    function loop(now: number) {
+      if (now - last >= 55) {
+        last = now;
+        step();
+      }
       raf = requestAnimationFrame(loop);
     }
 
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' || event.key === 'q' || (event.ctrlKey && event.key.toLowerCase() === 'c')) {
-        event.preventDefault();
-        event.stopPropagation();
-        onStop();
-      }
-    };
-    const observer = new ResizeObserver(resize);
-    if (canvas.parentElement) observer.observe(canvas.parentElement);
-    window.addEventListener('keydown', onKey);
+    function syncPlayback() {
+      cancelAnimationFrame(raf);
+      if (visible && !document.hidden && !motion.matches) raf = requestAnimationFrame(loop);
+    }
+
+    function changeMotion() {
+      resize();
+      syncPlayback();
+    }
+
+    const size = new ResizeObserver(resize);
+    if (canvas.parentElement) size.observe(canvas.parentElement);
+    const visibility = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      syncPlayback();
+    });
+    visibility.observe(canvas);
+    motion.addEventListener('change', changeMotion);
+    document.addEventListener('visibilitychange', syncPlayback);
     return () => {
       cancelAnimationFrame(raf);
-      observer.disconnect();
-      window.removeEventListener('keydown', onKey);
+      size.disconnect();
+      visibility.disconnect();
+      motion.removeEventListener('change', changeMotion);
+      document.removeEventListener('visibilitychange', syncPlayback);
     };
-  }, [onStop]);
+  }, []);
 
   return (
     <div className={styles.matrix}>
       <canvas ref={canvasRef} role="img" aria-label="Matrix rain animation. Press Stop or Escape to exit." onClick={onStop} />
-      <button ref={stopRef} type="button" className={styles.stop} onClick={onStop}>Stop [Esc]</button>
+      <button ref={stopRef} type="button" className={styles.stop} onClick={onStop}
+        onKeyDown={event => {
+          if (event.nativeEvent.isComposing || event.metaKey || event.altKey) return;
+          if (event.key === 'Escape' || event.key === 'q' || (event.ctrlKey && event.key === 'c')) {
+            event.preventDefault();
+            event.stopPropagation();
+            onStop();
+          }
+        }}>Stop [Esc]</button>
     </div>
   );
 }

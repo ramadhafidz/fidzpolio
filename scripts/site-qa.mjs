@@ -918,6 +918,128 @@ async function checkAchievements(browser) {
   console.log('Passed hidden achievements, night visits, persistence and blocked storage');
 }
 
+async function checkTerminalSessions(browser) {
+  for (const os of [false, true]) {
+    const { page, errors } = await openPage(browser, {
+      width: 320, height: 740, reducedMotion: 'reduce',
+      initScript: () => {
+        sessionStorage.setItem('fidzpolio.channel00', 'open');
+        for (const id of ['channel', 'heart', 'night', 'lost']) localStorage.setItem('fidzpolio.achievements.' + id, '1');
+      },
+    });
+    try {
+      await page.goto(origin + (os ? '/pikoos/' : '/#playground'));
+      if (!os) await page.locator('.open-terminal').click();
+      const input = page.getByRole('textbox', { name: 'Terminal command' });
+      const log = page.locator(os ? '.piko-term-log' : '[data-terminal-log]');
+      const latest = log.locator(':scope > div').last();
+      await input.waitFor();
+      await waitSettled(page);
+      const run = async cmd => {
+        await input.fill(cmd);
+        await input.press('Enter');
+      };
+      const focused = locator => locator.evaluate(el => el === document.activeElement);
+
+      await run('echo first');
+      await input.fill('c');
+      await input.press('Tab');
+      assert.match(await latest.innerText(), /cat.*cd/);
+      await page.keyboard.press('Tab');
+      assert(await focused(page.getByRole('button', { name: 'Run command', exact: true })));
+      await input.fill('partial draft');
+      await input.press('Shift+Tab');
+      assert(!await focused(input), 'Shift+Tab must leave the terminal input');
+      await input.press('ArrowUp');
+      assert.equal(await input.inputValue(), 'echo first');
+      await input.press('ArrowDown');
+      assert.equal(await input.inputValue(), 'partial draft');
+      await input.selectText();
+      await input.press('Control+c');
+      assert.equal(await input.inputValue(), 'partial draft', 'Copy must not cancel a selected draft');
+      await input.press('End');
+      await input.press('Control+c');
+      assert.equal(await input.inputValue(), '');
+
+      await run('cls');
+      assert.equal(await log.textContent(), '');
+      await run('history');
+      assert.deepEqual(await latest.locator('span:nth-child(2)').allTextContents(), ['echo first', 'cls', 'history']);
+      await input.press('Control+l');
+      assert.equal(await log.textContent(), '');
+      await input.press('ArrowUp');
+      assert.equal(await input.inputValue(), 'history');
+
+      await run('ls -la');
+      assert.match(await latest.innerText(), /\.bash_history/);
+      await run('tree');
+      assert.equal((await latest.innerText()).includes('docs/'), os);
+      await run('ls docs');
+      assert.match(await latest.innerText(), os ? /note\.txt/ : /No such file/);
+      await run('cd /home/guest/projects');
+      await run('tree');
+      assert.doesNotMatch(await latest.innerText(), /about\.txt|docs\//);
+      assert((await latest.innerText()).includes(studies[0].slug));
+      const slug = studies[0].slug;
+      for (const path of ['', '../projects/', '~/projects/']) {
+        await input.fill('cat ' + path + slug.slice(0, -1));
+        await input.press('Tab');
+        assert.equal(await input.inputValue(), 'cat ' + path + slug);
+        await input.press('Enter');
+        assert.equal(await latest.getByRole('link').getAttribute('href'), `/work/${slug}/`);
+      }
+      await run('cat ../.env');
+      assert.match(await latest.innerText(), /SITE_MODE=static-export/);
+      await run('cd ..');
+      await run('pwd');
+      assert.match((await latest.innerText()).trimEnd(), /\/home\/guest$/);
+
+      if (os) {
+        for (const invalid of ['constructor', '__proto__']) {
+          await run('open ' + invalid);
+          assert.match(await latest.innerText(), /Try: open/);
+          await run('wallpaper ' + invalid);
+          assert.match(await latest.innerText(), /Available:/);
+          assert.equal(await page.locator('.pikoos-root').getAttribute('data-wallpaper'), 'night');
+        }
+      }
+
+      await run('pikosay Hello');
+      await run('sudo su');
+      assert.equal(await page.locator('body').getAttribute('data-piko'), 'suspect');
+      assert(await log.evaluate(el => el.scrollWidth <= el.clientWidth), 'Terminal output overflowed');
+      const terminal = page.locator(os ? '.piko-term' : '.crt-screen').first();
+      assert(await terminal.evaluate(el => {
+        const bounds = el.getBoundingClientRect();
+        return [...el.querySelectorAll('form button, .piko-term-chips button')].every(button => {
+          const rect = button.getBoundingClientRect();
+          // WebKit rounds fractional flex widths independently for each chip.
+          return rect.left >= bounds.left - 0.5 && rect.right <= bounds.right + 0.5 &&
+            rect.top >= bounds.top - 0.5 && rect.bottom <= bounds.bottom + 0.5;
+        });
+      }), 'Terminal controls clipped inside the window');
+      await assertNoOverflow(page, 320, 'terminal session');
+      await run('matrix');
+      const stop = page.getByRole('button', { name: 'Stop [Esc]' });
+      await stop.waitFor();
+      await page.waitForFunction(() => document.activeElement?.textContent === 'Stop [Esc]');
+      await input.evaluate(el => el.focus());
+      assert(await focused(stop), 'Covered controls should be inert');
+      await page.keyboard.press('Shift+Tab');
+      assert(!await focused(stop));
+      await page.keyboard.press('q');
+      assert(await stop.isVisible(), 'Matrix captured a shortcut outside the terminal');
+      await stop.press('Escape');
+      await page.waitForFunction(() => document.activeElement?.getAttribute('aria-label') === 'Terminal command');
+      await page.waitForFunction(() => !document.body.dataset.piko);
+      assert.deepEqual(errors, []);
+    } finally {
+      await page.close();
+    }
+  }
+  console.log('Passed terminal history, focus, paths, command validation and Matrix checks');
+}
+
 async function checkPikoOS(browser) {
   const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
   assert(!sitemap.includes('/pikoos'), 'Secret /pikoos/ route must stay out of sitemap.xml');
@@ -1452,6 +1574,7 @@ try {
   await checkDiscoveryAndChannel00(browser, 'no-preference');
   await checkDiscoveryAndChannel00(browser, 'reduce');
   await checkAchievements(browser);
+  await checkTerminalSessions(browser);
   await checkPikoOS(browser);
   await checkPikoConsole(browser);
   await checkPlaygroundAndGuide(browser);

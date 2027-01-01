@@ -105,9 +105,9 @@
   display: grid;
   grid-template-columns: auto auto minmax(0, 1fr);
   gap: 0.65rem;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
-.lsPerm { color: #9fc088; }
+.lsPerm { white-space: nowrap; color: #9fc088; }
 .lsDir { color: var(--c-lime); font-weight: 500; }
 .lsHidden { color: var(--lavender); }
 .tree {
@@ -130,6 +130,7 @@
 .links a:hover { color: var(--cream); }
 .muted { color: var(--lavender); }
 .gold { color: var(--gold); }
+.lines { white-space: pre-wrap; }
 .historyList {
   display: grid;
   gap: 0.12rem;

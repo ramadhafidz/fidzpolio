@@ -1,11 +1,18 @@
 export type PikoExpression = 'sleepy' | 'asleep' | 'wake' | 'wide' | 'yawn' | 'suspect';
 const REACT_EVENT = 'fidzpolio:piko-react';
 
+let fallbackTimer: number | undefined;
+
 export function triggerPikoReaction(expression: PikoExpression, duration = 2800) {
   if (typeof window === 'undefined') return;
-  window.dispatchEvent(new CustomEvent(REACT_EVENT, { detail: { expression, duration } }));
-  // Fallback when enablePikoReactions() is not mounted (e.g. /pikoos/).
-  if (document.body.dataset.piko !== expression) document.body.dataset.piko = expression;
+  window.clearTimeout(fallbackTimer);
+  const event = new CustomEvent(REACT_EVENT, { cancelable: true, detail: { expression, duration } });
+  if (!window.dispatchEvent(event)) return;
+  // Without the ambient reaction clock (e.g. reduced motion), expire the still face here.
+  document.body.dataset.piko = expression;
+  fallbackTimer = window.setTimeout(() => {
+    if (document.body.dataset.piko === expression) delete document.body.dataset.piko;
+  }, duration);
 }
 
 // One clock for the launcher and chapter faces. The chat panel owns its own moods.
@@ -90,6 +97,7 @@ export function enablePikoReactions() {
   function onReact(event: Event) {
     const detail = (event as CustomEvent<{ expression?: PikoExpression; duration?: number }>).detail;
     if (!detail?.expression) return;
+    event.preventDefault();
     lastInput = performance.now();
     react(detail.expression, detail.duration ?? 2800);
   }

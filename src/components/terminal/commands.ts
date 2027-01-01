@@ -1,5 +1,6 @@
 import { badges } from '@/components/achievements';
 import { email, github, linkedin } from '@/data/portfolio';
+import type { AppId } from '@/components/pikoos/data';
 import { site } from '@/data/site';
 
 export type TerminalEnv = 'channel00' | 'pikoos';
@@ -35,10 +36,11 @@ export type TerminalResult =
   | { kind: 'pikosay'; message: string }
   | { kind: 'sudo'; message: string }
   | { kind: 'navigate'; href: string; label: string; prefix: string }
-  | { kind: 'open'; app: 'terminal' | 'files' | 'cv' | 'note' | 'game' | 'wallpaper' | 'badges'; message: string }
+  | { kind: 'open'; app: AppId; message: string }
   | { kind: 'wallpaper'; arg: string }
   | { kind: 'cwd'; cwd: string; message?: string }
-  | { kind: 'builtin'; name: 'whoami' | 'skills' | 'projects' | 'neofetch' | 'achievements' | 'help' | 'pikoos' | 'contact' | 'cv' | 'piko-dot' | 'secrets' | 'history' }
+  | { kind: 'builtin'; name: 'whoami' | 'skills' | 'projects' | 'neofetch' | 'achievements' | 'help' | 'pikoos' | 'contact' | 'cv' | 'piko-dot' | 'secrets' }
+  | { kind: 'history'; commands: string[] }
   | { kind: 'ls'; entries: DirEntry[]; long: boolean }
   | { kind: 'tree'; lines: string[] }
   | { kind: 'lines'; lines: string[]; muted?: boolean }
@@ -61,6 +63,11 @@ const BUILTIN_COMPLETIONS = [
   'history', 'date', 'uptime', 'cmatrix', 'pikosay', 'sudo',
 ];
 
+const APPS: Record<string, AppId> = {
+  files: 'files', projects: 'files', cv: 'cv', note: 'note', game: 'game',
+  catch: 'game', wallpaper: 'wallpaper', badges: 'badges', terminal: 'terminal',
+};
+
 const PIKOOS_COMPLETIONS = ['open', 'wallpaper', 'reboot'];
 
 export function formatWibDate(now = new Date()) {
@@ -80,17 +87,17 @@ export function formatUptime(ms: number) {
   return `up ${span}, 1 visitor, load average: 0.04, 0.02, 0.01`;
 }
 
-export function listDir(dir: string, env: TerminalEnv, projects: TerminalProject[], showAll: boolean): DirEntry[] {
-  const normalized = normalizeCwd(dir);
+function listDir(dir: string, { env, projects }: TerminalContext, showAll: boolean): DirEntry[] {
+  // Each project is a readable case study, not a subdirectory.
   let all: DirEntry[];
-  if (normalized === '~/projects') {
-    all = projects.map(p => ({ name: p.slug, size: '1.2K', perm: 'drwxr-xr-x', dir: true }));
-  } else if (normalized === '~/docs') {
+  if (dir === '~/projects') {
+    all = projects.map(p => ({ name: p.slug, size: '1.2K', perm: '-rw-r--r--' }));
+  } else if (dir === '~/docs' && env === 'pikoos') {
     all = [
       { name: 'cv.md', size: '4.1K', perm: '-rw-r--r--' },
       ...(env === 'pikoos' ? [{ name: 'note.txt', size: '1.4K', perm: '-rw-r--r--' }] : []),
     ];
-  } else {
+  } else if (dir === '~') {
     all = [
       { name: 'projects/', dir: true, size: '4.0K', perm: 'drwxr-xr-x' },
       ...(env === 'pikoos' ? [{ name: 'docs/', dir: true, size: '4.0K', perm: 'drwxr-xr-x' }] : []),
@@ -112,22 +119,38 @@ export function listDir(dir: string, env: TerminalEnv, projects: TerminalProject
       { name: '.secrets', hidden: true, size: '0.4K', perm: '-rw-------' },
       { name: '.bash_history', hidden: true, size: '0.2K', perm: '-rw-------' },
     ];
+  } else {
+    return [];
   }
   return showAll ? all : all.filter(entry => !entry.hidden);
 }
 
-function normalizeCwd(input: string) {
-  const clean = input.replace(/\/+$/, '');
-  if (!clean || clean === '~' || clean === '/home/guest') return '~';
-  if (clean === '~/projects' || clean === 'projects') return '~/projects';
-  if (clean === '~/docs' || clean === 'docs') return '~/docs';
-  return '~';
+// The virtual root and /home/guest both refer to ~. Resolve each segment
+// against the listing so a typo cannot silently fall back to the home folder.
+function resolvePath(input: string, ctx: TerminalContext) {
+  const path = input.toLowerCase().replace(/^\/home\/guest(?=\/|$)/, '~');
+  const absolute = path.startsWith('/') || path === '~' || path.startsWith('~/');
+  let current = absolute ? '~' : ctx.cwd;
+  let file: DirEntry | undefined;
+  for (const part of path.replace(/^~(?=\/|$)/, '').split('/')) {
+    if (!part) continue;
+    if (file) return;
+    if (part === '.') continue;
+    if (part === '..') {
+      current = current === '~' ? '~' : current.slice(0, current.lastIndexOf('/'));
+      continue;
+    }
+    const entry = listDir(current, ctx, true).find(e => e.name.replace(/\/$/, '').toLowerCase() === part);
+    if (!entry) return;
+    current += '/' + part;
+    if (!entry.dir) file = entry;
+  }
+  if (file && path.endsWith('/')) return;
+  return { path: current, file };
 }
 
 function cwdToFullPath(cwd: string) {
-  if (cwd === '~/projects') return '/home/guest/projects';
-  if (cwd === '~/docs') return '/home/guest/docs';
-  return '/home/guest';
+  return cwd.replace(/^~/, '/home/guest');
 }
 
 function expandVars(text: string, ctx: TerminalContext) {
@@ -141,18 +164,27 @@ function expandVars(text: string, ctx: TerminalContext) {
     .replaceAll('$LANG', 'en_US.UTF-8');
 }
 
-function buildTree(ctx: TerminalContext, showAll: boolean) {
-  const lines = ['.'];
-  lines.push('├── projects/');
-  ctx.projects.forEach((p, idx) => {
-    const branch = idx === ctx.projects.length - 1 ? '│   └── ' : '│   ├── ';
-    lines.push(`${branch}${p.slug}/`);
-  });
-  const rootFiles = listDir('~', ctx.env, ctx.projects, showAll).filter(e => !e.dir);
-  rootFiles.forEach((file, idx) => {
-    lines.push(`${idx === rootFiles.length - 1 ? '└── ' : '├── '}${file.name}`);
-  });
-  lines.push(`${ctx.projects.length + 1} directories, ${rootFiles.length} files`);
+function buildTree(root: string, ctx: TerminalContext, showAll: boolean) {
+  const lines = [root === ctx.cwd ? '.' : root];
+  let directories = 0;
+  let files = 0;
+
+  function visit(dir: string, indent: string) {
+    const entries = listDir(dir, ctx, showAll);
+    entries.forEach((entry, index) => {
+      const last = index === entries.length - 1;
+      lines.push(indent + (last ? '└── ' : '├── ') + entry.name);
+      if (entry.dir) {
+        directories++;
+        visit(dir + '/' + entry.name.slice(0, -1), indent + (last ? '    ' : '│   '));
+      } else {
+        files++;
+      }
+    });
+  }
+
+  visit(root, '');
+  lines.push(`${directories} ${directories === 1 ? 'directory' : 'directories'}, ${files} ${files === 1 ? 'file' : 'files'}`);
   return lines;
 }
 
@@ -182,26 +214,29 @@ export function resolveTerminalCommand(raw: string, ctx: TerminalContext): Termi
     return { kind: 'lines', lines: ['E45: portfolio.img is read-only. Try :q! instead.'] };
   }
 
-  // Handle `ls-l` or `ls-a`? Support standard ls / ll / flags.
-  if (head === 'ls' || head === 'll') {
+  if (head === 'ls' || head === 'll' || head === 'tree') {
     let showAll = false;
     let long = head === 'll';
-    let targetDir = ctx.cwd;
+    let target: string | undefined;
     for (const token of restTokens) {
-      if (token.startsWith('-') && token.length > 1) {
-        const flags = token.slice(1).toLowerCase();
-        if (flags.includes('a')) showAll = true;
-        if (flags.includes('l')) long = true;
+      if (token.startsWith('-')) {
+        if (!/^-[al]+$/i.test(token)) return { kind: 'lines', lines: [`${head}: unsupported option '${token}'`] };
+        showAll ||= token.toLowerCase().includes('a');
+        long ||= token.toLowerCase().includes('l');
+      } else if (target) {
+        return { kind: 'lines', lines: [`${head}: specify one path at a time`] };
       } else {
-        const t = token.replace(/\/+$/, '').toLowerCase();
-        if (t === '~' || t === '/' || t === '..') targetDir = '~';
-        else if (t === 'projects' || t === '~/projects') targetDir = '~/projects';
-        else if (t === 'docs' || t === '~/docs') targetDir = '~/docs';
-        else if (t === '.') targetDir = ctx.cwd;
-        else return { kind: 'lines', lines: [`ls: cannot access '${token}': No such file or directory`] };
+        target = token;
       }
     }
-    return { kind: 'ls', entries: listDir(targetDir, ctx.env, ctx.projects, showAll), long };
+    const resolved = resolvePath(target ?? '.', ctx);
+    if (!resolved) return { kind: 'lines', lines: [`${head}: cannot access '${target}': No such file or directory`] };
+    if (resolved.file) {
+      if (head === 'tree') return { kind: 'lines', lines: [`tree: ${target}: Not a directory`] };
+      return { kind: 'ls', entries: [resolved.file], long };
+    }
+    if (head === 'tree') return { kind: 'tree', lines: buildTree(resolved.path, ctx, showAll) };
+    return { kind: 'ls', entries: listDir(resolved.path, ctx, showAll), long };
   }
 
   switch (head) {
@@ -264,43 +299,36 @@ export function resolveTerminalCommand(raw: string, ctx: TerminalContext): Termi
       return { kind: 'lines', lines: [formatUptime(ctx.uptimeMs)] };
 
     case 'history':
-      return { kind: 'builtin', name: 'history' };
-
-    case 'tree':
-      return { kind: 'tree', lines: buildTree(ctx, restTokens.some(t => t === '-a' || t === '-la' || t === '-al')) };
+      return { kind: 'history', commands: ctx.history };
 
     case 'echo':
       return { kind: 'lines', lines: [expandVars(argRaw, ctx) || ''] };
 
     case 'cd': {
       const target = arg.replace(/\/+$/, '');
-      if (!target || target === '~' || target === '/' || target === '/home/guest') {
-        return { kind: 'cwd', cwd: '~' };
-      }
-      if (target === '..') {
-        return { kind: 'cwd', cwd: '~' };
-      }
-      if (target === '.') {
-        return { kind: 'cwd', cwd: ctx.cwd };
-      }
-      if (target === 'projects' || target === '~/projects') {
-        return { kind: 'cwd', cwd: '~/projects' };
-      }
-      if (target === 'docs' || target === '~/docs') {
-        if (ctx.env === 'pikoos') return { kind: 'cwd', cwd: '~/docs' };
-        return { kind: 'lines', lines: ['cd: docs: No such directory in CH 00.'] };
-      }
       if (target === '/pikoos' || target === 'pikoos') {
         if (ctx.env === 'pikoos') return { kind: 'lines', lines: ['Already inside PikoOS 1.0.'] };
         if (hunter) return { kind: 'navigate', href: '/pikoos/', label: 'PikoOS 1.0', prefix: 'Booting' };
         return { kind: 'lines', lines: [`cd: /pikoos: Permission denied (${ctx.found.size}/${badges.length} badges found).`] };
       }
-      return { kind: 'lines', lines: [`cd: ${argRaw}: No such file or directory`] };
+      const resolved = resolvePath(arg || '~', ctx);
+      if (!resolved) return { kind: 'lines', lines: [`cd: ${argRaw}: No such file or directory`] };
+      if (resolved.file) return { kind: 'lines', lines: [`cd: ${argRaw}: Not a directory`] };
+      return { kind: 'cwd', cwd: resolved.path };
     }
 
     case 'cat': {
-      const clean = arg.replace(/^\.\//, '');
-      if (!clean) return { kind: 'lines', lines: ['cat: missing file operand. Try: ls -a'] };
+      if (!arg) return { kind: 'lines', lines: ['cat: missing file operand. Try: ls -a'] };
+      if (ctx.env === 'channel00' && arg === 'note.txt') {
+        return { kind: 'lines', lines: [
+          hunter
+            ? 'note.txt lives inside PikoOS — run `pikoos` to read it.'
+            : `note.txt is locked behind ${badges.length}/${badges.length} badges (${ctx.found.size}/${badges.length} found).`,
+        ] };
+      }
+      const resolved = resolvePath(arg === 'cv.txt' ? 'cv.md' : arg, ctx);
+      if (resolved && !resolved.file) return { kind: 'lines', lines: [`cat: ${argRaw}: Is a directory`] };
+      const clean = resolved?.path.slice(2);
       if (clean === 'about.txt' || clean === 'readme.md') {
         return {
           kind: 'lines',
@@ -313,27 +341,19 @@ export function resolveTerminalCommand(raw: string, ctx: TerminalContext): Termi
       }
       if (clean === 'skills.txt') return { kind: 'builtin', name: 'skills' };
       if (clean === 'contact.txt') return { kind: 'builtin', name: 'contact' };
-      if (clean === 'cv.md' || clean === 'cv.txt' || clean === 'docs/cv.md') {
+      if (clean === 'cv.md' || clean === 'docs/cv.md') {
         if (ctx.env === 'pikoos') return { kind: 'open', app: 'cv', message: 'Opening cv.md...' };
         return { kind: 'builtin', name: 'cv' };
       }
       if (clean === 'note.txt' || clean === 'docs/note.txt') {
-        if (ctx.env === 'pikoos') return { kind: 'open', app: 'note', message: 'Opening note.txt...' };
-        return {
-          kind: 'lines',
-          lines: [
-            hunter
-              ? 'note.txt lives inside PikoOS — run `pikoos` to read it.'
-              : `note.txt is locked behind ${badges.length}/${badges.length} badges (${ctx.found.size}/${badges.length} found).`,
-          ],
-        };
+        return { kind: 'open', app: 'note', message: 'Opening note.txt...' };
       }
       if (clean === '.env') {
         return { kind: 'lines', lines: ['# nice try :)', 'SITE_MODE=static-export', 'SECRETS=none_live_here'] };
       }
       if (clean === '.secrets') return { kind: 'builtin', name: 'secrets' };
       if (clean === '.piko') return { kind: 'builtin', name: 'piko-dot' };
-      if (clean === '.bash_history') return { kind: 'builtin', name: 'history' };
+      if (clean === '.bash_history') return { kind: 'history', commands: ctx.history };
       if (clean === 'badges.log' && ctx.env === 'pikoos') return { kind: 'builtin', name: 'achievements' };
       if (clean === 'wallpaper.conf' && ctx.env === 'pikoos') {
         return { kind: 'open', app: 'wallpaper', message: 'Opening wallpaper.conf...' };
@@ -341,7 +361,7 @@ export function resolveTerminalCommand(raw: string, ctx: TerminalContext): Termi
       if (clean === 'signal-catch.exe' && ctx.env === 'pikoos') {
         return { kind: 'open', app: 'game', message: 'Launching Signal Catch...' };
       }
-      const projMatch = ctx.projects.find(p => clean === `projects/${p.slug}` || clean === p.slug);
+      const projMatch = ctx.projects.find(p => clean === `projects/${p.slug}` || (ctx.cwd === '~' && arg === p.slug));
       if (projMatch) {
         return {
           kind: 'navigate',
@@ -467,11 +487,7 @@ export function resolveTerminalCommand(raw: string, ctx: TerminalContext): Termi
 
     case 'open':
       if (ctx.env === 'pikoos') {
-        const map: Record<string, 'files' | 'cv' | 'note' | 'game' | 'wallpaper' | 'badges' | 'terminal'> = {
-          files: 'files', projects: 'files', cv: 'cv', note: 'note',
-          game: 'game', catch: 'game', wallpaper: 'wallpaper', badges: 'badges', terminal: 'terminal',
-        };
-        if (arg in map) return { kind: 'open', app: map[arg], message: `Launching ${map[arg]}...` };
+        if (Object.hasOwn(APPS, arg)) return { kind: 'open', app: APPS[arg], message: `Launching ${APPS[arg]}...` };
         return { kind: 'lines', lines: ['Try: open files | open cv | open note | open game | open wallpaper | open badges'] };
       }
       return { kind: 'unknown', head };
@@ -539,17 +555,19 @@ export function autocompleteTerminal(draft: string, ctx: TerminalContext): { nex
   const currentArg = endsWithSpace ? '' : parts[parts.length - 1];
   const prefix = draft.slice(0, draft.length - currentArg.length);
 
-  if (cmd === 'cat' || cmd === 'cd') {
-    const showHidden = currentArg.startsWith('.');
-    const entries = listDir(ctx.cwd, ctx.env, ctx.projects, showHidden);
-    const pool = cmd === 'cd'
-      ? [
-        ...entries.filter(e => e.dir).map(e => e.name.replace(/\/$/, '')),
-        ...(ctx.cwd !== '~' ? ['..', '~'] : []),
-        ...(ctx.env === 'channel00' && ctx.found.has('hunter') ? ['/pikoos'] : []),
-      ]
-      : entries.filter(e => !e.dir).map(e => e.name);
-    const matches = [...new Set(pool)].filter(name => name.toLowerCase().startsWith(currentArg.toLowerCase())).sort();
+  if (['cat', 'cd', 'ls', 'll', 'tree'].includes(cmd)) {
+    const split = currentArg.lastIndexOf('/') + 1;
+    const base = currentArg.slice(0, split);
+    const name = currentArg.slice(split);
+    const parent = resolvePath(base || '.', ctx);
+    if (!parent || parent.file) return { next: draft };
+    const dirsOnly = cmd === 'cd' || cmd === 'tree';
+    const pool = listDir(parent.path, ctx, name.startsWith('.'))
+      .filter(entry => !dirsOnly || entry.dir)
+      .map(entry => base + (cmd === 'cd' ? entry.name.replace(/\/$/, '') : entry.name));
+    if (cmd === 'cd' && !base && ctx.cwd !== '~') pool.push('..', '~');
+    if (cmd === 'cd' && ctx.env === 'channel00' && ctx.found.has('hunter')) pool.push('/pikoos');
+    const matches = pool.filter(item => item.toLowerCase().startsWith(currentArg.toLowerCase())).sort();
     if (matches.length === 1) return { next: prefix + matches[0] };
     if (matches.length > 1) {
       const lcp = longestCommonPrefix(matches);
@@ -558,7 +576,7 @@ export function autocompleteTerminal(draft: string, ctx: TerminalContext): { nex
   }
 
   if (cmd === 'open' && ctx.env === 'pikoos') {
-    const apps = ['files', 'cv', 'note', 'game', 'wallpaper', 'badges', 'terminal'];
+    const apps = [...new Set(Object.values(APPS))];
     const matches = apps.filter(a => a.startsWith(currentArg.toLowerCase()));
     if (matches.length === 1) return { next: prefix + matches[0] };
     if (matches.length > 1) return { next: prefix + longestCommonPrefix(matches), matches };

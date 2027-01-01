@@ -16,12 +16,10 @@ const DOT_PIKO = [
 export function SharedOutput({
   result,
   found,
-  history,
   onNavigate,
 }: {
   result: TerminalResult;
   found: Set<string>;
-  history: string[];
   onNavigate?: () => void;
 }) {
   switch (result.kind) {
@@ -59,7 +57,7 @@ export function SharedOutput({
 
     case 'lines':
       return (
-        <div className={result.muted ? styles.muted : undefined}>
+        <div className={result.muted ? styles.lines + ' ' + styles.muted : styles.lines}>
           {result.lines.map((line, i) => <div key={i}>{line || '\u00a0'}</div>)}
         </div>
       );
@@ -75,8 +73,21 @@ export function SharedOutput({
         <div>
           {result.prefix}{' '}
           <Link href={result.href} onNavigate={onNavigate} style={{ color: 'var(--c-lime)', textDecoration: 'underline', textUnderlineOffset: '0.2em' }}>
-            {result.label} →
+            {result.label}&nbsp;→
           </Link>
+        </div>
+      );
+
+    case 'history':
+      if (!result.commands.length) return <div className={styles.muted}>(empty session history)</div>;
+      return (
+        <div className={styles.historyList}>
+          {result.commands.map((cmd, idx) => (
+            <div key={`${idx}-${cmd}`}>
+              <span className={styles.historyIdx}>{String(idx + 1).padStart(2, ' ')}</span>
+              <span>{cmd}</span>
+            </div>
+          ))}
         </div>
       );
 
@@ -124,19 +135,6 @@ export function SharedOutput({
                 <div>hi, i’m piko.</div>
                 <div className={styles.muted}>try `sudo` if you dare.</div>
               </div>
-            </div>
-          );
-
-        case 'history':
-          if (!history.length) return <div className={styles.muted}>(empty session history)</div>;
-          return (
-            <div className={styles.historyList}>
-              {history.map((cmd, idx) => (
-                <div key={`${idx}-${cmd}`}>
-                  <span className={styles.historyIdx}>{String(idx + 1).padStart(2, ' ')}</span>
-                  <span>{cmd}</span>
-                </div>
-              ))}
             </div>
           );
 

@@ -435,6 +435,7 @@ body:has(.pikoos-root) .site-main {
   min-height: 0;
   overflow: hidden;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   grid-template-rows: minmax(0, 1fr) auto auto;
   background: var(--os-crt-bg);
   font: 500 0.79rem/1.55 var(--f-mono);
@@ -449,6 +450,7 @@ body:has(.pikoos-root) .site-main {
   background: repeating-linear-gradient(transparent 0 3px, #10101424 3px 4px);
 }
 .piko-term-log { min-height: 0; padding: 0.75rem 0.9rem; overflow-y: auto; overflow-wrap: anywhere; scrollbar-width: thin; scrollbar-color: var(--c-lime) transparent; }
+.piko-term-log:focus-visible { outline-offset: -3px; }
 .piko-term-entry + .piko-term-entry { margin-top: 0.75rem; }
 .piko-term-cmd { color: var(--c-lime); margin-bottom: 0.25rem; }
 .piko-term-profile { display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap; }
@@ -699,9 +701,19 @@ body:has(.pikoos-root) .site-main {
   .piko-exp-side { flex-direction: row; overflow-x: auto; border-right: 0; border-bottom: 1px solid var(--os-border); padding: 0.4rem; }
   .piko-exp-label, .piko-exp-meta { display: none; }
   .piko-exp-folder { white-space: nowrap; min-height: 36px; }
+  .piko-term-form input { font-size: 1rem; }
   .piko-term-form button { height: 36px; padding: 0 0.6rem; }
   .piko-term-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
   .piko-term-chips button { font-size: 0.62rem; padding: 0 0.4rem; white-space: nowrap; }
+}
+
+@media (max-width: 399px) {
+  .piko-term-chips button { padding-inline: 0.2rem; }
+  .piko-term-chips button::before { content: none; }
+}
+
+@media (max-width: 720px) and (min-height: 500px) {
+  .piko-term-form button, .piko-term-chips button { height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
