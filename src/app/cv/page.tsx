@@ -10,7 +10,7 @@ import './cv.css';
 
 const title = site.owner + ' · CV';
 export const metadata: Metadata = {
-  title,
+  title: 'CV · ' + site.owner,
   description: site.description,
   alternates: { canonical: '/cv/' },
   openGraph: { title, description: site.description, url: '/cv/', images: ['/og.png'] },

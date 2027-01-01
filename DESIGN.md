@@ -18,6 +18,12 @@ Keep the complete [BrandLockup](src/components/BrandLockup.tsx) fixed at the top
 
 The wordmark links to `/#main` and sits directly over the page without a navigation bar. Its `difference` blend mode keeps the letters visible across moving panel edges. The antenna tip appears violet on cream and lime on ink.
 
+### Browser tabs
+
+Use “Hafidz Ramadhan · fidzpolio” for the home tab and “Hafidz Ramadhan · Software Developer” for its social preview. Lead other tab titles with the page or project name. Separate parts with a middle dot. Keep titles stable when visitors switch tabs.
+
+The [16px favicon](src/components/piko-tab.svg) uses Piko’s round face, with an ink silhouette and violet antenna tip on light tabs and a cream silhouette and lime tip on dark tabs. The [live favicon](src/components/PikoFavicon.tsx) follows the existing idle and wake expressions, closes its eyes when the tab is hidden and looks puzzled on the 404 page. Reserve pixel Piko for the visible Channel 00 terminal and the PikoOS desktop. Use lime eyes in the terminal, a gold face in PikoOS and a suspicious glance for `sudo`. Change expressions in single steps without looping animation.
+
 ### Voice and content
 
 - Write public copy in English, in Hafidz’s first-person voice. Use sentence case in source text and let CSS handle uppercase display type.

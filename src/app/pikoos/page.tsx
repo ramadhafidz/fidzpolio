@@ -6,7 +6,7 @@ import { getPortfolio } from '@/data/getPortfolio';
 import { site } from '@/data/site';
 
 export const metadata: Metadata = {
-  title: `PikoOS 1.0 · ${site.brand}`,
+  title: `PikoOS · ${site.brand}`,
   description: 'Hidden retro desktop unlocked with all five fidzpolio achievements.',
   robots: { index: false, follow: false },
 };

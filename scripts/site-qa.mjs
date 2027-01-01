@@ -42,6 +42,15 @@ function checkExport() {
     }
   }
 
+  const home = readFileSync(resolve(root, 'index.html'), 'utf8').split('</head>')[0];
+  assert(home.includes('<title>Hafidz Ramadhan · fidzpolio</title>'));
+  for (const tag of ['property="og:title"', 'name="twitter:title"']) {
+    assert(home.includes(tag + ' content="Hafidz Ramadhan · Software Developer"'));
+  }
+  const icon = home.match(/<link rel="icon"[^>]*href="([^"]+)"/)?.[1];
+  assert(icon && existsSync(resolve(root, '.' + icon)), 'Static favicon missing from export');
+  assert.match(readFileSync(resolve(root, '.' + icon), 'utf8'), /prefers-color-scheme: dark/);
+
   const sitemap = readFileSync(resolve(root, 'sitemap.xml'), 'utf8');
   const locs = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map(match => match[1]);
   assert(locs.length >= studies.length + 4, 'Sitemap missing expected routes');
@@ -1263,6 +1272,64 @@ async function checkPlaygroundAndGuide(browser) {
   console.log('Passed Playground channels, /playground/ guide & Tune in stability');
 }
 
+async function checkBrowserTabs(browser) {
+  const { page, errors } = await openPage(browser, { width: 390, height: 844, reducedMotion: 'reduce' });
+  const icon = page.locator('head link[rel="icon"]');
+  async function expectIcon(fragment) {
+    await page.waitForFunction(text => {
+      const link = document.head.querySelector('link[rel="icon"]');
+      return link && decodeURIComponent(link.href).includes(text);
+    }, fragment);
+    assert.equal(await icon.count(), 1, 'Navigation left duplicate favicons');
+    return icon.getAttribute('href');
+  }
+  try {
+    await page.emulateMedia({ colorScheme: 'light' });
+    await page.goto(origin + '/');
+    await page.waitForFunction(() => !!window.piko);
+    const base = await expectIcon('.svg');
+    await page.emulateMedia({ colorScheme: 'dark' });
+    const dark = await expectIcon('<ellipse');
+    assert.match(decodeURIComponent(dark), /#f4efe6/);
+    assert.match(decodeURIComponent(dark), /#a3e635/);
+    await page.locator('.hero__cta a[href="/cv/"]').click();
+    await page.locator('.cv-document').waitFor();
+    assert.equal(await page.title(), 'CV · Hafidz Ramadhan');
+    assert.equal(await expectIcon('<ellipse'), dark);
+    await page.goBack();
+    await page.locator('.hero__idea:enabled').waitFor();
+    await page.evaluate(() => window.piko.channel00());
+    await page.locator('[data-terminal-log]').waitFor();
+    assert.equal(await expectIcon('<ellipse'), dark);
+    const input = page.locator('#channel-command');
+    await input.scrollIntoViewIfNeeded();
+    const terminal = await expectIcon('paint-order');
+    assert.match(decodeURIComponent(terminal), /#a3e635/);
+    await input.fill('sudo su');
+    await input.press('Enter');
+    await page.waitForFunction(before => document.querySelector('link[rel="icon"]').getAttribute('href') !== before, terminal);
+    assert.equal(await page.title(), 'Hafidz Ramadhan · fidzpolio');
+    await page.evaluate(() => window.piko.mood('reset'));
+    await page.getByRole('button', { name: 'Exit terminal' }).click();
+    assert.equal(await expectIcon('<ellipse'), dark);
+    await page.evaluate(() => window.piko.pikoos());
+    await page.locator('#piko-cmd').waitFor();
+    await expectIcon('#fcd34d');
+    assert.equal(await page.title(), 'PikoOS · fidzpolio');
+    await page.goto(origin + '/missing-route/');
+    assert.notEqual(await expectIcon('<ellipse'), dark);
+    assert.equal(await page.title(), '404 · Wrong channel');
+    await page.getByRole('link', { name: 'Back to home' }).click();
+    await page.locator('.hero__idea:enabled').waitFor();
+    await page.emulateMedia({ colorScheme: 'light' });
+    assert.equal(await expectIcon('.svg'), base);
+    assert.deepEqual(errors, []);
+  } finally {
+    await page.close();
+  }
+  console.log('Passed tab titles, adaptive Piko favicon, Channel 00, sudo, PikoOS and 404');
+}
+
 async function checkPikoReactions(browser) {
   const { page, errors } = await openPage(browser, { width: 1440, height: 900 });
   const mood = () => page.locator('body').getAttribute('data-piko');
@@ -1286,12 +1353,18 @@ async function checkPikoReactions(browser) {
     await mascot.locator('[data-dodge]').waitFor({ state: 'detached' });
     await waitSettled(page);
 
+    const icon = page.locator('head link[rel="icon"]');
+    const resting = await icon.getAttribute('href');
     await page.clock.fastForward(8200);
     assert.equal(await mood(), 'yawn');
     await page.clock.fastForward(8100);
     assert.equal(await mood(), 'sleepy');
+    const sleepy = await icon.getAttribute('href');
+    assert.notEqual(sleepy, resting);
     await page.clock.fastForward(8100);
     assert.equal(await mood(), 'asleep');
+    const asleep = await icon.getAttribute('href');
+    assert.notEqual(asleep, sleepy);
     await page.keyboard.press('Shift');
     assert.equal(await mood(), 'wake');
     await page.clock.fastForward(900);
@@ -1311,11 +1384,14 @@ async function checkPikoReactions(browser) {
     });
     await page.clock.fastForward(30000);
     assert.equal(await mood(), null);
+    assert.equal(await icon.getAttribute('href'), asleep);
+    assert.equal(await page.title(), 'Hafidz Ramadhan · fidzpolio');
     await page.evaluate(() => {
       delete document.hidden;
       document.dispatchEvent(new Event('visibilitychange'));
     });
     assert.equal(await mood(), 'wake');
+    assert.notEqual(await icon.getAttribute('href'), asleep);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.waitForFunction(() => !document.body.dataset.piko);
     await page.clock.fastForward(30000);
@@ -1578,6 +1654,7 @@ try {
   await checkPikoOS(browser);
   await checkPikoConsole(browser);
   await checkPlaygroundAndGuide(browser);
+  await checkBrowserTabs(browser);
   await checkPikoReactions(browser);
   await checkContactFooter(browser);
   await checkNotFoundTV(browser);

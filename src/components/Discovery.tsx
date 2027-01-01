@@ -2,6 +2,7 @@
 
 import { ActionIcon } from '@/components/ActionIcon';
 import { unlock, watchNight } from './achievements';
+import { PikoFavicon } from './PikoFavicon';
 import { PikoConsole } from './PikoConsole';
 import { createContext, useCallback, useContext, useEffect, useState, useSyncExternalStore, type MouseEvent, type ReactNode } from 'react';
 
@@ -76,6 +77,7 @@ export function DiscoveryProvider({ children }: { children: ReactNode }) {
 
   return (
     <Context value={{ glyph, unlocked, screen, channel, selectChannel, discover, tune }}>
+      <PikoFavicon terminal={screen === 'terminal'} />
       <PikoConsole openChannel00={discover} />
       {children}
     </Context>

@@ -1,11 +1,10 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { ChannelTV } from '@/components/ChannelTV';
-import { site } from '@/data/site';
 import styles from './not-found.module.css';
 
 export const metadata: Metadata = {
-  title: 'Page not found · ' + site.brand,
+  title: '404 · Wrong channel',
   description: 'The requested page is not available.',
 };
 
