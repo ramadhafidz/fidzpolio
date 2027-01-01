@@ -147,6 +147,7 @@ export function LedgerField() {
     const finishIntro = () => {
       const hadIntro = !!intro;
       host.dataset.intro = 'done';
+      delete document.documentElement.dataset.wake;
       canvas.style.visibility = '';
       for (const event of interrupts) window.removeEventListener(event, finishIntro, true);
       if (!hadIntro) return;
@@ -483,11 +484,14 @@ export function LedgerField() {
       frame = 0;
       if (!visible || covered || document.hidden) return;
       if (introStart === undefined) {
-        const wake = host.querySelector('.hero-piko[data-wake]')?.getAnimations()
-          .find(animation => animation instanceof CSSAnimation && animation.animationName === 'piko-wake');
+        const waking = document.documentElement.hasAttribute('data-wake');
+        const wake = waking
+          ? host.querySelector('.hero-piko')?.getAnimations()
+              .find(animation => animation instanceof CSSAnimation && animation.animationName === 'piko-wake')
+          : undefined;
         const wakeAge = Number(wake?.currentTime ?? 0);
         introStart = now + Math.max(0, introWakeMs - wakeAge);
-        if (wake && wakeAge < 1320 && !reducedMotion.matches && !location.hash && !window.scrollY &&
+        if (waking && wake && wakeAge < 1320 && !reducedMotion.matches && !location.hash && !window.scrollY &&
             document.activeElement === document.body && !chatOpen) {
           canvas.style.visibility = 'hidden';
           for (const event of interrupts) window.addEventListener(event, finishIntro, { capture: true, passive: true });

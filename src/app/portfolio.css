@@ -285,12 +285,12 @@ button.hero__idea {
 .hero-piko, .hero-flash { display: none; }
 .hero { --piko-width: min(193.6px, 31.43vw, 27.5dvh); }
 @media (prefers-reduced-motion: no-preference) and (scripting: enabled) {
-  .hero:is(:not([data-intro]), [data-intro="playing"]):not(:focus-within) .hero-piko[data-wake] {
+  html[data-wake] .hero:is(:not([data-intro]), [data-intro="playing"]):not(:focus-within) .hero-piko {
     display: block; position: absolute; pointer-events: none;
     width: var(--piko-width); left: 50%; top: min(50%, 50dvh); translate: -50% -50%;
     [data-eyes] { fill: var(--c-lime); transform-box: fill-box; transform-origin: center; }
   }
-  .hero:not([data-intro]):has(.hero-piko[data-wake]):not(:focus-within) {
+  html[data-wake] .hero:not([data-intro]):not(:focus-within) {
     .hero-piko { animation: piko-wake 1650ms linear both; }
     .hero-piko [data-eyes] {
       animation: piko-eyes 300ms var(--ease-out) 260ms backwards;
@@ -299,7 +299,7 @@ button.hero__idea {
     /* Release the content even if hydration never completes. */
     .hero__inner { animation: hero-ready 240ms var(--ease-out) 1400ms backwards; }
   }
-  body:has(.hero-piko[data-wake]):not(:has(.hero[data-intro])):not(:has(.hero:focus-within, .site-header:focus-within, .chapter-nav:focus-within, .chapter-menu:focus-within, .site-main ~ [aria-haspopup="dialog"]:focus-within, .skip-link:focus)) {
+  html[data-wake] body:not(:has(.hero[data-intro])):not(:has(.hero:focus-within, .site-header:focus-within, .chapter-nav:focus-within, .chapter-menu:focus-within, .site-main ~ [aria-haspopup="dialog"]:focus-within, .skip-link:focus)) {
     .brand, .chapter-nav :is(a, .chapter-marker), .chapter-menu summary :is(span, i),
     .site-main ~ [aria-haspopup="dialog"] {
       animation: hero-ready 240ms var(--ease-out) 1450ms backwards;

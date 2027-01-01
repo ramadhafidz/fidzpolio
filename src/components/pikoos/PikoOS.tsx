@@ -199,7 +199,9 @@ function TerminalApp({ openApp, closeSelf, setWallpaper, replayBoot }: {
     setHistory(prev => [...prev.slice(-29), cmd]);
     if (cmd === 'clear') { setLines([]); return; }
     if (cmd === 'exit') { closeSelf(); return; }
-    setLines(prev => [...prev.slice(-29), { id: nextId.current++, cmd: clean, body: evaluate(cmd) }]);
+    const id = nextId.current++;
+    const body = evaluate(cmd);
+    setLines(prev => [...prev.slice(-29), { id, cmd: clean, body }]);
   }
 
   function onSubmit(event: FormEvent) {

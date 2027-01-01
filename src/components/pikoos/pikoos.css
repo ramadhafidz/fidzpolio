@@ -55,7 +55,7 @@ body:has(.pikoos-root) .site-main {
   cursor: pointer;
   touch-action: manipulation;
 }
-.pikoos-root :focus-visible {
+:where(.pikoos-root) :focus-visible {
   outline: 2px solid var(--c-lime);
   outline-offset: 2px;
 }
@@ -478,6 +478,7 @@ body:has(.pikoos-root) .site-main {
   caret-color: var(--c-lime);
 }
 .piko-term-form input::placeholder { color: #b5caa0; }
+.piko-term-form input:focus-visible { outline: none; }
 .piko-term-form button { width: 42px; height: 40px; color: var(--c-lime); font-size: 1.15rem; }
 .piko-term-form button:hover { background: var(--c-lime); color: var(--ink); }
 .piko-term-chips {
