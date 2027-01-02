@@ -1,4 +1,4 @@
-import type { Channel, Experience, Study } from './content.ts';
+import { experienceProjectSlugs, type Channel, type Experience, type Study } from './content.ts';
 import { availability, site } from './site.ts';
 import { parseAnswer, type Action, type Language } from './chat.ts';
 
@@ -94,10 +94,11 @@ export function buildKnowledge({ studies, experiences = [], experiments = [] }: 
     const title = experience ? entry.title : entry.name;
     const header = `${title} (${entry.category}${entry.year ? ', ' + entry.year : ''}): `;
     const description = entry.chatDescription ?? entry.description;
-    const link = experience ? entry.link : entry;
-    const actions: Action[] = link && 'project' in link
-      ? [{ type: 'project', slug: link.project }]
-      : githubAction(link?.href);
+    const actions: Action[] = experience
+      ? entry.link && 'href' in entry.link
+        ? githubAction(entry.link.href)
+        : experienceProjectSlugs(entry).map(slug => ({ type: 'project', slug }))
+      : githubAction(entry.href);
     add((experience ? 'exp.' : 'channel.') + entry.slug, {
       en: header + description,
       id: header + (entry.descriptionId ?? description),

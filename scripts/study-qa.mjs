@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 import { archivePages, archivePath, archivePageSize } from '../src/data/archive.ts';
 import { loadPortfolio } from '../src/data/content.ts';
 
-const { selected, studies, timeline } = loadPortfolio();
+const { selected, studies, timeline, records } = loadPortfolio();
 
 const origin = 'http://localhost:3000';
 const root = resolve('out');
@@ -128,6 +128,18 @@ async function checkTimeline(page, javaScriptEnabled) {
   assert.equal(await page.locator('.timeline-actions a[download]').count(), 1);
   assert(await rows.locator('.timeline-copy').evaluateAll(items =>
     items.every(item => item.clientWidth > 180 && item.scrollWidth <= item.clientWidth + 1)));
+  for (const { slug, projects } of timeline) {
+    for (const { project, contribution } of projects ?? []) {
+      const href = `/work/${project}/?timeline=${slug}`;
+      const link = page.locator(`#entry-${slug} a[href="${href}"]`);
+      assert((await link.textContent()).includes(contribution));
+      if (!javaScriptEnabled) continue;
+      await link.press('Enter');
+      await page.waitForURL(origin + href);
+      await page.getByRole('link', { name: /Back to timeline/ }).click();
+      await page.waitForURL(origin + '/experience/#entry-' + slug);
+    }
+  }
   const entry = timeline.findLast(({ link }) => link && 'project' in link);
   if (!entry || !javaScriptEnabled) return;
 
@@ -139,6 +151,20 @@ async function checkTimeline(page, javaScriptEnabled) {
     const rect = document.getElementById(id)?.querySelector('h2').getBoundingClientRect();
     return rect && rect.top >= 60 && rect.top < innerHeight;
   }, id);
+}
+
+async function checkRoleProjects(page) {
+  for (const { projects } of records) {
+    if (!projects) continue;
+    await page.goto(origin + '/#experience');
+    for (const { project } of projects) {
+      const href = `/work/${project}/?from=experience`;
+      await page.locator(`.record-projects a[href="${href}"]`).click();
+      await page.waitForURL(origin + href);
+      await page.getByRole('link', { name: /Back to experience/ }).click();
+      await page.waitForURL(origin + '/#experience');
+    }
+  }
 }
 
 async function checkDemos(page, width, javaScriptEnabled) {
@@ -253,6 +279,7 @@ async function check(browser, width, height, javaScriptEnabled = true) {
   await checkDemos(page, width, javaScriptEnabled);
   await checkArchive(page, javaScriptEnabled);
   await checkTimeline(page, javaScriptEnabled);
+  if (javaScriptEnabled) await checkRoleProjects(page);
   for (const [index, { slug, title, media, demoUrl, repo, highlights }] of studies.entries()) {
     console.log('Checking', width, slug);
     await page.goto(origin + '/work/' + slug + '/');

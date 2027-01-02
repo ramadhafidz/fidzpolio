@@ -1,3 +1,4 @@
+import { PaymentArt } from './PaymentArt';
 import type { ProjectPreview } from '@/data/content';
 import { LumaBackdrop } from './LumaBackdrop';
 import { Signature } from './Signature';
@@ -95,7 +96,7 @@ function Marker() {
 }
 
 const covers = {
-  workflow: Document, desktop: Desktop, terminal: Terminal,
+  workflow: Document, desktop: Desktop, terminal: Terminal, payment: PaymentArt,
   server: Server, 'code-tree': CodeTree, 'ar-marker': Marker,
 } satisfies Record<ProjectPreview, React.ComponentType>;
 

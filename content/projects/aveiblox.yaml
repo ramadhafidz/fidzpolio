@@ -1,0 +1,28 @@
+published: true
+featured: false
+order: 50
+title: Aveiblox
+category: Client work
+preview: payment
+status: Deployed on the client’s server
+stack: Laravel / PHP / Payment gateway
+summary: A Roblox top-up app that lets customers pay for their orders online.
+highlights:
+  contribution: I built the web app in Laravel and integrated a payment gateway into checkout.
+  outcome: The client runs Aveiblox on their own server and can accept payments for top-ups.
+media:
+  image: /projects/aveiblox.png
+  placeholder: true
+  caption: Top-up checkout concept
+  alt: An illustrated checkout pairs a top-up order with a payment card and a gold pixel coin.
+notes:
+  - title: The checkout
+    body: The client needed a way to collect payment when a customer ordered a Roblox top-up. I connected the order flow in Laravel to a payment gateway. The app handles the top-up order and the gateway processes the payment.
+  - title: What’s live
+    body: The client runs the application on their server. I’ve illustrated the handoff from order review to payment here so I can show the flow without publishing a customer’s order or payment details.
+chat:
+  summaryId: Aplikasi isi ulang Roblox dengan pembayaran online untuk pelanggan.
+  statusId: Aplikasi sudah berjalan di server klien.
+  noteTitle: The checkout
+  detailEn: Hafidz built Aveiblox in Laravel and connected its checkout to a payment gateway for Roblox top-ups.
+  detailId: Hafidz membangun Aveiblox dengan Laravel dan mengintegrasikan payment gateway untuk pembayaran pesanan isi ulang Roblox.

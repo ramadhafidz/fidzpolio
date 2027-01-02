@@ -1,6 +1,7 @@
 import { ActionIcon } from '@/components/ActionIcon';
 import type { Metadata } from 'next';
 import Link from 'next/link';
+import { RoleProjects } from '@/components/RoleProjects';
 import { Motion } from '@/components/Motion';
 import { TimelineProjectLink } from '@/components/WorkSelection';
 import { getPortfolio } from '@/data/getPortfolio';
@@ -33,7 +34,7 @@ export default function ExperiencePage() {
         </nav>
       )}
       <ol className="timeline-list">
-        {timeline.map(({ slug, category, title, description, link, year }, i) => {
+        {timeline.map(({ slug, category, title, description, link, projects, year }, i) => {
           const label = link && <>{link.label} <ActionIcon name={'project' in link ? 'right' : 'external'} /></>;
           return (
             <li key={slug} id={'entry-' + slug}>
@@ -54,6 +55,7 @@ export default function ExperiencePage() {
                 <span className="mono">{category}</span>
                 <h2>{title}</h2>
                 <p>{description}</p>
+                {projects && <RoleProjects projects={projects} timelineEntry={slug} />}
                 {link && ('project' in link
                   ? <TimelineProjectLink entry={slug} project={link.project}>{label}</TimelineProjectLink>
                   : <a href={link.href} target="_blank" rel="noopener noreferrer">{label}</a>)}

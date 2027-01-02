@@ -40,6 +40,7 @@
     var(--ink);
   color: var(--cream);
 }
+.payment { grid-template-rows: auto minmax(0, 1fr) auto; gap: .5rem; }
 .lumaStage {
   display: block;
   background: var(--violet);

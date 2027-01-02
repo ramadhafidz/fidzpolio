@@ -12,6 +12,7 @@ import { getPortfolio } from '@/data/getPortfolio';
 import { cv } from '@/data/portfolio';
 import type { Metadata } from 'next';
 import { LedgerField } from '@/components/LedgerField';
+import { RoleProjects } from '@/components/RoleProjects';
 import { Motion } from '@/components/Motion';
 import { site } from '@/data/site';
 
@@ -90,13 +91,13 @@ export default function HomePage() {
                 </div>
               </div>
               <div className="records">
-                {records.map(({ slug, category, title, description, link }) => (
+                {records.map(({ slug, category, title, description, link, projects }) => (
                   <article className="record" data-entry key={slug}>
                     <span className="record-category">{category}</span>
                     <h3>{title}</h3>
-                    <p>{description}</p>
+                    {projects ? <RoleProjects projects={projects} /> : <p>{description}</p>}
                     {link && ('project' in link ? (
-                      <Link href={'/work/' + link.project + '/'}>
+                      <Link href={'/work/' + link.project + '/?from=experience'}>
                         {link.label} <ActionIcon name="right" />
                       </Link>
                     ) : (

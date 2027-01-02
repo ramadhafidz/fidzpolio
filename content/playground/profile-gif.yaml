@@ -3,7 +3,7 @@ featured: true
 order: 10
 name: Profile GIF
 category: GitHub Actions
-description: I use GitHub Actions to render a new CRT banner for my profile every day.
+description: My GitHub profile gets a fresh CRT banner every day. I automated the animation with GitHub Actions.
 art: profile
 href: https://github.com/ramadhafidz
 link: GitHub profile

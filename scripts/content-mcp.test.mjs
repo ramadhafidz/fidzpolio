@@ -77,10 +77,20 @@ test('MCP server exposes Zod schemas, lists entries, safely upserts, and blocks 
   const init = await client.call('initialize', {});
   assert.equal(init.result.serverInfo.name, 'fidzpolio-content');
 
+  assert.match(init.result.instructions, /content_schema/);
   const schema = await client.tool('content_schema', {});
   assert.equal(schema.isError, false);
   assert.ok(schema.data.previewPresets.includes('workflow'));
   assert.ok(schema.data.schemas.projects.required.includes('summary'));
+
+  assert.match(schema.data.schemas.projects.guidance, /case study/);
+  assert.match(schema.data.schemas.playground.guidance, /experiment/);
+  const role = await client.tool('content_schema', { collection: 'experience' });
+  assert.deepEqual(Object.keys(role.data.schemas), ['experience']);
+  const experience = role.data.schemas.experience;
+  assert.match(experience.guidance, /role/);
+  assert.match(experience.guidance, /ApproveIt and Aveiblox/);
+  assert.deepEqual(experience.jsonSchema.properties.projects.items.required, ['project', 'label', 'contribution']);
 
   const list = await client.tool('content_list', {});
   assert.equal(list.data.projects[0].slug, 'example');

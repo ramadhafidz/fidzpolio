@@ -89,6 +89,27 @@ test('drafts can be incomplete and cannot become public link targets', t => {
   assert.throws(load, /experience\/job.yaml: unknown or unpublished project/);
 });
 
+test('a role lists separate project actions and validates every contribution', t => {
+  const { add, load } = fixture(t);
+  add('projects/other', { ...project, title: 'Other' });
+  const projects = [
+    { project: 'example', label: 'Example', contribution: 'Built the app.' },
+    { project: 'other', label: 'Other', contribution: 'Integrated checkout.' },
+  ];
+  const role = { ...base, title: 'Developer', description: 'Client apps', projects };
+  add('experience/job', role);
+  assert.deepEqual(buildKnowledge(load())['exp.job'].actions, [
+    { type: 'project', slug: 'example' }, { type: 'project', slug: 'other' },
+  ]);
+  add('experience/job', { ...role, projects: [projects[0], projects[0]] });
+  assert.throws(load, /List each project once/);
+  add('experience/job', { ...role, link: { project: 'example', label: 'Example' } });
+  assert.throws(load, /Use link or projects/);
+  add('experience/job', role);
+  add('projects/other', { published: false });
+  assert.throws(load, /experience\/job.yaml: unknown or unpublished project "other"/);
+});
+
 test('invalid media, URLs and publication flags report the offending filename', t => {
   const { add, load } = fixture(t);
   for (const patch of [

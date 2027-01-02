@@ -19,6 +19,14 @@ import {
 } from '../src/data/content.ts';
 import { checkPublication } from '../src/data/publication.ts';
 
+const instructions = 'Call content_schema before editing. Choose projects for product case studies, experience for roles and responsibilities, and playground for experiments. Check content_list for existing entries.';
+
+const guidance = {
+  projects: 'Work — Give each product its own case study and slug, including separate entries for ApproveIt and Aveiblox. Describe the problem, contribution, technical decisions and verified results. Separate deployed features from plans. Label mockups with media.placeholder. Keep archive additions unfeatured unless asked to feature them.',
+  experience: 'Experience — Use a role as title, organization or context as category, and responsibilities as description. Omit unknown years. Use link for one destination or projects for separate contributions under one role. Never supply both. Each projects row needs a unique published project slug, label and contribution. The freelance role links to ApproveIt and Aveiblox separately. Keep chatDescription and descriptionId aligned with the rows.',
+  playground: 'Playground — Describe a short experiment, the idea and what you tried. Credit teams and indicate private work. Examples include Profile GIF, ghiffarios, niri-dots and Raku. Use Work when the focus is a full technical case study, as with luma-dots.',
+};
+
 const collections = {
   projects: { schema: projectSchema, homepageLimit: 3 },
   experience: { schema: experienceSchema, homepageLimit: 3 },
@@ -128,7 +136,7 @@ const writeOptions = {
 const tools = [
   {
     name: 'content_schema',
-    description: 'Return the exact Zod JSON Schemas, required fields, homepage limits, and preview/art presets for fidzpolio content collections.',
+    description: 'Compare editorial guidance for Work, Experience and Playground. Return the exact Zod JSON Schemas, required fields, homepage limits, and preview/art presets for fidzpolio content collections.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -163,7 +171,7 @@ const tools = [
   },
   {
     name: 'content_upsert',
-    description: 'Create or update one YAML content entry. Drafts (published: false) may be incomplete. Published entries must pass full schema, asset, cross-reference, and AI chat validation before being kept.',
+    description: 'Call content_schema first. Create or update one YAML content entry. Drafts (published: false) may be incomplete. Published entries must pass full schema, asset, cross-reference, and AI chat validation before being kept.',
     inputSchema: {
       type: 'object',
       required: ['collection', 'slug', 'data'],
@@ -214,6 +222,7 @@ function callTool(name, args = {}) {
         if (!Object.hasOwn(collections, key)) throw new Error('Unknown collection: ' + key);
         const jsonSchema = z.toJSONSchema(collections[key].schema, { unrepresentable: 'any' });
         schemas[key] = {
+          guidance: guidance[key],
           homepageLimit: collections[key].homepageLimit,
           required: jsonSchema.required ?? [],
           jsonSchema,
@@ -223,6 +232,7 @@ function callTool(name, args = {}) {
         previewPresets: projectPreviews,
         channelArtPresets: channelArts,
         rules: [
+          'Write public copy in English in the first person. Use project references in roles instead of repeating case studies.',
           'Default new unreviewed entries to published: false.',
           'Never include private IPs, internal hostnames, credentials, or unverified metrics.',
           'Do not put URLs or < > [ ] characters in text fields read by AI chat.',
@@ -275,6 +285,7 @@ rl.on('line', line => {
         jsonrpc: '2.0',
         id: msg.id,
         result: {
+          instructions,
           protocolVersion: '2024-11-05',
           capabilities: { tools: {} },
           serverInfo: { name: 'fidzpolio-content', version: '1.0.0' },

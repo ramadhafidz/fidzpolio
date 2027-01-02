@@ -23,7 +23,7 @@ const common = {
   category: text,
 };
 
-export const projectPreviews = ['workflow', 'terminal', 'desktop', 'server', 'code-tree', 'ar-marker'] as const;
+export const projectPreviews = ['workflow', 'terminal', 'desktop', 'server', 'code-tree', 'ar-marker', 'payment'] as const;
 export const channelArts = ['profile', 'files', 'desktop', 'ar'] as const;
 
 export const projectSchema = z.strictObject({
@@ -48,7 +48,12 @@ export const experienceSchema = z.strictObject({
     z.strictObject({ project: contentSlug, label: text }),
     z.strictObject({ href: https, label: text }),
   ]).optional(),
-});
+  projects: z.array(z.strictObject({
+    project: contentSlug, label: text, contribution: text,
+  })).min(1).max(6).optional(),
+}).refine(entry => !entry.projects || !entry.link, 'Use link or projects, not both')
+  .refine(({ projects }) => !projects || new Set(projects.map(p => p.project)).size === projects.length,
+    'List each project once per role');
 
 export const channelSchema = z.strictObject({
   ...common, name: text, description: text, chatDescription: text.optional(), descriptionId: text.optional(), status: text.optional(),
@@ -62,6 +67,11 @@ export type Study = z.infer<typeof projectSchema> & Entry;
 export type Experience = z.infer<typeof experienceSchema> & Entry;
 export type Channel = z.infer<typeof channelSchema> & Entry;
 export type ProjectLink = Pick<Study, 'slug' | 'title'>;
+
+export function experienceProjectSlugs({ link, projects }: Experience) {
+  if (projects) return projects.map(({ project }) => project);
+  return link && 'project' in link ? [link.project] : [];
+}
 
 export type ContentChange = { collection: string; slug: string; yaml: string | null };
 export const publicationFlag = z.object({ published: z.boolean() });
@@ -126,9 +136,11 @@ export function loadPortfolio(root = process.cwd(), change?: ContentChange) {
   }
 
   const published = new Set(studies.map(study => study.slug));
-  for (const { slug, link } of experiences) {
-    if (link && 'project' in link && !published.has(link.project)) {
-      throw new Error(`content/experience/${slug}.yaml: unknown or unpublished project "${link.project}"`);
+  for (const entry of experiences) {
+    for (const project of experienceProjectSlugs(entry)) {
+      if (!published.has(project)) {
+        throw new Error(`content/experience/${entry.slug}.yaml: unknown or unpublished project "${project}"`);
+      }
     }
   }
   // Reserve the first slots for the curated picks, then follow editorial order.
