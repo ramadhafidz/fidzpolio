@@ -2,11 +2,14 @@ published: true
 featured: true
 order: 10
 category: Client work
-title: ApproveIt & Aveiblox
-description: I used Laravel to build document approvals for ApproveIt and integrate payments for
-  Roblox top-ups in Aveiblox.
-link:
-  project: approveit
-  label: View ApproveIt
-chatDescription: Hafidz used Laravel to build document approvals for ApproveIt and integrate payments for Roblox top-ups in Aveiblox. Both are client projects running on the clients' own servers, not on Hafidz's home server.
-descriptionId: Hafidz membuat aplikasi Laravel untuk persetujuan dokumen (ApproveIt) dan isi ulang Roblox dengan integrasi pembayaran (Aveiblox). Keduanya proyek klien yang berjalan di server klien masing-masing, bukan di server rumah Hafidz.
+title: Freelance web developer
+description: I built two Laravel apps that run on the clients’ own servers.
+projects:
+  - project: approveit
+    label: ApproveIt
+    contribution: I built the approval flow and added Google sign-in.
+  - project: aveiblox
+    label: Aveiblox
+    contribution: I integrated payments for Roblox top-ups.
+chatDescription: Hafidz built two Laravel apps for clients. He implemented document approvals and Google sign-in for ApproveIt. For Aveiblox, he integrated payments for Roblox top-ups. Each app runs on its client’s server.
+descriptionId: Hafidz membuat dua aplikasi Laravel untuk klien. Di ApproveIt, ia membangun alur persetujuan dokumen dan login Google. Di Aveiblox, ia mengintegrasikan pembayaran untuk isi ulang Roblox. Tiap aplikasi berjalan di server klien masing-masing.

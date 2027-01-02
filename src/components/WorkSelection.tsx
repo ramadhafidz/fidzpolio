@@ -40,6 +40,9 @@ function CaseLink({ preview, next, children, query }: NavigationProps & { query?
   if (entry && /^[a-z0-9-]+$/.test(entry)) {
     if (!next) return <Link className="text-link" href={'/experience/#entry-' + entry}><ActionIcon name="left" /> Back to timeline</Link>;
     params.set('timeline', entry);
+  } else if (query?.get('from') === 'experience') {
+    if (!next) return <Link className="text-link" href="/#experience"><ActionIcon name="left" /> Back to experience</Link>;
+    params.set('from', 'experience');
   } else if (origin && /^[a-z0-9-]+$/.test(origin)) {
     for (const key of ['view', 'category', 'year']) {
       const value = query?.get(key);

@@ -3,7 +3,7 @@ featured: true
 order: 30
 name: niri-dots
 category: Quickshell
-description: I built a bar and an app launcher for niri, a window manager that scrolls sideways.
+description: What fits on a desktop that scrolls sideways? I built a bar and launcher for niri with Quickshell.
 art: desktop
 status: Private dotfiles
 chatDescription: Hafidz built a bar and an app launcher for niri, a window manager that scrolls sideways.

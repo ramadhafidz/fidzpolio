@@ -10,6 +10,7 @@ import { ProjectMedia } from '@/components/ProjectMedia';
 import { ShareProject } from '@/components/ShareProject';
 import { StudyAnswers } from '@/components/chat/Chat';
 import { getStudyAnswers } from '@/data/knowledge';
+import { experienceProjectSlugs } from '@/data/content';
 import { getPortfolio, getPublication } from '@/data/getPortfolio';
 import { mediaLabel } from '@/data/portfolio';
 
@@ -45,7 +46,7 @@ export default async function WorkDetailPage({ params }: Props) {
   const index = studies.findIndex(project => project.slug === study.slug);
   const next = studies[(index + 1) % studies.length];
   const onHome = selected.some(project => project.slug === study.slug);
-  const inExperience = records.some(({ link }) => link && 'project' in link && link.project === study.slug);
+  const inExperience = records.some(entry => experienceProjectSlugs(entry).includes(study.slug));
   return (
     <article className="case wrap">
       <StudyAnswers answers={getStudyAnswers(getPublication().chat.knowledge, study.slug)} />

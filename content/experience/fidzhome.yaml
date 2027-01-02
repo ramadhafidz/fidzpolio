@@ -1,12 +1,12 @@
 published: true
 featured: true
 order: 30
-category: Infrastructure
-title: fidzhome
-description: I run Docker services on Debian, monitor disk health, manage backups and use Tailscale
+category: Personal server
+title: Homelab administrator
+description: I deploy Docker services on Debian, monitor disk health and manage backups. I use Tailscale
   for private access.
 link:
   project: fidzhome
-  label: Server setup
+  label: View fidzhome
 chatDescription: Hafidz runs Docker services on Debian, monitors disk health, manages backups and uses Tailscale for private access.
 descriptionId: Hafidz menjalankan layanan Docker, bot dan alat AI di Debian, serta mengelola pencadangan, pemantauan penyimpanan dan Tailscale.

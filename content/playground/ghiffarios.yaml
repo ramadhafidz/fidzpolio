@@ -3,7 +3,7 @@ featured: true
 order: 20
 name: ghiffarios
 category: NixOS
-description: I keep my NixOS workstation and user settings together with flakes and Home Manager.
+description: I’m exploring how much of my workstation I can configure with Nix flakes and Home Manager.
 art: files
 href: https://github.com/ramadhafidz/ghiffarios
 link: Repository
